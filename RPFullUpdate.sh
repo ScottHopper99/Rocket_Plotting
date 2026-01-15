@@ -53,3 +53,8 @@ fi
 echo "Removing temporary backups..."
 for f in "${PROTECTED_FILES[@]}"; do
     if [ -f "$f.bak" ]; then
+        rm "$f.bak"
+    fi
+done
+
+echo "Update complete. Local configurations preserved."
