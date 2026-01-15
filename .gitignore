@@ -1,0 +1,8 @@
+# Dataset-specific configuration
+Configfile.m
+g_def.m
+TSfunc.m
+
+# MATLAB autosave / temp files
+*.asv
+*.m~

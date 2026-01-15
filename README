@@ -1,0 +1,50 @@
+In order to plot data, make sure the correct directories for that data 
+are provided in Configfile.m.
+If not, there is a risk of overwriting plots and interfering with data, 
+should one forget to change these lines. 
+
+
+To execute the plotting routine, change the Configfile.m file 
+(and the AutoPlot.m file if necessary), and then run the command
+'sbatch Plot.bat' from the command line in the 
+Rocket_Plotting directory. This will submit a job to Slurm which will 
+eventually save the outputted plots to the directory provided in the 
+configuration file.
+
+
+Note that in both cases, all screen outputs will be saved in a 
+.out file, the location of which can be defined by changing the 
+Plot.bat submission script.
+
+
+The EMF_Ex.m and EF_Ex.m files are the EMF and eigenfunction extraction 
+algorithms respectively. They are located in lib, along with other 
+files which are unlikely to be edited.
+
+
+The main plotting routine is controlled from within AutoPlot.m.
+Most settings which can be changed can be done so from within 
+Configfile.m, though there are some settings which may need to be 
+rarely altered which are hard-coded into AutoPlot.m and other files.
+Note that g_def.m should also be edited in accordance with requirements, 
+should one wish to plot a calculated quantity which the code does not 
+otherwise produce in its snapshots.
+
+A custom time series routine can be used by defining a function of 
+x, y and z in TSfunc.m, along with the integrals over space to 
+perform on it, and turning CustTS on in the configuration file.
+
+----
+
+In order to extract eigenfunction and eigenvalue data, ensure that 
+the corresponding NRK data to compare to is provided and its directory 
+listed correctly in the configuration file. Also ensure all eigenvalue 
+data is provided correctly in EV.spl, which should be in the same 
+directory as the eigenfunction data (EFs.csv) too.
+
+
+
+Note that it is advised that when running simulations from individual 
+subdirectories within bin, a copy of Rocket_Plotting is incldued within 
+their directory and the files configured for that particular 
+simulation's data.

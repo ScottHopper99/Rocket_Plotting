@@ -1,0 +1,620 @@
+% Automatic Plotting Routine
+%Written by Scott J. Hopper.
+%Last Updated: 07/01/2026 16:00
+
+import Calc.* %Import calculus package
+import Plt.* %Import plotting package
+
+% Import Plotting Instructions
+Config = Configfile();
+     
+%Directories:
+DataDirectory = Config.DataDirectory;
+SaveDirectory = Config.SaveDirectory;
+
+if ~exist(DataDirectory, 'dir')
+    disp("Can't find data directory. Aborting.")
+    quit
+end
+if ~exist(SaveDirectory, 'dir')
+    disp("Can't find save directory. Creating it.")
+    mkdir(SaveDirectory);
+end
+
+%Summary Plot Flags:
+EK_flag = Config.EK_flag;
+EM_flag = Config.EM_flag;
+EM_Renorm_flag = Config.EM_Renorm_flag;    
+Nuss_flag = Config.Nuss_flag;
+
+umax_flag = Config.umax_flag;
+umin_flag = Config.umin_flag;
+vmax_flag = Config.vmax_flag;
+vmin_flag = Config.vmin_flag;
+wmax_flag = Config.wmax_flag;
+wmin_flag = Config.wmin_flag;
+
+bxmax_flag = Config.bxmax_flag;
+bxmin_flag = Config.bxmin_flag;
+bymax_flag = Config.bymax_flag;
+bymin_flag = Config.bymin_flag;
+bzmax_flag = Config.bzmax_flag;
+bzmin_flag = Config.bzmin_flag;
+
+AllTSOff = Config.AllTSOff;
+
+Cust_TS_Flag = Config.CustTS;
+
+%Snapshot Plotting Info:
+Plt_mode = Config.Plt_mode; %If 1, then plot only one snapshot, if 2, then we are animating multiple snapshots
+SnapsVec = Config.SnapsArray;
+Mode1_snapno = Config.Mode1_snapno; %Snapshot number to plot if Plt_mode = 1
+Min_snapno = SnapsVec(1); %Minimum number of all snapshots (e.g. 1 would imply T16_001.nc is the earliest file).
+Mode2_nosnaps = length(SnapsVec); %Total number of snapshots to plot if Plt_mode = 2. Note that it is assumed that all snapshots are consecutive and there are no breaks in the numbering.
+%%%INTERVAL = SnapsVec(2)-SnapsVec(1);
+if Min_snapno > Mode1_snapno && Plt_mode == 1
+    disp('Minimum snap number higher than current snap number. Aborting')
+    quit
+end
+
+if Min_snapno == SnapsVec(end) && Plt_mode == 2 
+    %Revert to mode 1 when snaps vector starts and ends at the same number
+    Mode1_snapno = Min_snapno;
+    Plt_mode = 1;
+end
+
+
+Plt_quantity = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T]
+
+
+H_coor = Config.H_coor;         % Horizontal Coordinate [x or y]
+V_coor = Config.V_coor;          % Vertical Coordinate [y or z]
+F_coor_Ind = Config.F_coor_Ind; %Index at which third coordinate is fixed
+View_index = Config.View_index; %Either 2 (2d view) or 3 (3d view)
+
+Custom_HVLimits = Config.Custom_HVLimits;
+CustomHLims = Config.HLims;
+CustomVLims = Config.VLims;
+
+if strcmp(H_coor,V_coor)
+    disp('Horizontal and vertical coordinates cannot be the same. Aborting.')
+    quit
+end
+if strcmp(H_coor,'z')
+    disp('z cannot be a horizontal coordinate. Aborting.')
+    quit
+end
+if strcmp(V_coor,'x')
+    disp('x cannot be a vertical coordinate. Aborting.')
+    quit
+end
+
+
+VM = Config.VM; %Video mode (1 -- MP4, 2 -- AVI)
+PNG_flag = Config.PNG_flag; %Turn PNG saving on/ off
+if VM ~= 1 && VM ~= 2
+    disp('Invalid video mode option. Aborting.')
+    quit
+end
+if PNG_flag ~= 0 && PNG_flag ~= 1
+    disp('Invalid PNG saving flag. Aborting.')
+    quit
+end
+
+
+SnapTime_Flag = Config.SnapTime_Flag; %Flag for turning snapshot--time converter on (1) or off (0). Useful in locating the correct snapshot number to use for EF extraction.
+
+
+Plot_Type = Config.Plot_Type; %Type of plot [surface (1), contour (2) or image (3)]
+Cont_No = Config.ContNo; %Number of contours for when Plot_Type = 2 (contour plots).
+
+FPS = Config.FPS; %Frames per second (FPS) of animated plots. Default value is 30.
+
+EMF_Flag = Config.EMF_Flag;
+
+WN_Mode = Config.WN_Mode;
+
+Lin_Dep_Time = Config.Lin_Dep_Time;
+
+Lim_Adaptive = Config.Limit_Adaptation;
+
+if Lim_Adaptive == true
+    Cust_Lim = false;  %Default custom limits to false if limit adaptation is turned on.
+else
+    Cust_Lim = Config.Custom_Limits;
+end
+
+Upper_Lim = Config.UpperLim;
+Lower_Lim = Config.LowerLim;
+
+% Import Summary Data
+Summ = fullfile(DataDirectory, 'summary.nc'); %Summary file
+
+%Setup Time Vector:
+t = ncread(Summ,'time'); %All times from summary data (every 10th step (NDU06) usually)
+
+%Setup Space Vectors:
+xmax = ncreadatt(Summ,'/','xmax');
+ymax = ncreadatt(Summ,'/','ymax');
+zmax = 1;
+
+if  Min_snapno < 10
+    Dat = fullfile(DataDirectory,['T16_00',num2str(Min_snapno),'.nc']);
+elseif Min_snapno < 100
+    Dat = fullfile(DataDirectory,['T16_0',num2str(Min_snapno),'.nc']);
+else
+    Dat = fullfile(DataDirectory,['T16_',num2str(Min_snapno),'.nc']);
+end
+nx = size(ncread(Dat,'U'),1);
+ny = size(ncread(Dat,'U'),2);
+nz = size(ncread(Dat,'U'),3);
+dx = xmax/nx;
+dy = ymax/ny;
+x = linspace(0,xmax-dx,nx);
+y = linspace(0,ymax-dy,ny);
+z = linspace(0,zmax,nz);
+
+
+%Import Parameters:
+kappa = ncreadatt(Summ,'/','ck'); %Thermal diffusivity
+F = ncreadatt(Summ,'/','f'); %Field strength
+m = ncreadatt(Summ,'/','cm'); %Polytropic index
+gamma = ncreadatt(Summ,'/','gamma'); %Adiabatic index
+Pr = ncreadatt(Summ,'/','sigma'); %Prandtl number
+zeta = ncreadatt(Summ,'/','zeta'); %Inverse Roberts number
+Ta0 = ncreadatt(Summ,'/','tayl'); %Taylor number
+theta = ncreadatt(Summ,'/','theta'); %Temperature difference
+phi = ncreadatt(Summ,'/','psi'); %Latitude
+S = ncreadatt(Summ,'/','S'); %Shear strength
+Ra = ((m+1)*(theta^2)/(Pr*kappa*kappa*gamma))*(m + 1 - (m*gamma))*((1 + (0.5*theta))^((2*m) - 1)); %Calculating Rayleigh number from kappa
+Q = F/(zeta*Pr*kappa*kappa); %Calculating Chandrasekhar number from F
+
+Pars = [kappa, F, m, gamma, Pr, zeta, Ta0, theta, phi, S, Ra, Q];
+Parameters = struct('kappa',kappa,'F',F,'m',m,'gamma',gamma,'Pr',Pr,'zeta',zeta,'Ta0',Ta0,'theta',theta,'phi',phi,'S',S,'Ra',Ra,'Q',Q);
+
+
+EF_Extraction_Setting = Config.EF_Extraction_Setting; %EF extraction on (1)/ off (0)     
+
+NRKDirectoryLat = Config.NRKDirectoryLat; %Latitude settings for NRK data for EF extraction
+
+EFMod_Flag = 1;
+if strcmp(NRKDirectoryLat,'Autom')
+    %Automaticallly selects the correct data based on latitude
+    if (abs(phi - pi/3) < 1e-5 )
+        %phi = pi/3 = 60 degrees
+        NRKDirectory = fullfile('.',fullfile('NRKData','60Deg'));
+    elseif (abs(phi - pi/6) < 1e-5 )
+        %phi = pi/6 = 30 degrees
+        NRKDirectory = fullfile('.',fullfile('NRKData','30Deg'));
+    elseif (abs(phi - 0) < 1e-5 )
+        %phi = 0 = 00 degrees
+        NRKDirectory = fullfile('.',fullfile('NRKData','00Deg'));
+    else
+        disp('Corresponding NRK data cannot be found for this latitude.')
+        disp('Assuming no NRK data exists to compare with and turning off EF modulation.')
+        EFMod_Flag = 0;
+    end
+elseif strcmp(NRKDirectoryLat,'NoNRK')
+    %No NRK data
+    NRKDirectory = fullfile('.',fullfile('NRKData','00Deg')); %Defaults to this as it needs to be set to something, though it goes unused.
+    EFMod_Flag = 0;
+else
+    NRKDirectory = fullfile('.',fullfile('NRKData',NRKDirectoryLat)); %Directory for NRK data for EF extraction
+end
+
+
+EFSnapNo = Config.EFSnapNo; %Snapshot number for EF extraction
+
+if EF_Extraction_Setting == 1
+    if ~exist(NRKDirectory, 'dir')
+        disp("Can't find NRK data directory.")
+        disp("Disabling EF extraction.")
+        EF_Extraction_Setting = 0;
+        EF_Flag = false;
+    else
+        EF_Flag = true;
+    end
+else
+    EF_Flag = false;
+end
+
+
+
+%Import Time Series Data:
+EK = ncread(Summ,'kenergy'); %Kinetic energy
+EM = ncread(Summ,'menergy'); %Magnetic energy
+EM_Renorm = 2.*EM./(F*xmax*ymax*zmax); %Renormalised magnetic energy
+Nuss = ncread(Summ,'nusselt'); %Nusselt number
+
+
+% Add lib subdirectory to path
+addpath(fullfile(pwd, 'lib'));
+
+%Begin Time Series Plotting:
+if AllTSOff == true
+    %Don't plot any time series
+else
+    TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag);
+    TSPlot(EM_flag,'EM','$t$','$E_{M}$',t,EM,SaveDirectory,PNG_flag);
+    TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag);
+    TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag);
+    
+    
+    umax = ncread(Summ,'umax'); %umax
+    umin = ncread(Summ,'umin'); %umin
+    TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag);
+    TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag);
+    
+    vmax = ncread(Summ,'vmax'); %vmax
+    vmin = ncread(Summ,'vmin'); %vmin
+    TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag);
+    TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag);
+    
+    wmax = ncread(Summ,'wmax'); %wmax
+    wmin = ncread(Summ,'wmin'); %wmin
+    TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag);
+    TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag);
+    
+    bxmax = ncread(Summ,'bxmax'); %bxmax
+    bxmin = ncread(Summ,'bxmin'); %bxmin
+    TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag);
+    TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag);
+    
+    bymax = ncread(Summ,'bymax'); %bymax
+    bymin = ncread(Summ,'bymin'); %bymin
+    TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag);
+    TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag);
+    
+    bzmax = ncread(Summ,'bzmax'); %bzmax
+    bzmin = ncread(Summ,'bzmin'); %bzmin
+    TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag);
+    TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag);
+end    
+
+%% Custom Time Series:
+%Define function in TSfunc.m
+if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
+    disp('Beginning custom time series calculation.')
+    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z);
+    if size(CustTS,1) == 1
+        %Function of time only
+        TSPlot(1,cust_plt_name,'$t$',cust_plt_title,tvec,CustTS,SaveDirectory,PNG_flag);
+        if Cust_TS_Flag == 2
+            %Find time derivative:
+            dTdt = dt(CustTS,tvec,0);
+            figure
+            plot(tvec(1:end-1),dTdt(1:end-1))   %Only plots up to last point as time derivative is unknown for last point since a forward finite difference scheme is used to calculate d/dt.
+            xlabel('$t$','Interpreter','latex')
+            ylabel(['$\frac{d}{dt}$ ',cust_plt_title],'Interpreter','latex')
+            fname = fullfile(SaveDirectory,[cust_plt_name,'_TimeDerivative.fig']);
+            savefig(fname)
+            if PNG_flag == 1
+	            exportgraphics(gcf, fullfile(SaveDirectory, [cust_plt_name,'_TimeDerivative.png']), 'Resolution', 300);  % High-quality PNG
+            end  
+        end
+
+        %Time Average (Uncomment to use):
+        TAv = TimeAv(CustTS,tvec,tvec(1),tvec(end-1));
+        disp('Time Average:')
+        disp(TAv)
+
+    else
+        %Determine vertical (i.e. spatial) coordinate data
+        if strcmp(SC,'x')
+            VD = x;
+            vlab = '$x$';
+        elseif strcmp(SC,'y')
+            VD = y;
+            vlab = '$y$';
+        elseif strcmp(SC,'z')
+            VD = z;
+            vlab = '$z$';
+        else
+            disp('Cannot produce a 2D plot with 1D time series data. Aborting.')
+            quit
+        end
+
+        if size(CustTS,2) == 1  %This occurs when SnapsVec is set to be something like [N:1:N], such that we only plot snapshot N
+            %1D function of space only, at a fixed time determined by
+            %whatever N is
+            TSPlot(1,cust_plt_name,vlab,cust_plt_title,VD,CustTS,SaveDirectory,PNG_flag);
+        else
+
+            %Function of one spatial coordinate and time
+            %Snapshot plotting type applies here too.
+            if Plot_Type == 1
+                %Surface plot
+                ctsplt = SPPlot(CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:))]);
+            elseif Plot_Type == 2
+                %Contour plot
+                ctsplt = CPPlot(CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))]);
+            elseif Plot_Type == 3
+                %Image plot
+                ctsplt = IPPlot(CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))]);
+            end
+        end
+    end
+end
+
+if Cust_TS_Flag == 3
+    disp('Beginning custom time series calculation.')
+    %Plot individual lines for various t on a single 1D plot
+    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z);
+	if size(CustTS,1) > 1
+		if strcmp(SC,'x')
+			VD = x;
+			vlab = '$x$';
+		elseif strcmp(SC,'y')
+			VD = y;
+			vlab = '$y$';
+		elseif strcmp(SC,'z')
+			VD = z;
+			vlab = '$z$';
+		end
+		figure
+		hold on
+		if length(tvec) > 50 %50 is the upper limit for a legend
+			intvl = ceil((length(tvec))/50);
+		else
+			intvl = 1;
+		end
+		for i = 1:intvl:length(tvec)
+			dn = ['$t = $ ',num2str(tvec(i))];
+			plot(VD,CustTS(:,i),'DisplayName',dn)
+		end
+		hold off
+		xlabel(vlab,"Interpreter","latex")
+		ylabel(cust_plt_title,"Interpreter","latex")
+		legend('Interpreter','latex')
+		fname = fullfile(SaveDirectory,[cust_plt_name,'.fig']);
+		savefig(fname)
+		if PNG_flag == 1
+			exportgraphics(gcf, fullfile(SaveDirectory, [cust_plt_name,'.png']), 'Resolution', 300);  % High-quality PNG
+		end        
+	end
+end
+
+
+%% Snapshot Plotting:
+
+Limit_Tol = 0.01;   %Extra tolerance on zlim bounds to add a little more space around boundaries. [Change manually; cannot be bigger than 1.]
+
+if Plt_mode == 0
+    %Plotting off. Do nothing.
+elseif Plt_mode == 1
+    %Single snapshot mode
+    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
+    QLoop = false;  %Controls whether multiple quantities are looped over or whether just one is plotted at a time. (Does not work for looping quantities under g; false by default). 
+    if QLoop == false
+        Plt_quantityvec = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T, 'g' -- Custom function g (see g_def.m)]
+    else
+        Plt_quantityvec = ['u','v','w','a','b','c','r','t','g'];
+    end
+    for Plt_quantity = Plt_quantityvec
+    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
+        i = Mode1_snapno;
+        pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
+        if Cust_Lim == true
+            zlim_max = Upper_Lim;
+            zlim_min = Lower_Lim;
+        else
+            zlim_max = max(pdat.f(:));
+            zlim_min = min(pdat.f(:));
+        end
+        
+        if Custom_HVLimits == true
+            HLims = CustomHLims;
+            VLims = CustomVLims;
+        else
+            HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+            VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+        end
+
+        if Plot_Type == 1
+            %Surface plot
+            if zlim_min < 0
+                zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
+            elseif zlim_min >= 0
+                zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+            end
+            if zlim_max > 0
+                zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
+            elseif zlim_max <= 0
+                zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+            end
+            h = SPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max]);
+        elseif Plot_Type == 2
+            %Contour plot
+            figure;
+            h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+        elseif Plot_Type == 3
+            %Image plot
+            figure
+            h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+        end
+
+    
+        % Write Note.txt in SaveDirectory
+        noteFile = fullfile(SaveDirectory, 'Note.txt');
+        t_max = max(t);
+        timestamp = datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss');
+    
+        fid = fopen(noteFile, 'w');
+        fprintf(fid, 'Plots created with data up to t = %.3f at %s\n', t_max, char(timestamp));
+        fclose(fid);
+    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
+        if QLoop == true
+            close
+        end
+    end
+    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
+
+elseif Plt_mode == 2
+    i = Min_snapno; %Assuming we start at first snapshot.
+    pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
+    if Cust_Lim == true
+        zlim_max = Upper_Lim;
+        zlim_min = Lower_Lim;
+    else
+        zlim_max = max(pdat.f(:));
+        zlim_min = min(pdat.f(:));
+    end
+    
+    if Custom_HVLimits == true
+        HLims = CustomHLims;
+        VLims = CustomVLims;
+    else
+        HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+        VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+    end
+
+    %Multi-snapshot animation mode
+    if VM == 1
+	    fname = fullfile(SaveDirectory,[pdat.pltname,'.mp4']);
+	    v = VideoWriter(fname, 'MPEG-4');    
+    elseif VM == 2
+	    fname = fullfile(SaveDirectory,[pdat.pltname,'.avi']);
+	    v = VideoWriter(fname, 'Motion JPEG AVI');
+    end
+    v.FrameRate = FPS;
+    open(v)
+
+
+    if Plot_Type == 1
+        %Surface plot
+        if zlim_min < 0
+            zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
+        elseif zlim_min >= 0
+            zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+        end
+        if zlim_max > 0
+            zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
+        elseif zlim_max <= 0
+            zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+        end
+        h = SPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max]);
+    elseif Plot_Type == 2
+        %Contour plot
+        figure;
+        h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+    elseif Plot_Type == 3
+        %Image plot
+        figure;
+        h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+    end
+
+    drawnow                 % Update plot
+    frame = getframe(gcf);
+    writeVideo(v, frame);
+
+    for i = SnapsVec(2:end)
+        pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
+        D = pdat.f;
+        if Plot_Type == 1
+            set(h, 'ZData', D);  % Update surface data0    
+            title(pdat.ttle,'Interpreter','latex')
+            if Lim_Adaptive == true
+                zlim_max = max(D(:));
+                zlim_min = min(D(:));
+            end
+            if zlim_min < 0
+                zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
+            elseif zlim_min > 0
+                zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+            end
+            if zlim_max > 0
+                zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
+            elseif zlim_max < 0
+                zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+            end
+            zlim([zlim_min_buffer,zlim_max_buffer])
+            clim([zlim_min,zlim_max])
+        elseif Plot_Type == 2
+            if Lim_Adaptive == true
+                zlim_max = max(D(:));
+                zlim_min = min(D(:));
+            end
+            h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+        elseif Plot_Type == 3
+            if Lim_Adaptive == true
+                zlim_max = max(D(:));
+                zlim_min = min(D(:));
+            end
+            h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+        end
+    
+        drawnow                 % Update plot
+        frame = getframe(gcf);
+        writeVideo(v, frame);
+
+    end
+    
+    close(v)
+
+    % Write Note.txt in SaveDirectory
+    noteFile = fullfile(SaveDirectory, 'Note.txt');
+    t_max = max(t);
+    timestamp = datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss');
+
+    fid = fopen(noteFile, 'w');
+    fprintf(fid, 'Plots created with data up to t = %.3f at %s\n', t_max, char(timestamp));
+    fclose(fid);
+
+else
+    disp('Incorrect input for plot mode. Aborting.')
+    quit
+end
+
+
+
+
+
+%% Check Snapshots For Linear Behaviour:
+if SnapTime_Flag == 1
+    %This code plots a log plot of max(uz) to show the point at which linear
+    %behaviour sets in. When it does, the plot should be a straight line. We
+    %then choose a time value for which the line is straight and then check the
+    %SnapTimes.txt file to convert the value of t (or the nearest value to it)
+    %to the corresponding snapshot number which we can then use for the EF
+    %extraction.
+    
+
+    NSNAPS = length(SnapsVec);
+    STArray = zeros(2,NSNAPS); %Snapshot Times Array
+    
+    j = 1;
+    for i = SnapsVec
+        if i < 10
+            Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
+        elseif i < 100
+            Dat = fullfile(DataDirectory,['T16_0',num2str(i),'.nc']);
+        else
+            Dat = fullfile(DataDirectory,['T16_',num2str(i),'.nc']);
+        end
+    
+        STArray(1,j) = i; %Snapshot number
+        STArray(2,j) = ncread(Dat,'time'); %Time of snapshot
+        j = j + 1;
+    end
+    
+    disp(STArray)
+    
+    writematrix(STArray',fullfile(SaveDirectory,'SnapTimes.txt'),'Delimiter',';');  
+    
+    % Plot time series to check where linear phase lies
+    TSPlot(1,'log_max_uz','$t$','$log(max(u_z))$',ncread(Summ,'time'),log(ncread(Summ,'wmax')),SaveDirectory,PNG_flag);
+end
+
+%% EF Extraction
+if EF_Flag == true
+    disp('Beginning eigenfunction and eigenvalue extraction.')
+    EF_Ex(DataDirectory,SaveDirectory,NRKDirectory,EFSnapNo,SnapsVec,1,WN_Mode,Lin_Dep_Time,EFMod_Flag);
+end
+
+
+%% EMF Extraction
+if EMF_Flag == 0
+    %Do nothing
+else
+    EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag);
+end

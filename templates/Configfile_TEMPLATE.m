@@ -1,0 +1,188 @@
+function Config = Configfile()
+%% Plotting Routine Configuration Settings
+    %Time Series Plot Flags [Options: 0 = Off, 1 = On]:
+        EK = 1; %Kinetic energy
+        EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
+        Nu = 1; %Nusselt number
+
+        umax = 1; umin = 1; %Max(u_x), Min(u_x)
+        vmax = 1; vmin = 1; %Max(u_y), Min(u_y)
+        wmax = 1; wmin = 1; %Max(u_z), Min(u_z)
+    
+        bxmax = 1; bxmin = 1; %Max(B_x), Min(B_x)
+        bymax = 1; bymin = 1; %Max(B_y), Min(B_y)
+        bzmax = 1; bzmin = 1; %Max(B_z), Min(B_z)
+
+        AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
+
+        CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
+          
+
+    %Snapshot Plotting Configuration:
+        Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
+        Plot_Type = 1;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
+        
+        Limit_Adaptation = false;   %Set whether vertical and colourbar limits adapt with time or not.
+        Custom_Limits = true;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
+        %For Custom_Limits = true (and therefore Limit_Adaptation = false
+        %too):
+        Upper_Limit = 1;  %Upper custom limit in z
+        Lower_Limit = 0; %Lower custom limit in z
+
+        %For Plot_Type = 1 (Surface plotting):
+        Plot_View = [40,10];   %View of surface plots. [Options: 2 = 2D top-down view, 3 = 3D angled view from default position, [azimuth, elevation] -- gives specific 3D viewing angles]
+            
+        %For Plot_Type = 2 (Contour plotting):
+        Cont_No = 20;  %Number of contours in contour plot.
+        
+        %For Plot_Mode = 1 (Single snapshot plotting):
+        Snap_No = 1;    %Number of snapshot to plot
+    
+        %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
+        Snap_Array = 1:1:10;   %Array of snapshots used. Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
+        FPS = 20;   %Frames per second (FPS) of animation (default value is 30)
+
+
+        %Plotted Quantity:
+        Quant = 'u';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'g' (Custom function -- see g_def.m)]
+        HC = 'x';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
+        VC = 'y';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
+        Fixed_Coord_Index = 64; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i)
+        Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
+        CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
+        CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
+        
+    
+    %File Options:
+    Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
+    Figure_Mode = 1;    %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG]
+
+
+    %EF & EV Extraction Settings:
+    EF_EV_Flag = 0; %Flag for turning EF and EV extraction on/ off. [Options: 0 = Off, 1 = On]
+    EF_Snap_No = 110;   %Number of the snapshot used to extract eigenfunction. (Can be better determined by using the EF snapshot finding system turned on/ off by EF_Snap_Find_Flag below)
+    EF_Snap_Find_Flag = 0;  %Plots log(max(uz)) time series and writes the time of each snapshot to file so the times for which linear behaviour exists can be identified to inform the value of EF_Snap_No above. [Options: 0 = Off, 1 = On]
+    Linear_Departure_Time = 600;    %The value of t which we assign as the end of the linear phase. (Used in time-averaging integration for EV extraction).
+    Wavenumber_Mode = 1;    %Method for obtaining wavenumbers for EF extraction. [Options: 0 -- Assume kx = 2pi/Lx, ky = 2pi/Ly, 1 -- Calculate wavenumbers via Fourier transforms (useful for boxes larger than 1 wavelength), 2 -- Manually define values for kx and ky)
+    NRKData = 'NoNRK'; %Configuration of MRI NRK data (for NRK directory). [Options: '00Deg', '30Deg', '60Deg', 'NoNRK' (turns NRK data off), 'Autom' (automatically chooses the correct data based on phi)]
+
+    %EMF Flag:
+    EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
+    
+%% Data Directories
+    Data_Directory = '..';    %Main data directory
+    Save_Directory = fullfile('..','Figs');    %Figure saving directory
+                      
+
+%% Collating all quantities here for parsing into main plotting code:
+%(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
+
+Config.DataDirectory = Data_Directory;
+Config.SaveDirectory = Save_Directory;
+Config.EK_flag = EK;
+Config.EM_flag = EM;
+Config.EM_Renorm_flag = EM_Renormalised;
+Config.Nuss_flag = Nu;
+
+Config.umax_flag = umax;
+Config.umin_flag = umin;
+Config.vmax_flag = vmax;
+Config.vmin_flag = vmin;
+Config.wmax_flag = wmax;
+Config.wmin_flag = wmin;
+
+Config.bxmax_flag = bxmax;
+Config.bxmin_flag = bxmin;
+Config.bymax_flag = bymax;
+Config.bymin_flag = bymin;
+Config.bzmax_flag = bzmax;
+Config.bzmin_flag = bzmin;
+
+Config.AllTSOff = AllOff;
+Config.CustTS = CustTS;
+
+Config.Plt_mode = Plot_Mode;
+Config.Mode1_snapno = Snap_No;
+Config.SnapsArray = Snap_Array;
+
+Config.Plt_quantity = Quant;
+Config.H_coor = HC;
+Config.V_coor = VC;
+Config.F_coor_Ind = Fixed_Coord_Index;
+Config.View_index = Plot_View;
+Config.FPS = FPS;
+Config.Plot_Type = Plot_Type;
+Config.ContNo = Cont_No;
+
+Config.VM = Video_Mode;
+Config.PNG_flag = Figure_Mode;
+
+Config.EF_Extraction_Setting = EF_EV_Flag;
+Config.NRKDirectoryLat = NRKData;
+Config.EFSnapNo = EF_Snap_No;
+Config.SnapTime_Flag = EF_Snap_Find_Flag;
+
+Config.EMF_Flag = EMF_Flag;
+
+Config.Lin_Dep_Time = Linear_Departure_Time;
+
+Config.WN_Mode = Wavenumber_Mode;
+
+Config.Limit_Adaptation = Limit_Adaptation;
+
+Config.Custom_Limits = Custom_Limits;
+
+Config.UpperLim = Upper_Limit;
+Config.LowerLim = Lower_Limit;
+
+Config.Custom_HVLimits = Custom_HVLimits;
+Config.HLims = CustomHLims;
+Config.VLims = CustomVLims;
+end
+
+
+% % NOTE ABOUT EF EXTRACTION SNAPSHOTS:
+% % 00:
+% % t0 = 286.4095 (snapshot 110)
+% % t1 = t0 + T = 598.8566 (snapshot 230)
+% % 	    => T = 312.4471
+% % 
+% % gr_P3D = 9.07e-3
+% % gr_NRK = 9.130e-3
+% % 
+% % fq_P3D = -3.945e-3
+% % fq_NRK = -3.958e-3
+% % 
+% % psi0 = 4.41964
+% % 
+% % ---------------------------------------
+% % 
+% % 30:
+% % t0 = 481.689 (snapshot 185)
+% % t1 = t0 + T = 799.3392 (snapshot 307)
+% % 	    => T = 317.6502
+% % 
+% % gr_P3D = 7.776e-3
+% % gr_NRK = 7.843e-3
+% % 
+% % fq_P3D = -3.821e-3
+% % fq_NRK = -3.837e-3
+% % 
+% % psi0 = 3.09752
+% % 
+% % ---------------------------------------
+% % 
+% % 60:
+% % t0 = 721.2313 (snapshot 277)
+% % t1 = t0 + T = 1397.1669 (snapshot 537)
+% % 	    => T = 676.9386
+% % 
+% % gr_P3D = 4.918e-3
+% % gr_NRK = 4.947e-3
+% % 
+% % fq_P3D = -3.222e-3
+% % fq_NRK = -3.252e-3
+% % 
+% % psi0 = 3.33676
+% % 
+% % ---------------------------------------
