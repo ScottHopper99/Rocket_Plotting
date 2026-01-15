@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 07/01/2026 16:00
+%Last Updated: 15/01/2026 18:26
 
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
