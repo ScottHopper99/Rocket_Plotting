@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 15/01/2026 18:26
+%Last Updated: 21/01/2026 16:29
 
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
@@ -618,3 +618,7 @@ if EMF_Flag == 0
 else
     EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag);
 end
+
+
+%----------------
+quit %Comment out when being used in a session where MATLAB must remain open such as on a PC.
