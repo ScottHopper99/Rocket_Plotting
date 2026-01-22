@@ -26,7 +26,7 @@ function [U0,B0,rho0,T0] = BG(P,x,y,z)
     U0(:,:,nz) = a1;
     
     %Background Field:
-    B0 = 1;
+    B0 = 1; %Only applies when assuming a static background field. This cannot be used to describe a horizontal field being wound up, for example. In such a case, this would represent the background vertical field only.
     
     %Background Density:
     rho0 = (1 + theta*Z).^m;
