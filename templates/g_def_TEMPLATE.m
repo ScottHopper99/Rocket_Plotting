@@ -24,7 +24,7 @@ function [g,funcname,pltname0] = g_def(V,P,x,y,z)
     
     %% Defining Function:
 
-    Quantity = 'ps';    %Quantity to be plotted (change manually). [Options: 'du' -- ux perturbation, 'da' -- Bx perturbation, 'dr' -- rho perturbation, 'dt' -- T perturbation, 'cu' -- Custom quantity (manually defined)]
+    Quantity = 'ps';    %Quantity to be plotted (change manually). [Options: 'du' -- ux perturbation, 'da' -- Bx perturbation, 'dr' -- rho perturbation, 'dt' -- T perturbation, 'ps' -- Power spectrum, 'sa' -- Specific angular momentum, 'cu' -- Custom quantity (manually defined)]
     
     %Define Function g:
     switch Quantity
@@ -54,6 +54,23 @@ function [g,funcname,pltname0] = g_def(V,P,x,y,z)
             g = PS;
             funcname = '|\bar{u_{z}}|^{2}';
             pltname0 = 'PowerSpec';
+        case 'sa' %Specific angular momentum
+            %Any other function. (Manually defined here).    
+            nx = length(x); ny = length(y); nz = length(z);
+            L = zeros(nx,ny,nz);
+            for i = 1:nx
+                for j = 1:ny
+                    for k = 1:nz
+                        lx = y(j)*uz(i,j,k) - z(k)*uy(i,j,k);
+                        ly = z(k)*ux(i,j,k) - x(j)*uz(i,j,k);
+                        lz = x(i)*uy(i,j,k) - y(j)*ux(i,j,k);
+                        L(i,j,k) = sqrt(lx^2 + ly^2 + lz^2);
+                    end
+                end
+            end
+            g = L; %Specific angular momentum
+            funcname = '\ell';
+            pltname0 = 'SAM';            
         case 'cu'
             %Any other function. (Manually defined here).    
             g = Par_x(By,x,y,z) - Par_y(Bx,x,y,z);  %Vertical current

@@ -50,6 +50,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(ind,SnapsVec,DataDirec
     %3 -- Volume average of uz^2 over time
     %4 -- xy average of sqrt(F)Bx as a function of z and t
     %5 -- xy average of sqrt(F)By as a function of z and t
+    %6 -- xy average of specific angular momentum as a function of z and t
 
 
     if PresetFlag == 0
@@ -138,6 +139,34 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(ind,SnapsVec,DataDirec
                 Intz = 0;
                 plt_name = 'Av_rtFBy_zt';
                 plt_label = '$\sqrt{F}\langle B_{y} \rangle (z,t)$';
+            
+            case 6
+                %Specific angular momentum (space-time)
+                nx = length(x); ny = length(y); nz = length(z);
+                L = zeros(nx,ny,nz);
+                for i = 1:nx
+                    for j = 1:ny
+                        for k = 1:nz
+                            lx = y(j)*uz(i,j,k) - z(k)*uy(i,j,k);
+                            ly = z(k)*ux(i,j,k) - x(j)*uz(i,j,k);
+                            lz = x(i)*uy(i,j,k) - y(j)*ux(i,j,k);
+                            L(i,j,k) = sqrt(lx^2 + ly^2 + lz^2);
+                        end
+                    end
+                end
+                g = L; %Specific angular momentum
+            
+            
+                %Define which averaging integrals to perform: [Set to 0 or 1. At least two of
+                %these flags must be on (1)]
+                Intx = 1; %Average over x (0/1)
+                Inty = 1; %Average over y (0/1)
+                Intz = 0; %Average over z (0/1)
+            
+            
+                %Define name and title of plot:
+                plt_name = 'Av_SAM_z_t'; %Used for naming figure file
+                plt_label = '$\langle \ell \rangle (z,t)$';   %Used for labelling/ titling plot
         end
     end
 
