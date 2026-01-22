@@ -41,25 +41,105 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(ind,SnapsVec,DataDirec
     Ly = max(y)+dy;    %Length of y domain
     Lz = max(z);    %Length of x domain
 
-
-
-    %Define Time Series Quantity Here:
-    %g = sqrt(Ta0)*kappa*Pr.*U0.*(uz.*cos(phi) - uy.*sin(phi)); %Coriolis contribution
     
-    %g = rho.*(sqrt(Ta0)*kappa*Pr.*U0.*(uz.*cos(phi) - uy.*sin(phi)) - kappa*Pr.*ux.*Par_zz(ux,x,y,z)./rho0); %rho(u.f)
-
-    g = sqrt(F).*By;
-
-
-    %Define Which Integrals to Perform: [Set to 0 or 1. At least two of
-    %these flags must be on (1)]
-    Intx = 1;
-    Inty = 1;
-    Intz = 0;
-
-    %Define Name and Title of Plot:
-    plt_name = 'Av_By_z_t'; %Used for naming figure file
-    plt_label = '$\sqrt{F} \langle B_{y} \rangle (z,t)$';   %Used for labelling/ titling plot
+    PresetFlag = 0; %Flag for preset choices (change manually; default value 0). [0 -- Use custom quantity (i.e. no preset). All numbers above 0 correspond to the preset numbers defined below]
+    %Preset List:
+    %0 -- Custom (typical choice)
+    %1 -- Volume average of magnetic tension (magnitude squared) over time
+    %2 -- Volume average of magnetic pressure (magnitude squared) over time
+    %3 -- Volume average of uz^2 over time
+    %4 -- xy average of sqrt(F)Bx as a function of z and t
+    %5 -- xy average of sqrt(F)By as a function of z and t
 
 
+    if PresetFlag == 0
+        %Custom Function:
+        %This is what is used when PresetFlag is 0 and hence no preset is being
+        %used.
+    
+        g = ux; %4D function for time series plotting
+    
+    
+        %Define which averaging integrals to perform: [Set to 0 or 1. At least two of
+        %these flags must be on (1)]
+        Intx = 1; %Average over x (0/1)
+        Inty = 1; %Average over y (0/1)
+        Intz = 0; %Average over z (0/1)
+    
+    
+        %Define name and title of plot:
+        plt_name = 'Av_ux_z_t'; %Used for naming figure file
+        plt_label = '$\langle u_{x} \rangle (z,t)$';   %Used for labelling/ titling plot
+
+
+
+%---------------------------------------------------------------------------------------------------------------------------
+% PRESETS DEFINED BELOW. DO NOT ALTER THEM IN AN INDIVIDUAL INSTANCE OF THE CODE.
+    else
+        %Presets:
+        switch PresetFlag
+            case 1
+        	    %Magnetic Tension (time)
+                ft = zeros(length(x),length(y),length(z),3);
+                b = zeros(length(x),length(y),length(z),3);
+                b(:,:,:,1) = Bx;
+                b(:,:,:,2) = By;
+                b(:,:,:,3) = Bz;
+                for i = 1:3
+		            f = squeeze(b(:,:,:,i));
+		            ft(:,:,:,i) = F.*(Bx.*Par_x4(f,x,y,z) + By.*Par_y4(f,x,y,z) + Bz.*Par_z4(f,x,y,z));
+                end
+	            mod_ft2 = squeeze((ft(:,:,:,1).^2 + ft(:,:,:,2).^2 + ft(:,:,:,3).^2));
+                g = mod_ft2;
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+                plt_name = 'Av_MagTen_t';
+                plt_label = '$\langle |F \left(\mathbf{B}\cdot\nabla\right)\mathbf{B}|^{2} \rangle (t)$'; 
+            
+            case 2
+                %Magnetic Pressure (time)
+                fp = zeros(length(x),length(y),length(z),3);
+                f = F.*(Bx.^2 + By.^2 + Bz.^2);
+                fp(:,:,:,1) = Par_x4(f,x,y,z);
+                fp(:,:,:,2) = Par_y4(f,x,y,z);
+                fp(:,:,:,3) = Par_z4(f,x,y,z);
+                mod_fp2 = squeeze((fp(:,:,:,1).^2 + fp(:,:,:,2).^2 + fp(:,:,:,3).^2));
+                g = mod_fp2;
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+                plt_name = 'Av_MagPress_t';
+                plt_label = '$\langle |\nabla \left(F B^{2}\right)|^{2} \rangle (t)$';
+
+            case 3
+                %uz^2 (time)
+                g = uz.^2;
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+                plt_name = 'Av_uzsqrd_t';
+                plt_label = '$\langle uz^{2} \rangle (t)$';
+
+            case 4
+                %sqrt(F)Bx (space-time)
+                g = sqrt(F).*Bx;
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;
+                plt_name = 'Av_rtFBx_zt';
+                plt_label = '$\sqrt{F}\langle B_{x} \rangle (z,t)$';
+
+            case 5
+                %sqrt(F)By (space-time)
+                g = sqrt(F).*By;
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;
+                plt_name = 'Av_rtFBy_zt';
+                plt_label = '$\sqrt{F}\langle B_{y} \rangle (z,t)$';
+        end
+    end
+
+           
 end

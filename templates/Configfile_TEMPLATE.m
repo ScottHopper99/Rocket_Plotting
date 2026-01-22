@@ -20,10 +20,10 @@ function Config = Configfile()
 
     %Snapshot Plotting Configuration:
         Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
-        Plot_Type = 1;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
+        Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
         
-        Limit_Adaptation = false;   %Set whether vertical and colourbar limits adapt with time or not.
-        Custom_Limits = true;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
+        Limit_Adaptation = true;   %Set whether vertical and colourbar limits adapt with time or not.
+        Custom_Limits = false;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
         %For Custom_Limits = true (and therefore Limit_Adaptation = false
         %too):
         Upper_Limit = 1;  %Upper custom limit in z
@@ -39,7 +39,7 @@ function Config = Configfile()
         Snap_No = 1;    %Number of snapshot to plot
     
         %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
-        Snap_Array = 1:1:10;   %Array of snapshots used. Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
+        Snap_Array = 1:1:2;   %Array of snapshots used. Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
         FPS = 20;   %Frames per second (FPS) of animation (default value is 30)
 
 

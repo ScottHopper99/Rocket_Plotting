@@ -49,6 +49,12 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
+#Extract copy updated template files
+cp ./templates/Configfile_TEMPLATE.m ./Configfile.m
+cp ./templates/g_def_TEMPLATE.m ./g_def.m
+cp ./templates/TSfunc_TEMPLATE.m ./TSfunc.m
+
+
 # 4. Clean up backups
 echo "Removing temporary backups..."
 for f in "${PROTECTED_FILES[@]}"; do
