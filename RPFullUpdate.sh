@@ -63,4 +63,4 @@ for f in "${PROTECTED_FILES[@]}"; do
     fi
 done
 
-echo "Update complete. Local configurations preserved."
+echo "Update complete."
