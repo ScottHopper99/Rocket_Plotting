@@ -1,5 +1,5 @@
 %% EF Extraction Function
-function EMF_Ex(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,CN,Flag,P)
+function EMF_Ex(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,CN,Flag,P,BGFT)
     
     import Calc.* %Import calculus package
 
@@ -52,7 +52,7 @@ function EMF_Ex(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,CN,Flag,P)
     
     
     %Get background quantities
-    [U0,B0,rho0,T0] = BG(P,x,y,z);
+    [U0,B0,rho0,T0] = BG(P,BGFT,x,y,z,ncread(Dat,'time'));
 
     
         

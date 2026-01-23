@@ -1,5 +1,5 @@
 %% Plotting Data Handling
-function pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z)
+function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z)
     if  i < 10
         Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
     elseif i < 100
@@ -21,6 +21,7 @@ function pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_In
     S = Pars(10);
     Ra = Pars(11);
     Q = Pars(12);
+    b = Pars(13);
 
     %Import Variables:
     Bx = ncread(Dat,'Bx'); %x field
@@ -69,8 +70,8 @@ function pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_In
         case 'g'
             %Custom function to be defined manually in 'g_def.m' file!
             Variables = struct('ux', ux, 'uy', uy, 'uz', uz, 'Bx', Bx, 'By', By, 'Bz', Bz, 'rho', rho, 'T', T);
-            Parameters = struct('kappa',kappa,'F',F,'m',m,'gamma',gamma,'Pr',Pr,'zeta',zeta,'Ta0',Ta0,'theta',theta,'phi',phi,'S',S,'Ra',Ra,'Q',Q);
-            [func,funcname,pltname0] = g_def(Variables,Parameters,x,y,z);
+            Parameters = struct('kappa',kappa,'F',F,'m',m,'gamma',gamma,'Pr',Pr,'zeta',zeta,'Ta0',Ta0,'theta',theta,'phi',phi,'S',S,'Ra',Ra,'Q',Q,'b',b);
+            [func,funcname,pltname0] = g_def(BGFT,Variables,Parameters,x,y,z,ncread(Dat,'time'));
     end
     
     if strcmp(H_coor,'K') && strcmp(V_coor,'L')

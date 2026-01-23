@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 22/01/2026 18:43
+%Last Updated: 23/01/2026 18:26
 
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
@@ -14,7 +14,7 @@ SaveDirectory = Config.SaveDirectory;
 
 if ~exist(DataDirectory, 'dir')
     disp("Can't find data directory. Aborting.")
-    quit
+    quitprotocol()
 end
 if ~exist(SaveDirectory, 'dir')
     disp("Can't find save directory. Creating it.")
@@ -54,7 +54,7 @@ Mode2_nosnaps = length(SnapsVec); %Total number of snapshots to plot if Plt_mode
 %%%INTERVAL = SnapsVec(2)-SnapsVec(1);
 if Min_snapno > Mode1_snapno && Plt_mode == 1
     disp('Minimum snap number higher than current snap number. Aborting')
-    quit
+    quitprotocol()
 end
 
 if Min_snapno == SnapsVec(end) && Plt_mode == 2 
@@ -78,15 +78,15 @@ CustomVLims = Config.VLims;
 
 if strcmp(H_coor,V_coor)
     disp('Horizontal and vertical coordinates cannot be the same. Aborting.')
-    quit
+    quitprotocol()
 end
 if strcmp(H_coor,'z')
     disp('z cannot be a horizontal coordinate. Aborting.')
-    quit
+    quitprotocol()
 end
 if strcmp(V_coor,'x')
     disp('x cannot be a vertical coordinate. Aborting.')
-    quit
+    quitprotocol()
 end
 
 
@@ -94,11 +94,11 @@ VM = Config.VM; %Video mode (1 -- MP4, 2 -- AVI)
 PNG_flag = Config.PNG_flag; %Turn PNG saving on/ off
 if VM ~= 1 && VM ~= 2
     disp('Invalid video mode option. Aborting.')
-    quit
+    quitprotocol()
 end
 if PNG_flag ~= 0 && PNG_flag ~= 1
     disp('Invalid PNG saving flag. Aborting.')
-    quit
+    quitprotocol()
 end
 
 
@@ -169,8 +169,13 @@ S = ncreadatt(Summ,'/','S'); %Shear strength
 Ra = ((m+1)*(theta^2)/(Pr*kappa*kappa*gamma))*(m + 1 - (m*gamma))*((1 + (0.5*theta))^((2*m) - 1)); %Calculating Rayleigh number from kappa
 Q = F/(zeta*Pr*kappa*kappa); %Calculating Chandrasekhar number from F
 
-Pars = [kappa, F, m, gamma, Pr, zeta, Ta0, theta, phi, S, Ra, Q];
-Parameters = struct('kappa',kappa,'F',F,'m',m,'gamma',gamma,'Pr',Pr,'zeta',zeta,'Ta0',Ta0,'theta',theta,'phi',phi,'S',S,'Ra',Ra,'Q',Q);
+%Other physical parameters defined in Confgifile.m
+b = Config.Shear_b;
+BGFT = Config.BGFT;
+
+
+Pars = [kappa, F, m, gamma, Pr, zeta, Ta0, theta, phi, S, Ra, Q, b];
+Parameters = struct('kappa',kappa,'F',F,'m',m,'gamma',gamma,'Pr',Pr,'zeta',zeta,'Ta0',Ta0,'theta',theta,'phi',phi,'S',S,'Ra',Ra,'Q',Q,'b',b);
 
 
 EF_Extraction_Setting = Config.EF_Extraction_Setting; %EF extraction on (1)/ off (0)     
@@ -201,6 +206,8 @@ elseif strcmp(NRKDirectoryLat,'NoNRK')
 else
     NRKDirectory = fullfile('.',fullfile('NRKData',NRKDirectoryLat)); %Directory for NRK data for EF extraction
 end
+
+
 
 
 EFSnapNo = Config.EFSnapNo; %Snapshot number for EF extraction
@@ -275,7 +282,7 @@ end
 %Define function in TSfunc.m
 if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
     disp('Beginning custom time series calculation.')
-    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z);
+    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT);
     if size(CustTS,1) == 1
         %Function of time only
         TSPlot(1,cust_plt_name,'$t$',cust_plt_title,tvec,CustTS,SaveDirectory,PNG_flag);
@@ -311,7 +318,7 @@ if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
             vlab = '$z$';
         else
             disp('Cannot produce a 2D plot with 1D time series data. Aborting.')
-            quit
+            quitprotocol()
         end
 
         if size(CustTS,2) == 1  %This occurs when SnapsVec is set to be something like [N:1:N], such that we only plot snapshot N
@@ -339,7 +346,7 @@ end
 if Cust_TS_Flag == 3
     disp('Beginning custom time series calculation.')
     %Plot individual lines for various t on a single 1D plot
-    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z);
+    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT);
 	if size(CustTS,1) > 1
 		if strcmp(SC,'x')
 			VD = x;
@@ -393,7 +400,7 @@ elseif Plt_mode == 1
     for Plt_quantity = Plt_quantityvec
     %%%%%%%QUANTSTEPPINGIMPLEMENTATION
         i = Mode1_snapno;
-        pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
+        pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
         if Cust_Lim == true
             zlim_max = Upper_Lim;
             zlim_min = Lower_Lim;
@@ -451,7 +458,7 @@ elseif Plt_mode == 1
 
 elseif Plt_mode == 2
     i = Min_snapno; %Assuming we start at first snapshot.
-    pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
+    pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
     if Cust_Lim == true
         zlim_max = Upper_Lim;
         zlim_min = Lower_Lim;
@@ -508,7 +515,7 @@ elseif Plt_mode == 2
     writeVideo(v, frame);
 
     for i = SnapsVec(2:end)
-        pdat = pltdat(i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
+        pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z);
         D = pdat.f;
         if Plot_Type == 1
             set(h, 'ZData', D);  % Update surface data0    
@@ -562,7 +569,7 @@ elseif Plt_mode == 2
 
 else
     disp('Incorrect input for plot mode. Aborting.')
-    quit
+    quitprotocol()
 end
 
 
@@ -616,9 +623,36 @@ end
 if EMF_Flag == 0
     %Do nothing
 else
-    EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag);
+    EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag,BGFT);
 end
 
 
-%----------------
-quit %Comment out when being used in a session where MATLAB must remain open such as on a PC.
+
+%--------------------------------------------------------------------------
+%End of code
+quitprotocol() %Determines whether to quit MATLAB depending on the OS.
+%--------------------------------------------------------------------------
+
+
+
+
+function quitprotocol()
+    %Protocol for whether to quit depending on the operating system being
+    %run.
+    if ispc || ismac
+        %Commented out as it is assumed that if the code is running on a
+        %PC or mac then it is likely being run in interactive mode and so MATLAB
+        %should remain open once the code is finished running. Uncomment quit
+        %if you wish for this not to be the case.
+    
+        %quit 
+    
+    elseif isunix
+        %Assumed that it is running on a command line system and so it is
+        %convenient to close the software once it is finished. Comment this out
+        %if you wish for the software to remain open on a Unix system after the
+        %code has finished running.
+    
+        quit
+    end
+end

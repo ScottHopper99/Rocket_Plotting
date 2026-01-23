@@ -1,5 +1,5 @@
 %% Time Series Calculator
-function [TArray,TSArray,plt_name,plt_label,SC] = CustTS_Calc(DataDirectory,SnapsVec,func,Pars,x,y,z)
+function [TArray,TSArray,plt_name,plt_label,SC] = CustTS_Calc(DataDirectory,SnapsVec,func,Pars,x,y,z,BGFT)
     
     import Calc.* %Import calculus package
    
@@ -7,7 +7,7 @@ function [TArray,TSArray,plt_name,plt_label,SC] = CustTS_Calc(DataDirectory,Snap
     NSNAPS = length(SnapsVec);  %Number of snapshots and therefore the number of time points too
     j = 1;
     for i = SnapsVec
-        [fj,t,IntFlagx,IntFlagy,IntFlagz,plt_name,plt_label] = func(j,SnapsVec,DataDirectory,Pars,x,y,z);
+        [fj,t,IntFlagx,IntFlagy,IntFlagz,plt_name,plt_label] = func(BGFT,j,SnapsVec,DataDirectory,Pars,x,y,z);
         if j == 1
             %Use first step to define and checks things which only need
             %done once.

@@ -13,7 +13,7 @@ function Config = Configfile()
         bymax = 1; bymin = 1; %Max(B_y), Min(B_y)
         bzmax = 1; bzmin = 1; %Max(B_z), Min(B_z)
 
-        AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
+        AllOff = true; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
 
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
           
@@ -72,6 +72,13 @@ function Config = Configfile()
 %% Data Directories
     Data_Directory = '..';    %Main data directory
     Save_Directory = fullfile('..','Figs');    %Figure saving directory
+
+
+%% Other Physical Parameters:
+%Some parameters are not produced by P3D (as of version 10 and before).
+%They must therefore be stipulated here.
+Shear_b = 5.0; %The b scaling for the shear (typically 5 or 10)
+BackgroundFieldType = 'U'; %Type of background field. [Options: 'U' -- Uniform field, 'S' -- Sech^2 field, 'St' -- Sech^2 and evolving in time, 'C' -- Custom (to be defined in BG.m file)] 
                       
 
 %% Collating all quantities here for parsing into main plotting code:
@@ -138,6 +145,10 @@ Config.LowerLim = Lower_Limit;
 Config.Custom_HVLimits = Custom_HVLimits;
 Config.HLims = CustomHLims;
 Config.VLims = CustomVLims;
+
+Config.Shear_b = Shear_b;
+Config.BGFT = BackgroundFieldType;
+
 end
 
 

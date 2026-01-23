@@ -1,4 +1,4 @@
-function [g,funcname,pltname0] = g_def(V,P,x,y,z)
+function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
     %Custom function g definition. Here we define the function itself (func),
     %the name of the function (funcname), and the handle for the plot name
     %(pltname0).
@@ -17,10 +17,10 @@ function [g,funcname,pltname0] = g_def(V,P,x,y,z)
     %Import Parameters
     kappa = P.kappa; F = P.F; m = P.m; gamma = P.gamma; 
     Pr = P.Pr; zeta = P.zeta; Ta0 = P.Ta0; theta = P.theta;
-    phi = P.phi; S = P.S; Ra = P.Ra; Q = P.Q;
+    phi = P.phi; S = P.S; Ra = P.Ra; Q = P.Q; b = P.b;
     
     %Background State Functions
-    [U0,B0,rho0,T0] = BG(P,x,y,z);
+    [U0,B0,rho0,T0] = BG(P,BGFT,x,y,z,t);
     
     %% Defining Function:
 

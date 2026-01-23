@@ -1,4 +1,4 @@
-function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(ind,SnapsVec,DataDirectory,P,x,y,z)
+function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,DataDirectory,P,x,y,z)
     %THIS IS THE FUNCTION WHICH WE PRODUCE A TIME SERIES FROM. IT IS A 3D
     %FUNCTION DEFINED AT EACH SNAPSHOT, AND INTEGRALS IN THE MAIN TIME
     %STEPPING SEQUENCE WILL TAKE CARE OF THE SPATIAL DEPENDENCE AS
@@ -18,10 +18,8 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(ind,SnapsVec,DataDirec
     %Import Parameters
     kappa = P.kappa; F = P.F; m = P.m; gamma = P.gamma; 
     Pr = P.Pr; zeta = P.zeta; Ta0 = P.Ta0; theta = P.theta;
-    phi = P.phi; S = P.S; Ra = P.Ra; Q = P.Q;
+    phi = P.phi; S = P.S; Ra = P.Ra; Q = P.Q; b = P.b;
     
-    %Background State Functions
-    [U0,B0,rho0,T0] = BG(P,x,y,z);
     
     %Import Variables:
     Bx = ncread(Dat,'Bx'); %x field
@@ -34,7 +32,10 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(ind,SnapsVec,DataDirec
     rho = ncread(Dat,'R'); %Density
 
     t = ncread(Dat,'time'); %Time of snapshot
-    
+
+    %Background State Functions
+    [U0,B0,rho0,T0] = BG(P,BGFT,x,y,z,t);
+
     dx = x(2) - x(1);
     dy = y(2) - y(1);
     Lx = max(x)+dx;    %Length of x domain
@@ -82,12 +83,12 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(ind,SnapsVec,DataDirec
             case 1
         	    %Magnetic Tension (time)
                 ft = zeros(length(x),length(y),length(z),3);
-                b = zeros(length(x),length(y),length(z),3);
-                b(:,:,:,1) = Bx;
-                b(:,:,:,2) = By;
-                b(:,:,:,3) = Bz;
+                B = zeros(length(x),length(y),length(z),3);
+                B(:,:,:,1) = Bx;
+                B(:,:,:,2) = By;
+                B(:,:,:,3) = Bz;
                 for i = 1:3
-		            f = squeeze(b(:,:,:,i));
+		            f = squeeze(B(:,:,:,i));
 		            ft(:,:,:,i) = F.*(Bx.*Par_x4(f,x,y,z) + By.*Par_y4(f,x,y,z) + Bz.*Par_z4(f,x,y,z));
                 end
 	            mod_ft2 = squeeze((ft(:,:,:,1).^2 + ft(:,:,:,2).^2 + ft(:,:,:,3).^2));
