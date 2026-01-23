@@ -34,14 +34,14 @@ function [U0,B0,rho0,T0] = BG(P,BGFT,x,y,z,t)
         case 'S'
             %Constant sech^2 field of order unity (assumes the same scaling as shear (i.e.
             %b))
-            B0 = sech(b.*(zz - 0.5)).^2;
+            B0 = sech(b.*(Z - 0.5)).^2;
             
             %Can often be accompanied by a background (uniform) vertical
             %field, but this will have to be accounted for manually when
             %performing calculations that call on the background state.
         case 'St'
             %Wound-up sech^2 field
-            B0 = S*(sech(b.*(zz - 0.5)).^2).*t;
+            B0 = S*(sech(b.*(Z - 0.5)).^2).*t;
             
             %Typically also requires an assumption that Bz has a background
             %state of 1. This will need to be applied to any calculations
