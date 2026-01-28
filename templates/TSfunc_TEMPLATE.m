@@ -52,6 +52,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     %4 -- xy average of sqrt(F)Bx as a function of z and t
     %5 -- xy average of sqrt(F)By as a function of z and t
     %6 -- xy average of specific angular momentum as a function of z and t
+    %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
 
 
     if PresetFlag == 0
@@ -168,6 +169,15 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
                 %Define name and title of plot:
                 plt_name = 'Av_SAM_z_t'; %Used for naming figure file
                 plt_label = '$\langle \ell \rangle (z,t)$';   %Used for labelling/ titling plot
+
+            case 7
+                %Reynolds - Maxwell Stress Tensor zx component
+                g = (rho.*uz.*(ux-U0)) - (F.*Bz.*(Bx-B0)); %<T_zx> = <R_zx> - <M_zx> < 0 for outward transport of angular momentum in our system.
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+                plt_name = 'Av_Tzx_t';
+                plt_label = '$\langle T_{zx} \rangle (t)$';
         end
     end
 
