@@ -561,31 +561,31 @@ classdef Calc
 
 
         % Space Averagers
-        function Avxy = XYAv(f,x,y,z)
+        function Avxy = Avxy(f,x,y,z)
             A = (max(x) + (x(2) - x(1)))*(max(y) + (y(2) - y(1))); %Lx*Ly
             Avxy = XYInt_fxyz(f,x,y,z)./A;
         end
-        function Avxz = XZAv(f,x,y,z)
+        function Avxz = Avxz(f,x,y,z)
             A = (max(x) + (x(2) - x(1)))*max(z); %Lx*Lz
             Avxz = XZInt_fxyz(f,x,y,z)./A;
         end
-        function Avyz = YZAv(f,x,y,z)
+        function Avyz = Avyz(f,x,y,z)
             A = (max(y) + (y(2) - y(1)))*max(z); %Ly*Lz
             Avyz = YZInt_fxyz(f,x,y,z)./A;
         end
-        function Avxyz = XYZAv(f,x,y,z)
+        function Avxyz = Avxyz(f,x,y,z)
             V = (max(x) + (x(2) - x(1)))*(max(y) + (y(2) - y(1)))*max(z); %Lx*Ly*Lz
             Avxyz = MVInt(f,x,y,z)./V;
         end
-        function Avx = XAv(f,x,y,z)
+        function Avx = Avx(f,x,y,z)
             L = (max(x) + (x(2) - x(1))); %Lx
             Avx = XInt_fxyz(f,x,y,z)./L;
         end
-        function Avy = YAv(f,x,y,z)
+        function Avy = Avy(f,x,y,z)
             L = (max(y) + (y(2) - y(1))); %Ly
             Avy = YInt_fxyz(f,x,y,z)./L;
         end
-        function Avz = ZAv(f,x,y,z)
+        function Avz = Avz(f,x,y,z)
             L = max(z); %Lz
             Avz = ZInt_fxyz(f,x,y,z)./L;
         end
