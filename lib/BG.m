@@ -37,8 +37,8 @@ function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t)
     switch BGFT
         case 'Av'
             %Calculates A0 and B0 by taking the xy average of Bx at a given time
-            B0 = DimCon2_3(Avxy(Bx,x,y,z),nx,ny,nz,'z');
-            A0 = DimCon2_3(Avxy(Bz,x,y,z),nx,ny,nz,'z');
+            B0 = DimCon1_3(Avxy(Bx,x,y,z),nx,ny,nz,'z');
+            A0 = DimCon1_3(Avxy(Bz,x,y,z),nx,ny,nz,'z');
             %Works because Bx = B0 + bx, and bx looks like
             %\hat{b}_{x}(z)exp[i(k_x x + k_y y)]exp(\sigma t) (in the
             %linear phase at least), and so averaging over x and y leads to
@@ -54,7 +54,7 @@ function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t)
             %Constant sech^2 field of order unity (assumes the same scaling as shear (i.e.
             %b))
             B0 = sech(b.*(Z - 0.5)).^2;
-            A0 = DimCon2_3(Avxy(Bz,x,y,z),nx,ny,nz,'z'); %Could be either 0 or 1 so to avoid the uncertainty, we will find A0 from the average of Bz here.
+            A0 = DimCon1_3(Avxy(Bz,x,y,z),nx,ny,nz,'z'); %Could be either 0 or 1 so to avoid the uncertainty, we will find A0 from the average of Bz here.
         case 'St'
             %Wound-up sech^2 field
             B0 = S*(sech(b.*(Z - 0.5)).^2).*t;

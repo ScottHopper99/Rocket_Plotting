@@ -181,7 +181,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
                 plt_label = '$\langle T_{zx} \rangle (t)$';
             case 8
                 %Maxwell Stress Tensor zx component
-                g = (F.*(Bz - A0).*(Bx-B0)); %<T_zx> = <R_zx> - <M_zx> < 0 for outward transport of angular momentum in our system.
+                g = (F.*(Bz - A0).*(Bx-B0)); 
                 Intx = 1;
                 Inty = 1;
                 Intz = 1;

@@ -649,6 +649,30 @@ classdef Calc
                 end
             end
         end
+
+        %1D -- 3D Conversion
+        function A3 = DimCon1_3(A1,nx,ny,nz,DepVar)
+            %DepVar is the single variable for which the array is dependent
+            %(unlike in the 2D -- 3D conversion where it is the only
+            %variable that isn't depended upon).
+            A1 = squeeze(A1);
+            A3 = zeros(nx,ny,nz);
+            for ix = 1:nx
+                for iy = 1:ny
+                    for iz = 1:nz
+                        switch DepVar
+                            case 'x'
+                                i1 = ix;
+                            case 'y'
+                                i1 = iy;
+                            case 'z'
+                                i1 = iz;
+                        end
+                        A3(ix,iy,iz) = A1(i1);
+                    end
+                end
+            end
+        end
 %-----------------
     end
 end
