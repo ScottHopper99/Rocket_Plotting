@@ -71,9 +71,6 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
                 disp('Incorrect value specified for Av_Flag. Must be either 1 or 0.')
                 disp('Defaulting to 0.')
                 Av_Flag = 0;
-                for iz = 1:nz
-                    f_xy = squeeze(uz(:,:,iz));
-                end
             end
 
             for i = 1:nz
