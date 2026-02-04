@@ -9,7 +9,7 @@ function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,V)
         ux = V.ux; uy = V.uy; uz = V.uz; 
         Bx = V.Bx; By = V.By; Bz = V.Bz;
         rho = V.rho; T = V.T;
-    elseif isstring(V)
+    elseif ischar(V)
         Dat = V;
         Bx = ncread(Dat,'Bx'); %x field
         By = ncread(Dat,'By'); %y field
