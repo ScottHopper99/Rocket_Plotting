@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 04/02/2026 19:38
+%Last Updated: 04/02/2026 19:44
 
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
@@ -172,6 +172,8 @@ Q = F/(zeta*Pr*kappa*kappa); %Calculating Chandrasekhar number from F
 %Other physical parameters defined in Confgifile.m
 b = Config.Shear_b;
 BGFT = Config.BGFT;
+disp(['Type of Background Used: ',BGFT])
+disp(['For b = ',num2str(b)])
 
 
 Pars = [kappa, F, m, gamma, Pr, zeta, Ta0, theta, phi, S, Ra, Q, b];
