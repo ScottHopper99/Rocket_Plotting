@@ -75,7 +75,7 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
 
             for i = 1:nz
                 if Av_Flag == 0
-                    f_xy = squeeze(uz(:,:,iz));
+                    f_xy = squeeze(uz(:,:,i));
                 end
                 PS(:,:,i) = (abs(fftshift(fft2(f_xy(:,:)))).^2);  %Power spectrum
             end
