@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 28/01/2026 12:50
+%Last Updated: 04/02/2026 18:48
 
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
@@ -632,8 +632,6 @@ end
 %End of code
 quitprotocol() %Determines whether to quit MATLAB depending on the OS.
 %--------------------------------------------------------------------------
-
-
 
 
 function quitprotocol()

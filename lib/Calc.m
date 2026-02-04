@@ -379,7 +379,59 @@ classdef Calc
                 end
             end
         end
-        
+
+        % 1D Trapezium Rule for Multivariate Functions -- z
+        function Iz = ZInt_fxyz(f,x,y,z)
+            nz = length(z);
+            nx = length(x); ny = length(y);
+            dz = (z(end)-z(1))/(nz-1); %dz defined such that z0 and zNz are NOT the same point
+            I = zeros(nx,ny);
+            for i = 1:nx
+                for j = 1:ny
+                    for k = 1:nz
+                        if k == 1 || k == nz
+                            I(i,j) = I(i,j) + squeeze(f(i,j,k))*dz/2;
+                        else
+                            I(i,j) = I(i,j) + squeeze(f(i,j,k))*dz;
+                        end
+                    end
+                end
+            end
+            Iz = I;
+        end
+
+        % 1D Trapezium Rule for Multivariate Functions -- x
+        function Ix = XInt_fxyz(f,x,y,z)
+            nz = length(z);
+            nx = length(x); ny = length(y);
+            dx = (x(2)-x(1)); %dx defined such that x0 and xNx are the same point (i.e. periodic BCs)
+            I = zeros(ny,nz);
+            for i = 1:ny
+                for j = 1:nz
+                    for k = 1:nx
+                        I(i,j) = I(i,j) + squeeze(f(k,i,j))*dx;
+                    end
+                end
+            end
+            Ix = I;
+        end
+
+        % 1D Trapezium Rule for Multivariate Functions -- y
+        function Iy = YInt_fxyz(f,x,y,z)
+            nz = length(z);
+            nx = length(x); ny = length(y);
+            dy = (y(2)-y(1)); %dy defined such that y0 and yNy are the same point (i.e. periodic BCs)
+            I = zeros(nx,nz);
+            for i = 1:nx
+                for j = 1:nz
+                    for k = 1:ny
+                        I(i,j) = I(i,j) + squeeze(f(i,k,j))*dy;
+                    end
+                end
+            end
+            Iy = I;
+        end
+
         % 2D Trapezium Rule -- x and y
         function Ixy = XYInt(f,x,y)
             nx = length(x);
@@ -507,6 +559,37 @@ classdef Calc
             end
         end    
 
+
+        % Space Averagers
+        function Avxy = XYAv(f,x,y,z)
+            A = (max(x) + (x(2) - x(1)))*(max(y) + (y(2) - y(1))); %Lx*Ly
+            Avxy = XYInt_fxyz(f,x,y,z)./A;
+        end
+        function Avxz = XZAv(f,x,y,z)
+            A = (max(x) + (x(2) - x(1)))*max(z); %Lx*Lz
+            Avxz = XZInt_fxyz(f,x,y,z)./A;
+        end
+        function Avyz = YZAv(f,x,y,z)
+            A = (max(y) + (y(2) - y(1)))*max(z); %Ly*Lz
+            Avyz = YZInt_fxyz(f,x,y,z)./A;
+        end
+        function Avxyz = XYZAv(f,x,y,z)
+            V = (max(x) + (x(2) - x(1)))*(max(y) + (y(2) - y(1)))*max(z); %Lx*Ly*Lz
+            Avxyz = MVInt(f,x,y,z)./V;
+        end
+        function Avx = XAv(f,x,y,z)
+            L = (max(x) + (x(2) - x(1))); %Lx
+            Avx = XInt_fxyz(f,x,y,z)./L;
+        end
+        function Avy = YAv(f,x,y,z)
+            L = (max(y) + (y(2) - y(1))); %Ly
+            Avy = YInt_fxyz(f,x,y,z)./L;
+        end
+        function Avz = ZAv(f,x,y,z)
+            L = max(z); %Lz
+            Avz = ZInt_fxyz(f,x,y,z)./L;
+        end
+
         % Time Averager
         function TA = TimeAv(f,t,t0,t1)
         
@@ -537,6 +620,34 @@ classdef Calc
             crlx = Calc.Par_y4(b3,x,y,z) - Calc.Par_z4(b2,x,y,z);
             crly = Calc.Par_z4(b1,x,y,z) - Calc.Par_x4(b3,x,y,z);
             crlz = Calc.Par_x4(b2,x,y,z) - Calc.Par_y4(b1,x,y,z);
+        end
+
+
+        %2D -- 3D Conversion
+        function A3 = DimCon2_3(A2,nx,ny,nz,IndVar)
+            %IndVar is the variable for which the array is independent
+            %(e.g. an array varying in x and y only would have IndVar =
+            %'z'. [It must be a string])
+            A2 = squeeze(A2);
+            A3 = zeros(nx,ny,nz);
+            for ix = 1:nx
+                for iy = 1:ny
+                    for iz = 1:nz
+                        switch IndVar
+                            case 'x'
+                                i1 = iy;
+                                i2 = iz;
+                            case 'y'
+                                i1 = ix;
+                                i2 = iz;
+                            case 'z'
+                                i1 = ix;
+                                i2 = iy;
+                        end
+                        A3(ix,iy,iz) = A2(i1,i2);
+                    end
+                end
+            end
         end
 %-----------------
     end

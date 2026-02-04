@@ -13,6 +13,15 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
     rho = V.rho; T = V.T;
 
     [X,Y,Z] = meshgrid(y,x,z);
+
+    nx = length(x);
+    ny = length(y);
+    nz = length(z);
+    dx = x(2) - x(1);
+    dy = y(2) - y(1);
+    Lx = max(x) + dx;
+    Ly = max(y) + dy;
+    Lz = max(z);
     
     %Import Parameters
     kappa = P.kappa; F = P.F; m = P.m; gamma = P.gamma; 
@@ -20,7 +29,7 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
     phi = P.phi; S = P.S; Ra = P.Ra; Q = P.Q; b = P.b;
     
     %Background State Functions
-    [U0,B0,rho0,T0] = BG(P,BGFT,x,y,z,t);
+    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t);
     
     %% Defining Function:
 
@@ -45,17 +54,43 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
             funcname = '\delta T';
             pltname0 = 'TPert';
         case 'ps'   %Power spectrum (only use when using K and L coordinates)
-            PS = zeros(length(x),length(y),length(z));
+            Av_Flag = 0; %Flag for whether the power spectrum is calculated at a fixed value of z or whether we integrate over z to get the average power spectrum across z. [Options: 0 -- Off, 1 -- On].
+            
 
-            for i = 1:length(z)
-                f_xy = squeeze(uz(:,:,i));
+            PS = zeros(length(x),length(y),length(z));
+            if Av_Flag == 1
+                f_xy = zeros(nx,ny);
+                for ix = 1:nx
+                    for iy = 1:ny
+                        f_xy = ZInt(squeeze(uz(ix,iy,:)),z);
+                    end
+                end
+            elseif Av_Flag == 0 %Original (un-avergaed) power spectrum
+                for iz = 1:nz
+                    f_xy = squeeze(uz(:,:,iz));
+                end
+            else
+                disp('Incorrect value specified for Av_Flag. Must be either 1 or 0.')
+                disp('Defaulting to 0.')
+                Av_Flag = 0;
+                for iz = 1:nz
+                    f_xy = squeeze(uz(:,:,iz));
+                end
+            end
+
+            for i = 1:nz
                  PS(:,:,i) = (abs(fftshift(fft2(f_xy))).^2);  %Power spectrum
             end
             g = PS;
-            funcname = '|\bar{u_{z}}|^{2}';
-            pltname0 = 'PowerSpec';
-        case 'sa' %Specific angular momentum
-            %Any other function. (Manually defined here).    
+
+            if Av_Flag == 1
+                funcname = '|\bar{\langle u_{z} \rangle_{z}}|^{2}';
+                pltname0 = 'Avz_PowerSpec';
+            else
+                funcname = '|\bar{u_{z}}|^{2}';
+                pltname0 = 'PowerSpec';
+            end
+        case 'sa' %Specific angular momentum   
             nx = length(x); ny = length(y); nz = length(z);
             L = zeros(nx,ny,nz);
             for i = 1:nx

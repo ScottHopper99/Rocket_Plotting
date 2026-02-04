@@ -34,7 +34,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     t = ncread(Dat,'time'); %Time of snapshot
 
     %Background State Functions
-    [U0,B0,rho0,T0] = BG(P,BGFT,x,y,z,t);
+    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t);
 
     dx = x(2) - x(1);
     dy = y(2) - y(1);
@@ -53,6 +53,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     %5 -- xy average of sqrt(F)By as a function of z and t
     %6 -- xy average of specific angular momentum as a function of z and t
     %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
+    %8 -- Volume average of Maxwell stress tensor zx component
 
 
     if PresetFlag == 0
@@ -172,12 +173,20 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
 
             case 7
                 %Reynolds - Maxwell Stress Tensor zx component
-                g = (rho.*uz.*(ux-U0)) - (F.*Bz.*(Bx-B0)); %<T_zx> = <R_zx> - <M_zx> < 0 for outward transport of angular momentum in our system.
+                g = (rho.*uz.*(ux-U0)) - (F.*(Bz - A0).*(Bx-B0)); %<T_zx> = <R_zx> - <M_zx> < 0 for outward transport of angular momentum in our system.
                 Intx = 1;
                 Inty = 1;
                 Intz = 1;
                 plt_name = 'Av_Tzx_t';
                 plt_label = '$\langle T_{zx} \rangle (t)$';
+            case 8
+                %Maxwell Stress Tensor zx component
+                g = (F.*(Bz - A0).*(Bx-B0)); %<T_zx> = <R_zx> - <M_zx> < 0 for outward transport of angular momentum in our system.
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+                plt_name = 'Av_Mzx_t';
+                plt_label = '$\langle M_{zx} \rangle (t)$';
         end
     end
 
