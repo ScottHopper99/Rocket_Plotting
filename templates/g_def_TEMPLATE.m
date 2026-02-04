@@ -29,7 +29,7 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
     phi = P.phi; S = P.S; Ra = P.Ra; Q = P.Q; b = P.b;
     
     %Background State Functions
-    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t);
+    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,V);
     
     %% Defining Function:
 

@@ -34,7 +34,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     t = ncread(Dat,'time'); %Time of snapshot
 
     %Background State Functions
-    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t);
+    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,Dat);
 
     dx = x(2) - x(1);
     dy = y(2) - y(1);

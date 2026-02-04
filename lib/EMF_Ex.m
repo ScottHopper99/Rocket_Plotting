@@ -52,7 +52,7 @@ function EMF_Ex(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,CN,Flag,P,BGFT
     
     
     %Get background quantities
-    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,ncread(Dat,'time'));
+    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,ncread(Dat,'time'),Dat);
 
     
         

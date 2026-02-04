@@ -1,8 +1,25 @@
-function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t)
+function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,V)
     %Here we define background quantities for use in custom functions like
     %g_def and TSfunc.
 
     import Calc.* %Import calculus package
+
+    %Import Variables
+    if isstruct(V)
+        ux = V.ux; uy = V.uy; uz = V.uz; 
+        Bx = V.Bx; By = V.By; Bz = V.Bz;
+        rho = V.rho; T = V.T;
+    elseif isstring(V)
+        Dat = V;
+        Bx = ncread(Dat,'Bx'); %x field
+        By = ncread(Dat,'By'); %y field
+        Bz = ncread(Dat,'Bz'); %z field
+        ux = ncread(Dat,'U'); %x flow
+        uy = ncread(Dat,'V'); %y flow
+        uz = ncread(Dat,'W'); %z flow
+        T = ncread(Dat,'T'); %Temperature
+        rho = ncread(Dat,'R'); %Density
+    end
 
     nz = length(z);
     ny = length(y);
