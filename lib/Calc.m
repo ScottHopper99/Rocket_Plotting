@@ -198,7 +198,7 @@ classdef Calc
                     end
                     %Use 3rd order forward difference for first 2 points
                     dfdz(ix,iy,1) = ((1/3).*f(ix,iy,4) - (3/2).*f(ix,iy,3) + 3.*f(ix,iy,2) - (11/6).*f(ix,iy,1))./(dz);
-                    dfdz(ix,iy,2) = ((1/3).*f(ix,iy,5) - (3/2).*f(ix,iy,4) + 3.*f(ix,iy,3) - (11/6).*f(ix,iy,1))./(dz);
+                    dfdz(ix,iy,2) = ((1/3).*f(ix,iy,5) - (3/2).*f(ix,iy,4) + 3.*f(ix,iy,3) - (11/6).*f(ix,iy,2))./(dz);
                     %Use 3rd order backward difference for last 2 points
                     dfdz(ix,iy,nz-1) = ((-1/3).*f(ix,iy,nz-4) + (3/2).*f(ix,iy,nz-3) - 3.*f(ix,iy,nz-2) + (11/6).*f(ix,iy,nz-1))./(dz);
                     dfdz(ix,iy,nz) = ((-1/3).*f(ix,iy,nz-3) + (3/2).*f(ix,iy,nz-2) - 3.*f(ix,iy,nz-1) + (11/6).*f(ix,iy,nz))./(dz);
