@@ -36,6 +36,16 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     T = ncread(Dat,'T'); %Temperature
     rho = ncread(Dat,'R'); %Density
 
+
+    nx = length(x);
+    ny = length(y);
+    nz = length(z);
+    dx = x(2) - x(1);
+    dy = y(2) - y(1);
+    Lx = max(x) + dx;
+    Ly = max(y) + dy;
+    Lz = max(z);
+
     switch Plt_quantity
         case 'u'
             func = ux;
