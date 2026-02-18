@@ -43,22 +43,26 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     Lz = max(z);    %Length of x domain
 
     
+    %*********[MANUALLY CHANGE]*********
     PresetFlag = 0; %Flag for preset choices (change manually; default value 0). [0 -- Use custom quantity (i.e. no preset). All numbers above 0 correspond to the preset numbers defined below]
-    %Preset List:
-    %0 -- Custom (typical choice)
-    %1 -- Volume average of magnetic tension (magnitude squared) over time
-    %2 -- Volume average of magnetic pressure (magnitude squared) over time
-    %3 -- Volume average of uz^2 over time
-    %4 -- xy average of sqrt(F)Bx as a function of z and t
-    %5 -- xy average of sqrt(F)By as a function of z and t
-    %6 -- xy average of specific angular momentum as a function of z and t
-    %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
-    %8 -- Volume average of Maxwell stress tensor zx component
-    %9 -- xy average of F(Bx - B0)^2 as a function of z and t
-    %10 -- xy average of (uz)^2 as a function of z and t
+    %***********************************
+                %Preset List:
+                %0 -- Custom (typical choice)
+                %1 -- Volume average of magnetic tension (magnitude squared) over time
+                %2 -- Volume average of magnetic pressure (magnitude squared) over time
+                %3 -- Volume average of uz^2 over time
+                %4 -- xy average of sqrt(F)Bx as a function of z and t
+                %5 -- xy average of sqrt(F)By as a function of z and t
+                %6 -- xy average of specific angular momentum as a function of z and t
+                %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
+                %8 -- Volume average of Maxwell stress tensor zx component
+                %9 -- xy average of F(Bx - B0)^2 as a function of z and t
+                %10 -- xy average of (uz)^2 as a function of z and t
 
 
-    if PresetFlag == 0
+
+    PF = PresetFlag;
+    if (PF == 0)
         %Custom Function:
         %This is what is used when PresetFlag is 0 and hence no preset is being
         %used.
@@ -83,7 +87,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
 % PRESETS DEFINED BELOW. DO NOT ALTER THEM IN AN INDIVIDUAL INSTANCE OF THE CODE.
     else
         %Presets:
-        switch PresetFlag
+        switch PF
             case 1
         	    %Magnetic Tension (time)
                 ft = zeros(length(x),length(y),length(z),3);

@@ -78,7 +78,8 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     end
     
     AbFlag = 0; %Abort flag (used to skip code that would rely on an output from this function when one cannot be provided due to an error).
-
+    PSFlag = 0; %Power spectrum flag (used to distinguish if power spectrum is being used as it is a special case in this code).
+    
     if strcmp(H_coor,'K') && strcmp(V_coor,'L')
         %Working in Fourier space
         %This should usually mean that we are working with the power
@@ -100,14 +101,15 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         else
             %Title will still be different for power spectrum if averaging
             %is turned on
-            ttle = sprintf('$\langle %s(%s,%s) \rangle_{z}$ at $t = %.3f$', ...
+            ttle = sprintf('$\\langle %s(%s,%s) \\rangle_{z}$ at $t = %.3f$', ...
             funcname, 'k_x', 'k_y', ncread(Dat,'time'));
         end
         xlab = '$k_x$';
-        ylab = '$k_y$';
-    end  
+        ylab = '$k_y$';  
+
+        PSFlag = 1;
     
-    if strcmp(H_coor,'x') && strcmp(V_coor,'y')
+    elseif strcmp(H_coor,'x') && strcmp(V_coor,'y')
         Fixed_coor = 'z';
         Hdat = x;
         Vdat = y;
@@ -150,14 +152,14 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         AbFlag = 1;
     end
 
-    if AbFlag == 0
+    if AbFlag == 0 && PSFlag == 0
         if AvFlag == 0
             pltname = char(pltname0 + "_" + H_coor + V_coor);   
             ttle = sprintf('$%s(%s,%s)$ at $%s = %.3f$, $t = %.3f$', ...
             funcname, H_coor, V_coor, Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
         else
             pltname = char("Av" + Fixed_coor + "_" + pltname0 + "_" + H_coor + V_coor); %Plot name will be written as 'Avx3_function(x1,x2)...' (e.g. average of ux over z would be 'Avz_ux(x,y)...')
-            ttle = sprintf('$\langle %s(%s,%s) \rangle_{%s}$ at $t = %.3f$', ...
+            ttle = sprintf('$\\langle %s(%s,%s) \\rangle_{%s}$ at $t = %.3f$', ...
             funcname, H_coor, V_coor, Fixed_coor, ncread(Dat,'time'));
         end
         xlab = sprintf('$ %s $',H_coor);

@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 18/02/2026 18:45
+%Last Updated: 18/02/2026 19:00
 
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
@@ -491,62 +491,62 @@ elseif Plt_mode == 2
     if pdat.AbFlag == 1
         quitprotocol()
         %If aborted, then skip over this step.
-    else
-        if Cust_Lim == true
-            zlim_max = Upper_Lim;
-            zlim_min = Lower_Lim;
-        else
-            zlim_max = max(pdat.f(:));
-            zlim_min = min(pdat.f(:));
-        end
-        
-        if Custom_HVLimits == true
-            HLims = CustomHLims;
-            VLims = CustomVLims;
-        else
-            HLims = [pdat.Hdat(1),pdat.Hdat(end)];
-            VLims = [pdat.Vdat(1),pdat.Vdat(end)];
-        end
-    
-        %Multi-snapshot animation mode
-        if VM == 1
-	        fname = fullfile(SaveDirectory,[pdat.pltname,'.mp4']);
-	        v = VideoWriter(fname, 'MPEG-4');    
-        elseif VM == 2
-	        fname = fullfile(SaveDirectory,[pdat.pltname,'.avi']);
-	        v = VideoWriter(fname, 'Motion JPEG AVI');
-        end
-        v.FrameRate = FPS;
-        open(v)
-    
-    
-        if Plot_Type == 1
-            %Surface plot
-            if zlim_min < 0
-                zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
-            elseif zlim_min >= 0
-                zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
-            end
-            if zlim_max > 0
-                zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
-            elseif zlim_max <= 0
-                zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
-            end
-            h = SPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max]);
-        elseif Plot_Type == 2
-            %Contour plot
-            figure;
-            h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
-        elseif Plot_Type == 3
-            %Image plot
-            figure;
-            h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
-        end
-    
-        drawnow                 % Update plot
-        frame = getframe(gcf);
-        writeVideo(v, frame);
+        return;
     end
+    if Cust_Lim == true
+        zlim_max = Upper_Lim;
+        zlim_min = Lower_Lim;
+    else
+        zlim_max = max(pdat.f(:));
+        zlim_min = min(pdat.f(:));
+    end
+    
+    if Custom_HVLimits == true
+        HLims = CustomHLims;
+        VLims = CustomVLims;
+    else
+        HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+        VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+    end
+
+    %Multi-snapshot animation mode
+    if VM == 1
+        fname = fullfile(SaveDirectory,[pdat.pltname,'.mp4']);
+        v = VideoWriter(fname, 'MPEG-4');    
+    elseif VM == 2
+        fname = fullfile(SaveDirectory,[pdat.pltname,'.avi']);
+        v = VideoWriter(fname, 'Motion JPEG AVI');
+    end
+    v.FrameRate = FPS;
+    open(v)
+
+
+    if Plot_Type == 1
+        %Surface plot
+        if zlim_min < 0
+            zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
+        elseif zlim_min >= 0
+            zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+        end
+        if zlim_max > 0
+            zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
+        elseif zlim_max <= 0
+            zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+        end
+        h = SPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max]);
+    elseif Plot_Type == 2
+        %Contour plot
+        figure;
+        h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+    elseif Plot_Type == 3
+        %Image plot
+        figure;
+        h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+    end
+
+    drawnow                 % Update plot
+    frame = getframe(gcf);
+    writeVideo(v, frame);
 
     for i = SnapsVec(2:end)
         pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
