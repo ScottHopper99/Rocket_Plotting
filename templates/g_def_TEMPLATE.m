@@ -1,4 +1,4 @@
-function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
+function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
     %Custom function g definition. Here we define the function itself (func),
     %the name of the function (funcname), and the handle for the plot name
     %(pltname0).
@@ -53,12 +53,9 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,x,y,z,t)
             g = T - T0;
             funcname = '\delta T';
             pltname0 = 'TPert';
-        case 'ps'   %Power spectrum (only use when using K and L coordinates)
-            Av_Flag = 1; %Flag for whether the power spectrum is calculated at a fixed value of z or whether we integrate over z to get the average power spectrum across z. [Options: 0 -- Off, 1 -- On].
-            
-
+        case 'ps'   %Power spectrum (only use when using K and L coordinates)            
             PS = zeros(length(x),length(y),length(z));
-            if Av_Flag == 1
+            if Av_Flag == 1 %Averaging for power spectrum is actually carried out here (unlike everything else)
                 f_xy = zeros(nx,ny);
                 for ix = 1:nx
                     for iy = 1:ny

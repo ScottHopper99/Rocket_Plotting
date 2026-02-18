@@ -48,6 +48,7 @@ function Config = Configfile()
         HC = 'x';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
         VC = 'y';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
         Fixed_Coord_Index = 96; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i)
+        AvFixedCoord = 0; %1D averaging on (1)/ off (0). (Especially recommended if plotting power spectrum). If on, then the fixed coordinate will be averaged over, producing a 3D matrix composed of a 2D matrix replicated to each entry for the fixed coordinate. The resultant plots will then choose the entry in this 3D matrix corresponding to Fixed_Coord_Index (though all other indices will be the same).
         Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
         CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
         CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
@@ -148,6 +149,8 @@ Config.VLims = CustomVLims;
 
 Config.Shear_b = Shear_b;
 Config.BGFT = BackgroundFieldType;
+
+Config.AvFixedCoord = AvFixedCoord;
 
 end
 

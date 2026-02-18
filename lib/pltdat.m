@@ -1,5 +1,8 @@
 %% Plotting Data Handling
-function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,x,y,z)
+function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFlag,x,y,z)
+    
+    import Calc.*
+
     if  i < 10
         Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
     elseif i < 100
@@ -71,11 +74,16 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
             %Custom function to be defined manually in 'g_def.m' file!
             Variables = struct('ux', ux, 'uy', uy, 'uz', uz, 'Bx', Bx, 'By', By, 'Bz', Bz, 'rho', rho, 'T', T);
             Parameters = struct('kappa',kappa,'F',F,'m',m,'gamma',gamma,'Pr',Pr,'zeta',zeta,'Ta0',Ta0,'theta',theta,'phi',phi,'S',S,'Ra',Ra,'Q',Q,'b',b);
-            [func,funcname,pltname0] = g_def(BGFT,Variables,Parameters,x,y,z,ncread(Dat,'time'));
+            [func,funcname,pltname0] = g_def(BGFT,Variables,Parameters,AvFlag,x,y,z,ncread(Dat,'time'));
     end
     
+    AbFlag = 0; %Abort flag (used to skip code that would rely on an output from this function when one cannot be provided due to an error).
+
     if strcmp(H_coor,'K') && strcmp(V_coor,'L')
         %Working in Fourier space
+        %This should usually mean that we are working with the power
+        %spectrum, and hence the averaging protocol is taken care of in
+        %g_def instead of here.
         Fixed_coor = 'z';
         dx = (x(2) - x(1));
         dy = (y(2) - y(1));
@@ -86,39 +94,75 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         f = squeeze(func(:,:,F_coor_Ind))';
     
         pltname = char(pltname0 + "_" + 'k_x' + 'k_y');
-        ttle = sprintf('$%s(%s,%s)$ at $%s = %.3f$, $t = %.3f$', ...
-        funcname, 'k_x', 'k_y', Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
+        if Av_Flag == 0
+            ttle = sprintf('$%s(%s,%s)$ at $%s = %.3f$, $t = %.3f$', ...
+            funcname, 'k_x', 'k_y', Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
+        else
+            %Title will still be different for power spectrum if averaging
+            %is turned on
+            ttle = sprintf('$\langle %s(%s,%s) \rangle_{z}$ at $t = %.3f$', ...
+            funcname, 'k_x', 'k_y', ncread(Dat,'time'));
+        end
         xlab = '$k_x$';
         ylab = '$k_y$';
-    else    
+    end  
     
-        if strcmp(H_coor,'x') && strcmp(V_coor,'y')
-            Fixed_coor = 'z';
-            Hdat = x;
-            Vdat = y;
-            Fixed_coor_val = z(F_coor_Ind);
+    if strcmp(H_coor,'x') && strcmp(V_coor,'y')
+        Fixed_coor = 'z';
+        Hdat = x;
+        Vdat = y;
+        Fixed_coor_val = z(F_coor_Ind);
+        if AvFlag == 0
             f = squeeze(func(:,:,F_coor_Ind))';
-        elseif strcmp(H_coor,'x') && strcmp(V_coor,'z')
-            Fixed_coor = 'y';
-            Hdat = x;
-            Vdat = z;
-            Fixed_coor_val = y(F_coor_Ind);
-            f = squeeze(func(:,F_coor_Ind,:))';
-        elseif strcmp(H_coor,'y') && strcmp(V_coor,'z')
-            Fixed_coor = 'x';
-            Hdat = y;
-            Vdat = z;
-            Fixed_coor_val = x(F_coor_Ind);
-            f = squeeze(func(F_coor_Ind,:,:))';        
+        else
+            %Average over z
+            Avf = DimCon2_3(Avz(func,x,y,z),nx,ny,nz,Fixed_coor);
+            f = squeeze(Avf(:,:,F_coor_Ind))';
         end
-        pltname = char(pltname0 + "_" + H_coor + V_coor);   
-    
-        ttle = sprintf('$%s(%s,%s)$ at $%s = %.3f$, $t = %.3f$', ...
-        funcname, H_coor, V_coor, Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
+    elseif strcmp(H_coor,'x') && strcmp(V_coor,'z')
+        Fixed_coor = 'y';
+        Hdat = x;
+        Vdat = z;
+        Fixed_coor_val = y(F_coor_Ind);
+        if AvFlag == 0
+            f = squeeze(func(:,F_coor_Ind,:))';
+        else
+            %Average over y
+            Avf = DimCon2_3(Avy(func,x,y,z),nx,ny,nz,Fixed_coor);
+            f = squeeze(Avf(:,F_coor_Ind,:))';
+        end
+    elseif strcmp(H_coor,'y') && strcmp(V_coor,'z')
+        Fixed_coor = 'x';
+        Hdat = y;
+        Vdat = z;
+        Fixed_coor_val = x(F_coor_Ind);     
+        if AvFlag == 0
+            f = squeeze(func(F_coor_Ind,:,:))';
+        else
+            %Average over x
+            Avf = DimCon2_3(Avx(func,x,y,z),nx,ny,nz,Fixed_coor);
+            f = squeeze(Avf(F_coor_Ind,:,:))';
+        end
+    else
+        %Incorrect configuration of coordinates
+        disp('Incorrect coordinate configuration.')
+        disp('Aborting.')
+        AbFlag = 1;
+    end
+
+    if AbFlag == 0
+        if AvFlag == 0
+            pltname = char(pltname0 + "_" + H_coor + V_coor);   
+            ttle = sprintf('$%s(%s,%s)$ at $%s = %.3f$, $t = %.3f$', ...
+            funcname, H_coor, V_coor, Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
+        else
+            pltname = char("Av" + Fixed_coor + "_" + pltname0 + "_" + H_coor + V_coor); %Plot name will be written as 'Avx3_function(x1,x2)...' (e.g. average of ux over z would be 'Avz_ux(x,y)...')
+            ttle = sprintf('$\langle %s(%s,%s) \rangle_{%s}$ at $t = %.3f$', ...
+            funcname, H_coor, V_coor, Fixed_coor, ncread(Dat,'time'));
+        end
         xlab = sprintf('$ %s $',H_coor);
         ylab = sprintf('$ %s $',V_coor);
     end
-    
 
     
     pdat.f = f;
@@ -128,4 +172,5 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     pdat.ylab = ylab;
     pdat.ttle = ttle;
     pdat.pltname = pltname;
+    pdat.AbFlag = AbFlag;
 end

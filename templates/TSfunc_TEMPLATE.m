@@ -54,6 +54,8 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     %6 -- xy average of specific angular momentum as a function of z and t
     %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
     %8 -- Volume average of Maxwell stress tensor zx component
+    %9 -- xy average of F(Bx - B0)^2 as a function of z and t
+    %10 -- xy average of (uz)^2 as a function of z and t
 
 
     if PresetFlag == 0
@@ -73,7 +75,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     
         %Define name and title of plot:
         plt_name = 'Av_ux_z_t'; %Used for naming figure file
-        plt_label = '$\langle u_{x} \rangle (z,t)$';   %Used for labelling/ titling plot
+        plt_label = '$\langle u_{x} \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
 
 
 
@@ -132,7 +134,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
                 Inty = 1;
                 Intz = 0;
                 plt_name = 'Av_rtFBx_zt';
-                plt_label = '$\sqrt{F}\langle B_{x} \rangle (z,t)$';
+                plt_label = '$\sqrt{F}\langle B_{x} \rangle_{xy} (z,t)$';
 
             case 5
                 %sqrt(F)By (space-time)
@@ -141,7 +143,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
                 Inty = 1;
                 Intz = 0;
                 plt_name = 'Av_rtFBy_zt';
-                plt_label = '$\sqrt{F}\langle B_{y} \rangle (z,t)$';
+                plt_label = '$\sqrt{F}\langle B_{y} \rangle_{xy} (z,t)$';
             
             case 6
                 %Specific angular momentum (space-time)
@@ -169,7 +171,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
             
                 %Define name and title of plot:
                 plt_name = 'Av_SAM_z_t'; %Used for naming figure file
-                plt_label = '$\langle \ell \rangle (z,t)$';   %Used for labelling/ titling plot
+                plt_label = '$\langle \ell \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
 
             case 7
                 %Reynolds - Maxwell Stress Tensor zx component
@@ -187,6 +189,22 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
                 Intz = 1;
                 plt_name = 'Av_Mzx_t';
                 plt_label = '$\langle M_{zx} \rangle (t)$';
+            case 9
+                %F(BxPert^2) (space-time)
+                g = F.*(Bx - B0).^2;
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;
+                plt_name = 'Av_F_BxPertsqrd_zt';
+                plt_label = '$F\langle \left[B_{x} - \langle B_{x} \rangle_{xy}\right]^{2} \rangle_{xy} (z,t)$';
+            case 10
+                %(uz^2) (space-time)
+                g = uz.^2;
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;
+                plt_name = 'Av_uzsqrd_zt';
+                plt_label = '$\langle u^{2}_{z} \rangle_{xy} (z,t)$';
         end
     end
 
