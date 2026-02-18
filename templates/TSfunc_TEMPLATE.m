@@ -123,7 +123,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
                 Inty = 1;
                 Intz = 1;
                 plt_name = 'Av_uzsqrd_t';
-                plt_label = '$\langle uz^{2} \rangle (t)$';
+                plt_label = '$\langle u_{z}^{2} \rangle (t)$';
 
             case 4
                 %sqrt(F)Bx (space-time)

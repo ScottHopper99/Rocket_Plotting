@@ -1,6 +1,9 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 09/02/2026 16:35
+%Last Updated: 18/02/2026 14:45
+
+disp('Starting plotting routine.') 
+disp(datetime) %States date and time at which the algorithm begins.
 
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
@@ -243,6 +246,7 @@ addpath(fullfile(pwd, 'lib'));
 if AllTSOff == true
     %Don't plot any time series
 else
+    disp('Beginning time series plotting.')
     TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag);
     TSPlot(EM_flag,'EM','$t$','$E_{M}$',t,EM,SaveDirectory,PNG_flag);
     TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag);
@@ -387,6 +391,11 @@ end
 %% Snapshot Plotting:
 
 Limit_Tol = 0.01;   %Extra tolerance on zlim bounds to add a little more space around boundaries. [Change manually; cannot be bigger than 1.]
+
+if Plt_mode > 0
+    %Snapshot plotting is turned on in some form.
+    disp('Beginning snapshot plotting.')
+end
 
 if Plt_mode == 0
     %Plotting off. Do nothing.
@@ -586,7 +595,7 @@ if SnapTime_Flag == 1
     %SnapTimes.txt file to convert the value of t (or the nearest value to it)
     %to the corresponding snapshot number which we can then use for the EF
     %extraction.
-    
+    disp('Producing snapshot list and log(wmax) plot to help determine linear regime.')
 
     NSNAPS = length(SnapsVec);
     STArray = zeros(2,NSNAPS); %Snapshot Times Array
@@ -606,7 +615,7 @@ if SnapTime_Flag == 1
         j = j + 1;
     end
     
-    disp(STArray)
+    %disp(STArray) %Displays the array. Off by default but can be turned on by uncommenting.
     
     writematrix(STArray',fullfile(SaveDirectory,'SnapTimes.txt'),'Delimiter',';');  
     
@@ -625,6 +634,7 @@ end
 if EMF_Flag == 0
     %Do nothing
 else
+    disp('Beginning EMF calculation.')
     EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag,BGFT);
 end
 
@@ -632,6 +642,9 @@ end
 
 %--------------------------------------------------------------------------
 %End of code
+disp('Plotting routine complete.') 
+disp(datetime) %States date and time at which the algorithm ends.
+
 quitprotocol() %Determines whether to quit MATLAB depending on the OS.
 %--------------------------------------------------------------------------
 
