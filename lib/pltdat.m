@@ -94,7 +94,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         f = squeeze(func(:,:,F_coor_Ind))';
     
         pltname = char(pltname0 + "_" + 'k_x' + 'k_y');
-        if Av_Flag == 0
+        if AvFlag == 0
             ttle = sprintf('$%s(%s,%s)$ at $%s = %.3f$, $t = %.3f$', ...
             funcname, 'k_x', 'k_y', Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
         else

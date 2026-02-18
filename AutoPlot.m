@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 18/02/2026 18:04
+%Last Updated: 18/02/2026 18:45
 
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
@@ -76,6 +76,14 @@ F_coor_Ind = Config.F_coor_Ind; %Index at which third coordinate is fixed
 View_index = Config.View_index; %Either 2 (2d view) or 3 (3d view)
 AvFixedCoord = Config.AvFixedCoord; %Flag for whether to average over fixed coordinate
 
+if AvFixedCoord == 0 || 1
+    %Off/ on. Fine.
+else
+    disp('Incorrect value for AvFixedCoord entered in Configfile.')
+    disp('Defaulting to averaging off.')
+    AvFixedCoord = 0;
+end
+
 Custom_HVLimits = Config.Custom_HVLimits;
 CustomHLims = Config.HLims;
 CustomVLims = Config.VLims;
@@ -83,14 +91,17 @@ CustomVLims = Config.VLims;
 if strcmp(H_coor,V_coor)
     disp('Horizontal and vertical coordinates cannot be the same. Aborting.')
     quitprotocol()
+    return;
 end
 if strcmp(H_coor,'z')
     disp('z cannot be a horizontal coordinate. Aborting.')
     quitprotocol()
+    return;
 end
 if strcmp(V_coor,'x')
     disp('x cannot be a vertical coordinate. Aborting.')
     quitprotocol()
+    return;
 end
 
 
@@ -99,10 +110,12 @@ PNG_flag = Config.PNG_flag; %Turn PNG saving on/ off
 if VM ~= 1 && VM ~= 2
     disp('Invalid video mode option. Aborting.')
     quitprotocol()
+    return;
 end
 if PNG_flag ~= 0 && PNG_flag ~= 1
     disp('Invalid PNG saving flag. Aborting.')
     quitprotocol()
+    return;
 end
 
 
