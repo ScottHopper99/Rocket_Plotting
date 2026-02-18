@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 18/02/2026 19:14
+%Last Updated: 18/02/2026 19:20
 
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
