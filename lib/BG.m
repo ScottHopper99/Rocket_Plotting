@@ -1,4 +1,4 @@
-function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,V)
+function [U0,A0,C0,rho0,T0] = BG(P,BGFT,x,y,z,t,V)
     %Here we define background quantities for use in custom functions like
     %g_def and TSfunc.
 
@@ -50,13 +50,13 @@ function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,V)
     U0(:,:,1) = a0;
     U0(:,:,nz) = a1;
     
-    %Background Field (Horizontal [B0] and Vertical [A0]):
+    %Background Field (Horizontal [A0] and Vertical [C0]):
     switch BGFT
         case 'Av'
-            %Calculates A0 and B0 by taking the xy average of Bx at a given time
-            B0 = DimCon1_3(Avxy(Bx,x,y,z),nx,ny,nz,'z');
-            A0 = DimCon1_3(Avxy(Bz,x,y,z),nx,ny,nz,'z');
-            %Works because Bx = B0 + bx, and bx looks like
+            %Calculates A0 and C0 by taking the xy average of Bx at a given time
+            A0 = DimCon1_3(Avxy(Bx,x,y,z),nx,ny,nz,'z');
+            C0 = DimCon1_3(Avxy(Bz,x,y,z),nx,ny,nz,'z');
+            %Works because Bx = A0 + bx, and bx looks like
             %\hat{b}_{x}(z)exp[i(k_x x + k_y y)]exp(\sigma t) (in the
             %linear phase at least), and so averaging over x and y leads to
             %the perturbation term going to zero, while the background
@@ -65,21 +65,21 @@ function [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,V)
         case 'U'
             %Uniform field (can also be vertical if no horizontal field or
             %shear is included)
-            B0 = 1; 
-            A0 = 0; %We are unlikely to have any vertical field present in this case.
+            A0 = 1; 
+            C0 = 0; %We are unlikely to have any vertical field present in this case.
         case 'S'
             %Constant sech^2 field of order unity (assumes the same scaling as shear (i.e.
             %b))
-            B0 = sech(b.*(Z - 0.5)).^2;
-            A0 = DimCon1_3(Avxy(Bz,x,y,z),nx,ny,nz,'z'); %Could be either 0 or 1 so to avoid the uncertainty, we will find A0 from the average of Bz here.
+            A0 = sech(b.*(Z - 0.5)).^2;
+            C0 = DimCon1_3(Avxy(Bz,x,y,z),nx,ny,nz,'z'); %Could be either 0 or 1 so to avoid the uncertainty, we will find C0 from the average of Bz here.
         case 'St'
             %Wound-up sech^2 field
-            B0 = S*(sech(b.*(Z - 0.5)).^2).*t;
-            A0 = 1; %Usually accompanied by a uniform vertical field of order unity
+            A0 = S*(sech(b.*(Z - 0.5)).^2).*t;
+            C0 = 1; %Usually accompanied by a uniform vertical field of order unity
         case 'C'
             %Custom (manually defined here)
-            B0 = 0;
             A0 = 0;
+            C0 = 0;
     end
     
     %Background Density:

@@ -14,9 +14,9 @@ function Config = Configfile()
         bzmax = 1; bzmin = 1; %Max(B_z), Min(B_z)
 
         AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
-
+        
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
-          
+
 
     %Snapshot Plotting Configuration:
         Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
@@ -40,7 +40,9 @@ function Config = Configfile()
     
         %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
         Snap_Array = 1:1:2;   %Array of snapshots used. Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
+        AllSnaps = true; SnapSpacing = 1; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
         FPS = 20;   %Frames per second (FPS) of animation (default value is 30)
+        CM = 'jet'; %Colourmap [Options: 'jet', 'parula', 'turbo', etc (there are others too, so see the options MATLAB offers)]
 
 
         %Plotted Quantity:
@@ -52,8 +54,14 @@ function Config = Configfile()
         Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
         CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
         CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
-        
     
+
+    %Data Scales [Options: 'linear' (Default) -- Plots data normally, 'log' -- Plots data logarithmically, 'log-log' -- Produces a log-log plot]:
+    % This controls the scales of the data being plotted. (Note that all log scales are base-10).
+    SS_DataScale = 'linear'; %Snapshot plots [Also has the option of 'log3' for a 'log-log-log' plot as 'log' plots log of vertical axis only but 'log-log' plots log of horizontal axes only]
+    TS_DataScale = 'linear'; %Time series plots
+    CTS_DataScale = 'linear'; %Custom time series plots
+
     %File Options:
     Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
     Figure_Mode = 1;    %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG]
@@ -78,8 +86,8 @@ function Config = Configfile()
 %% Other Physical Parameters:
 %Some parameters are not produced by P3D (as of version 10 and before).
 %They must therefore be stipulated here.
-Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10)
-BackgroundFieldType = 'Av'; %Type of background field. [Options: 'Av' -- xy average of Bx, 'U' -- Uniform field, 'S' -- Sech^2 field, 'St' -- Sech^2 and evolving in time, 'C' -- Custom (to be defined in BG.m file)] 
+Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below).
+BackgroundFieldType = 'Av'; %Type of background field. [Options: 'Av' -- xy average of flow and field, 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
                       
 
 %% Collating all quantities here for parsing into main plotting code:
@@ -130,6 +138,9 @@ Config.NRKDirectoryLat = NRKData;
 Config.EFSnapNo = EF_Snap_No;
 Config.SnapTime_Flag = EF_Snap_Find_Flag;
 
+Config.AllSnaps = AllSnaps;
+Config.SnapSpacing = SnapSpacing;
+
 Config.EMF_Flag = EMF_Flag;
 
 Config.Lin_Dep_Time = Linear_Departure_Time;
@@ -152,6 +163,11 @@ Config.BGFT = BackgroundFieldType;
 
 Config.AvFixedCoord = AvFixedCoord;
 
+Config.SSDS = SS_DataScale;
+Config.TSDS = TS_DataScale;
+Config.CTSDS = CTS_DataScale;
+
+Config.CM = CM;
 end
 
 

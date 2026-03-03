@@ -29,11 +29,11 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
     phi = P.phi; S = P.S; Ra = P.Ra; Q = P.Q; b = P.b;
     
     %Background State Functions
-    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,t,V);
+    [U0,A0,C0,rho0,T0] = BG(P,BGFT,x,y,z,t,V);
     
     %% Defining Function:
 
-    Quantity = 'ps';    %Quantity to be plotted (change manually). [Options: 'du' -- ux perturbation, 'da' -- Bx perturbation, 'dc' -- Bz perturbation, 'dr' -- rho perturbation, 'dt' -- T perturbation, 'ps' -- Power spectrum, 'sa' -- Specific angular momentum, 'cu' -- Custom quantity (manually defined)]
+    Quantity = 'cu';    %Quantity to be plotted (change manually). [Options: 'du' -- ux perturbation, 'da' -- Bx perturbation, 'dc' -- Bz perturbation, 'dr' -- rho perturbation, 'dt' -- T perturbation, 'ps' -- Power spectrum, 'sa' -- Specific angular momentum, 'cu' -- Custom quantity (manually defined)]
     
     %Define Function g:
     switch Quantity
@@ -42,11 +42,11 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
             funcname = '\delta u_x';
             pltname0 = 'uxPert';
         case 'da'
-            g = Bx - B0;
+            g = Bx - A0;
             funcname = '\delta B_x';
             pltname0 = 'BxPert';
         case 'dc'
-            g = Bz - A0;
+            g = Bz - C0;
             funcname = '\delta B_z';
             pltname0 = 'BzPert';
         case 'dr'
@@ -107,9 +107,9 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
             pltname0 = 'SAM';            
         case 'cu'
             %Any other function. (Manually defined here).    
-            g = Par_x(By,x,y,z) - Par_y(Bx,x,y,z);  %Vertical current
-            funcname = '\j_z';
-            pltname0 = 'Curr_z';
+            g = rho.*T; 
+            funcname = 'P';
+            pltname0 = 'Pressure';
 
 
 

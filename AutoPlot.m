@@ -1,12 +1,14 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 18/02/2026 19:20
+%Last Updated: 03/03/2026 19:40
+
+addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
+import Calc.* %Import calculus package
+import Plt.* %Import plotting package
 
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
 
-import Calc.* %Import calculus package
-import Plt.* %Import plotting package
 
 % Import Plotting Instructions
 Config = Configfile();
@@ -46,26 +48,72 @@ bzmin_flag = Config.bzmin_flag;
 
 AllTSOff = Config.AllTSOff;
 
+TSDatScale = Config.TSDS; %Data scale for normal TS plots
+if strcmp(TSDatScale,'linear') == false && strcmp(TSDatScale,'log') == false && strcmp(TSDatScale,'log-log') == false 
+    disp('Incorrect value entered for time series data scale. Defaulting to linear')
+    TSDatScale = 'linear';
+end
+
 Cust_TS_Flag = Config.CustTS;
+CTSDatScale = Config.CTSDS; %Data scale for CustTS plot
+if Cust_TS_Flag > 0
+    if strcmp(CTSDatScale,'linear') == false && strcmp(CTSDatScale,'log') == false && strcmp(CTSDatScale,'log-log') == false 
+        disp('Incorrect value entered for custom time series data scale. Defaulting to linear')
+        CTSDatScale = 'linear';
+    end
+end
+
+SSDatScale = Config.SSDS; %Data scale for main snapshot plot/ movie
+if strcmp(SSDatScale,'linear') == false && strcmp(SSDatScale,'log') == false && strcmp(SSDatScale,'log-log') == false && strcmp(SSDatScale,'log3') == false 
+    disp('Incorrect value entered for snapshot plot data scale. Defaulting to linear')
+    SSDatScale = 'linear';
+end
 
 %Snapshot Plotting Info:
 Plt_mode = Config.Plt_mode; %If 1, then plot only one snapshot, if 2, then we are animating multiple snapshots
-SnapsVec = Config.SnapsArray;
-Mode1_snapno = Config.Mode1_snapno; %Snapshot number to plot if Plt_mode = 1
-Min_snapno = SnapsVec(1); %Minimum number of all snapshots (e.g. 1 would imply T16_001.nc is the earliest file).
-Mode2_nosnaps = length(SnapsVec); %Total number of snapshots to plot if Plt_mode = 2. Note that it is assumed that all snapshots are consecutive and there are no breaks in the numbering.
-%%%INTERVAL = SnapsVec(2)-SnapsVec(1);
-if Min_snapno > Mode1_snapno && Plt_mode == 1
-    disp('Minimum snap number higher than current snap number. Aborting')
+
+%Read all .nc files
+files = dir(fullfile(DataDirectory,'*T16*.nc'));
+fileNames = {files.name};
+if isempty(fileNames)
+    disp('No snapshot data found.')
+    disp('Aborting!')
     quitprotocol()
+    return;
+else
+    if Config.AllSnaps == true
+        SnapNumbers = str2double(regexp(fileNames, '(?<=T16_)\d+', 'match', 'once'));
+        SnapsVecFull = zeros(1,length(SnapNumbers));
+        i = 1;
+        dN = Config.SnapSpacing;
+        if i + dN > SnapNumbers
+            disp('Not enough snapshots for the assigned snap spacing.')
+            disp('Defaulting to a snap spacing of 1')
+            dN = 1;
+        end
+        while i < length(SnapNumbers)
+            SnapsVecFull(i) = SnapNumbers(i);
+            i = i + dN; %Increment by the amount defined by SnapSpacing.
+        end
+        SnapsVec = SnapsVecFull(SnapsVecFull>0); %Filter out any unfilled cells
+    else
+        SnapsVec = Config.SnapsArray;
+    end
+    Mode1_snapno = Config.Mode1_snapno; %Snapshot number to plot if Plt_mode = 1
+    Min_snapno = SnapsVec(1); %Minimum number of all snapshots (e.g. 1 would imply T16_001.nc is the earliest file).
+    Mode2_nosnaps = length(SnapsVec); %Total number of snapshots to plot if Plt_mode = 2. Note that it is assumed that all snapshots are consecutive and there are no breaks in the numbering.
+    %%%INTERVAL = SnapsVec(2)-SnapsVec(1);
+    % if Min_snapno > Mode1_snapno && Plt_mode == 1 %NOT SURE WHAT THIS WAS FOR. COMMENTED OUT FOR NOW. (3.3.26)
+    %     disp('Minimum snap number higher than current snap number. Aborting')
+    %     quitprotocol()
+    % end
+    
+    if Min_snapno == SnapsVec(end) && Plt_mode == 2 
+        %Revert to mode 1 when snaps vector starts and ends at the same number
+        Mode1_snapno = Min_snapno;
+        Plt_mode = 1;
+    end
 end
-
-if Min_snapno == SnapsVec(end) && Plt_mode == 2 
-    %Revert to mode 1 when snaps vector starts and ends at the same number
-    Mode1_snapno = Min_snapno;
-    Plt_mode = 1;
-end
-
 
 Plt_quantity = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T]
 
@@ -144,8 +192,17 @@ end
 Upper_Lim = Config.UpperLim;
 Lower_Lim = Config.LowerLim;
 
+CM = Config.CM; %Colourmap
+
 % Import Summary Data
-Summ = fullfile(DataDirectory, 'summary.nc'); %Summary file
+if isfile(fullfile(DataDirectory, 'summary.nc'))
+    Summ = fullfile(DataDirectory, 'summary.nc'); %Summary file
+else
+    disp('No summary file found.')
+    disp('Aborting!')
+    quitprotocol()
+    return;
+end
 
 %Setup Time Vector:
 t = ncread(Summ,'time'); %All times from summary data (every 10th step (NDU06) usually)
@@ -155,13 +212,9 @@ xmax = ncreadatt(Summ,'/','xmax');
 ymax = ncreadatt(Summ,'/','ymax');
 zmax = 1;
 
-if  Min_snapno < 10
-    Dat = fullfile(DataDirectory,['T16_00',num2str(Min_snapno),'.nc']);
-elseif Min_snapno < 100
-    Dat = fullfile(DataDirectory,['T16_0',num2str(Min_snapno),'.nc']);
-else
-    Dat = fullfile(DataDirectory,['T16_',num2str(Min_snapno),'.nc']);
-end
+%Set Dat to be the earliest snapshot file the code can find (this is only
+%for the purposes of importing data that applies to all snapshots)
+Dat = fullfile(DataDirectory,fileNames{1});
 nx = size(ncread(Dat,'U'),1);
 ny = size(ncread(Dat,'U'),2);
 nz = size(ncread(Dat,'U'),3);
@@ -253,49 +306,48 @@ EM_Renorm = 2.*EM./(F*xmax*ymax*zmax); %Renormalised magnetic energy
 Nuss = ncread(Summ,'nusselt'); %Nusselt number
 
 
-% Add lib subdirectory to path
-addpath(fullfile(pwd, 'lib'));
+
 
 %Begin Time Series Plotting:
 if AllTSOff == true
     %Don't plot any time series
 else
     disp('Beginning time series plotting.')
-    TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag);
-    TSPlot(EM_flag,'EM','$t$','$E_{M}$',t,EM,SaveDirectory,PNG_flag);
-    TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag);
-    TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag);
+    TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(EM_flag,'EM','$t$','$E_{M}$',t,EM,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag,TSDatScale);
     
     
     umax = ncread(Summ,'umax'); %umax
     umin = ncread(Summ,'umin'); %umin
-    TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag);
-    TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag);
+    TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag,TSDatScale);
     
     vmax = ncread(Summ,'vmax'); %vmax
     vmin = ncread(Summ,'vmin'); %vmin
-    TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag);
-    TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag);
+    TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag,TSDatScale);
     
     wmax = ncread(Summ,'wmax'); %wmax
     wmin = ncread(Summ,'wmin'); %wmin
-    TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag);
-    TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag);
+    TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag,TSDatScale);
     
     bxmax = ncread(Summ,'bxmax'); %bxmax
     bxmin = ncread(Summ,'bxmin'); %bxmin
-    TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag);
-    TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag);
+    TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag,TSDatScale);
     
     bymax = ncread(Summ,'bymax'); %bymax
     bymin = ncread(Summ,'bymin'); %bymin
-    TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag);
-    TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag);
+    TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag,TSDatScale);
     
     bzmax = ncread(Summ,'bzmax'); %bzmax
     bzmin = ncread(Summ,'bzmin'); %bzmin
-    TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag);
-    TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag);
+    TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag,TSDatScale);
 end    
 
 %% Custom Time Series:
@@ -305,7 +357,7 @@ if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
     [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT);
     if size(CustTS,1) == 1
         %Function of time only
-        TSPlot(1,cust_plt_name,'$t$',cust_plt_title,tvec,CustTS,SaveDirectory,PNG_flag);
+        TSPlot(1,cust_plt_name,'$t$',cust_plt_title,tvec,CustTS,SaveDirectory,PNG_flag,CTSDatScale);
         if Cust_TS_Flag == 2
             %Find time derivative:
             dTdt = dt(CustTS,tvec,0);
@@ -320,10 +372,16 @@ if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
             end  
         end
 
-        %Time Average (Uncomment to use):
-        TAv = TimeAv(CustTS,tvec,tvec(1),tvec(end-1));
-        disp('Time Average:')
-        disp(TAv)
+        %Time Average:
+        if length(tvec) - 1 > 0
+         TAv = TimeAv(CustTS,tvec,tvec(1),tvec(end-1));
+            disp('Time Average:')
+            disp(TAv)
+        else
+            %Can't do time averaging as last time point is inaccurate so we
+            %always skip it.
+            disp('Not enough points for time averaging.')
+        end
 
     else
         %Determine vertical (i.e. spatial) coordinate data
@@ -344,20 +402,20 @@ if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
         if size(CustTS,2) == 1  %This occurs when SnapsVec is set to be something like [N:1:N], such that we only plot snapshot N
             %1D function of space only, at a fixed time determined by
             %whatever N is
-            TSPlot(1,cust_plt_name,vlab,cust_plt_title,VD,CustTS,SaveDirectory,PNG_flag);
+            TSPlot(1,cust_plt_name,vlab,cust_plt_title,VD,CustTS,SaveDirectory,PNG_flag,CTSDatScale);
         else
 
             %Function of one spatial coordinate and time
             %Snapshot plotting type applies here too.
             if Plot_Type == 1
                 %Surface plot
-                ctsplt = SPPlot(CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:))]);
+                ctsplt = SPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:)),CTSDatScale]);
             elseif Plot_Type == 2
                 %Contour plot
-                ctsplt = CPPlot(CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))]);
+                ctsplt = CPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
             elseif Plot_Type == 3
                 %Image plot
-                ctsplt = IPPlot(CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))]);
+                ctsplt = IPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
             end
         end
     end
@@ -385,18 +443,35 @@ if Cust_TS_Flag == 3
 		else
 			intvl = 1;
 		end
-		for i = 1:intvl:length(tvec)
+        for i = 1:intvl:length(tvec)
 			dn = ['$t = $ ',num2str(tvec(i))];
 			plot(VD,CustTS(:,i),'DisplayName',dn)
-		end
+        end
+        switch CTSDatScale
+            case 'log-log'
+                set(gca,'YScale','log','XScale','log')
+        		xlabel(['$\log$ ',vlab],"Interpreter","latex")
+            	ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
+		        legend('Interpreter','latex')
+		        fname = [cust_plt_name,'_loglogplt'];
+            case 'log'
+                set(gca,'YScale','log')
+        		xlabel(vlab,"Interpreter","latex")
+            	ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
+		        legend('Interpreter','latex')
+		        fname = [cust_plt_name,'_logplt'];            
+            case 'linear'
+                %Default so do nothing new                    
+                set(gca,'YScale','linear')
+        		xlabel(vlab,"Interpreter","latex")
+            	ylabel(cust_plt_title,"Interpreter","latex")
+		        legend('Interpreter','latex')
+		        fname = cust_plt_name;
+        end
 		hold off
-		xlabel(vlab,"Interpreter","latex")
-		ylabel(cust_plt_title,"Interpreter","latex")
-		legend('Interpreter','latex')
-		fname = fullfile(SaveDirectory,[cust_plt_name,'.fig']);
-		savefig(fname)
+		savefig(fullfile(SaveDirectory,[fname,'.fig']));
 		if PNG_flag == 1
-			exportgraphics(gcf, fullfile(SaveDirectory, [cust_plt_name,'.png']), 'Resolution', 300);  % High-quality PNG
+			exportgraphics(gcf, fullfile(SaveDirectory,[fname,'.png']), 'Resolution', 300);  % High-quality PNG
 		end        
 	end
 end
@@ -458,15 +533,15 @@ elseif Plt_mode == 1
             elseif zlim_max <= 0
                 zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
             end
-            h = SPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max]);
+            h = SPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max],SSDatScale);
         elseif Plot_Type == 2
             %Contour plot
             figure;
-            h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+            h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
         elseif Plot_Type == 3
             %Image plot
             figure
-            h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+            h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
         end
 
     
@@ -533,15 +608,15 @@ elseif Plt_mode == 2
         elseif zlim_max <= 0
             zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
         end
-        h = SPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max]);
+        h = SPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max],SSDatScale);
     elseif Plot_Type == 2
         %Contour plot
         figure;
-        h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+        h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
     elseif Plot_Type == 3
         %Image plot
         figure;
-        h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+        h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
     end
 
     drawnow                 % Update plot
@@ -579,13 +654,13 @@ elseif Plt_mode == 2
                 zlim_max = max(D(:));
                 zlim_min = min(D(:));
             end
-            h = CPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+            h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
         elseif Plot_Type == 3
             if Lim_Adaptive == true
                 zlim_max = max(D(:));
                 zlim_min = min(D(:));
             end
-            h = IPPlot(pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max]);
+            h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
         end
     
         drawnow                 % Update plot
@@ -647,7 +722,7 @@ if SnapTime_Flag == 1
     writematrix(STArray',fullfile(SaveDirectory,'SnapTimes.txt'),'Delimiter',';');  
     
     % Plot time series to check where linear phase lies
-    TSPlot(1,'log_max_uz','$t$','$log(max(u_z))$',ncread(Summ,'time'),log(ncread(Summ,'wmax')),SaveDirectory,PNG_flag);
+    TSPlot(1,'log_max_uz','$t$','$log(max(u_z))$',ncread(Summ,'time'),log(ncread(Summ,'wmax')),SaveDirectory,PNG_flag,'linear');
 end
 
 %% EF Extraction

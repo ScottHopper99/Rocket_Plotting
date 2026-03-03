@@ -3,10 +3,39 @@ classdef Plt
     methods (Static)
     %-----------------
         %% Surface Plotting Function
-        function SP = SPPlot(f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,ZLims,CLims)
+        function SP = SPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,ZLims,CLims,DS)
+            isLog = contains(DS, 'log');
+            if isLog
+            % Ensure limits are positive
+            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+            CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
+            if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
+            end
             figure;
             SP = surf(Hdat,Vdat,f,'EdgeColor','none');
             view(View_index);
+            colorbar
+            colormap(CM)
+            switch DS
+                case 'log3'
+                    set(gca,'ZScale','log','YScale','log','XScale','log','ColorScale','log')
+                    xlab = ['$\log$ ',xlab];
+                    ylab = ['$\log$ ',ylab];
+                    ttle = ['$\log$ ',ttle];
+                    pltname = [pltname,'_log3plt'];
+                case 'log-log'
+                    set(gca,'YScale','log','XScale','log')
+                    xlab = ['$\log$ ',xlab];
+                    ylab = ['$\log$ ',ylab];
+                    pltname = [pltname,'_loglogplt'];
+                case 'log'
+                    set(gca,'ZScale','log','ColorScale','log')
+                    ttle = ['$\log$ ',ttle];
+                    pltname = [pltname,'_logplt'];
+                case 'linear'
+                    %Default so do nothing new                    
+            end
             zlim(ZLims)
             clim(CLims)
             xlim(HLims)
@@ -14,8 +43,6 @@ classdef Plt
             xlabel(xlab,'Interpreter','latex')
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
-            colorbar
-            colormap("jet")
             if Plt_mode == 1
                 fname = fullfile(SaveDirectory, [pltname,'_sp.fig']); %_sp means it is a surface plot
                 savefig(fname)
@@ -27,16 +54,43 @@ classdef Plt
         
         
         %% Contour Plotting Function
-        function CP = CPPlot(f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims)
+        function CP = CPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
+            isLog = contains(DS, 'log');
+            if isLog
+            % Ensure limits are positive
+            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+            CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
+            if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
+            end
             CP = contourf(Hdat,Vdat,f,Cont_No);
-            xlabel(xlab,'Interpreter','latex')
-            ylabel(ylab,'Interpreter','latex')
-            title(ttle,'Interpreter','latex')
+            colorbar
+            colormap(CM)
+            switch DS
+                case 'log3'
+                    set(gca,'ColorScale','log','YScale','log','XScale','log')
+                    xlab = ['$\log$ ',xlab];
+                    ylab = ['$\log$ ',ylab];
+                    ttle = ['$\log$ ',ttle];
+                    pltname = [pltname,'_log3plt'];
+                case 'log-log'
+                    set(gca,'YScale','log','XScale','log')
+                    xlab = ['$\log$ ',xlab];
+                    ylab = ['$\log$ ',ylab];
+                    pltname = [pltname,'_loglogplt'];
+                case 'log'
+                    set(gca,'ColorScale','log')
+                    ttle = ['$\log$ ',ttle];
+                    pltname = [pltname,'_logplt'];
+                case 'linear'
+                    %Default so do nothing new                    
+            end
             clim(CLims)
             xlim(HLims)
             ylim(VLims)
-            colorbar
-            colormap("jet")
+            xlabel(xlab,'Interpreter','latex')
+            ylabel(ylab,'Interpreter','latex')
+            title(ttle,'Interpreter','latex')
             if Plt_mode == 1
                 fname = fullfile(SaveDirectory, [pltname,'_cp.fig']); %_cp means it is a contour plot
                 savefig(fname)
@@ -48,16 +102,43 @@ classdef Plt
         
         
         %% Image Plotting Function
-        function IP = IPPlot(f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,CLims)
+        function IP = IPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,CLims,DS)
+            isLog = contains(DS, 'log');
+            if isLog
+            % Ensure limits are positive
+            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+            CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
+            if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
+            end
             IP = imagesc(Hdat,Vdat,f);
-            xlabel(xlab,'Interpreter','latex')
-            ylabel(ylab,'Interpreter','latex')
-            title(ttle,'Interpreter','latex')
+            colorbar
+            colormap(CM)
+            switch DS
+                case 'log3'
+                    set(gca,'ColorScale','log','YScale','log','XScale','log')
+                    xlab = ['$\log$ ',xlab];
+                    ylab = ['$\log$ ',ylab];
+                    ttle = ['$\log$ ',ttle];
+                    pltname = [pltname,'_log3plt'];
+                case 'log-log'
+                    set(gca,'YScale','log','XScale','log')
+                    xlab = ['$\log$ ',xlab];
+                    ylab = ['$\log$ ',ylab];
+                    pltname = [pltname,'_loglogplt'];
+                case 'log'
+                    set(gca,'ColorScale','log')
+                    ttle = ['$\log$ ',ttle];
+                    pltname = [pltname,'_logplt'];
+                case 'linear'
+                    %Default so do nothing new                    
+            end
             clim(CLims)
             xlim(HLims)
             ylim(VLims)
-            colorbar
-            colormap("jet")
+            xlabel(xlab,'Interpreter','latex')
+            ylabel(ylab,'Interpreter','latex')
+            title(ttle,'Interpreter','latex')
             if Plt_mode == 1
                 fname = fullfile(SaveDirectory, [pltname,'_ip.fig']); %_ip means it is an image plot
                 savefig(fname)
@@ -70,10 +151,26 @@ classdef Plt
 
 
         %% Time Series Plotting Function
-        function TS = TSPlot(flag,name,xlab,ylab,xdat,ydat,SaveDir,PNG_flag)
+        function TS = TSPlot(flag,name,xlab,ylab,xdat,ydat,SaveDir,PNG_flag,DS)
             if flag == 1
                 TS = figure;
                 plot(xdat,ydat)
+                switch DS
+                    case 'log-log'
+                        set(gca,'YScale','log','XScale','log')
+                        xlab = ['$\log$ ',xlab];
+                        ylab = ['$\log$ ',ylab];
+                        name = [name,'_loglogplt'];
+                    
+                    case 'log'
+                        set(gca,'YScale','log')
+                        ylab = ['$\log$ ',ylab];
+                        name = [name,'_logplt'];
+                    
+                    case 'linear'
+                        %Default so do nothing new                    
+                        set(gca,'YScale','linear')
+                end
                 xlabel(xlab,'Interpreter','latex')
                 ylabel(ylab,'Interpreter','latex')
                 fname = fullfile(SaveDir,[name,'.fig']);

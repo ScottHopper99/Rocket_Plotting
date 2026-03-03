@@ -52,7 +52,7 @@ function EMF_Ex(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,CN,Flag,P,BGFT
     
     
     %Get background quantities
-    [U0,B0,A0,rho0,T0] = BG(P,BGFT,x,y,z,ncread(Dat,'time'),Dat);
+    [U0,A0,C0,rho0,T0] = BG(P,BGFT,x,y,z,ncread(Dat,'time'),Dat);
 
     
         
@@ -88,13 +88,14 @@ function EMF_Ex(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,CN,Flag,P,BGFT
             %T = ncread(Dat,'T'); %Temperature
             %rho = ncread(Dat,'R'); %Density
     
-            %Define Perturbations to ux and Bx:
+            %Define Perturbations to ux, Bx and Bz:
             u = ux - U0;
-            a = Bx - B0;    
-            
+            a = Bx - A0;    
+            c = Bz - C0;
+
             %Define components of e = u x B to be integrated:
-            ex = uy.*Bz - uz.*By;
-            ey = uz.*a - u.*Bz;
+            ex = uy.*c - uz.*By;
+            ey = uz.*a - u.*c;
             ez = u.*By - uy.*a;
             
             for k = 1:nz
@@ -187,11 +188,12 @@ function EMF_Ex(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,CN,Flag,P,BGFT
     
             %Define Perturbations to ux and Bx:
             u = ux - U0;
-            a = Bx - B0;    
-            
+            a = Bx - A0;    
+            c = Bz - C0;
+
             %Define components of e = u x B to be integrated:
-            ex = uy.*Bz - uz.*By;
-            ey = uz.*a - u.*Bz;
+            ex = uy.*c - uz.*By;
+            ey = uz.*a - u.*c;
             ez = u.*By - uy.*a;
             
             
