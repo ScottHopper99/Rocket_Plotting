@@ -13,7 +13,7 @@ function Config = Configfile()
         bymax = 1; bymin = 1; %Max(B_y), Min(B_y)
         bzmax = 1; bzmin = 1; %Max(B_z), Min(B_z)
 
-        AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
+        AllOff = true; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
 
@@ -68,10 +68,10 @@ function Config = Configfile()
 
 
     %EF & EV Extraction Settings:
-    EF_EV_Flag = 0; %Flag for turning EF and EV extraction on/ off. [Options: 0 = Off, 1 = On]
-    EF_Snap_No = 110;   %Number of the snapshot used to extract eigenfunction. (Can be better determined by using the EF snapshot finding system turned on/ off by EF_Snap_Find_Flag below)
+    EF_EV_Flag = 0; %Flag for turning EF and EV extraction on/ off. [Options: 0 = Off, 1 = On, 2 = Dispersion relation extraction on]
+    EF_Snap_No = 1;   %Number of the snapshot used to extract eigenfunction. (Can be better determined by using the EF snapshot finding system turned on/ off by EF_Snap_Find_Flag below)
     EF_Snap_Find_Flag = 0;  %Plots log(max(uz)) time series and writes the time of each snapshot to file so the times for which linear behaviour exists can be identified to inform the value of EF_Snap_No above. [Options: 0 = Off, 1 = On]
-    Linear_Departure_Time = 600;    %The value of t which we assign as the end of the linear phase. (Used in time-averaging integration for EV extraction).
+    Linear_Departure_Time = 100;    %The value of t which we assign as the end of the linear phase. (Used in time-averaging integration for EV extraction).
     Wavenumber_Mode = 1;    %Method for obtaining wavenumbers for EF extraction. [Options: 0 -- Assume kx = 2pi/Lx, ky = 2pi/Ly, 1 -- Calculate wavenumbers via Fourier transforms (useful for boxes larger than 1 wavelength), 2 -- Manually define values for kx and ky)
     NRKData = 'NoNRK'; %Configuration of MRI NRK data (for NRK directory). [Options: '00Deg', '30Deg', '60Deg', 'NoNRK' (turns NRK data off), 'Autom' (automatically chooses the correct data based on phi)]
 

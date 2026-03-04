@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 03/03/2026 19:51
+%Last Updated: 04/03/2026 19:30
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -289,12 +289,14 @@ if EF_Extraction_Setting == 1
         disp("Can't find NRK data directory.")
         disp("Disabling EF extraction.")
         EF_Extraction_Setting = 0;
-        EF_Flag = false;
+        EF_Flag = 0;
     else
-        EF_Flag = true;
+        EF_Flag = 1;
     end
+elseif EF_Extraction_Setting == 2
+    EF_Flag = 2;
 else
-    EF_Flag = false;
+    EF_Flag = 0;
 end
 
 
@@ -726,9 +728,12 @@ if SnapTime_Flag == 1
 end
 
 %% EF Extraction
-if EF_Flag == true
+if EF_Flag == 1
     disp('Beginning eigenfunction and eigenvalue extraction.')
     EF_Ex(DataDirectory,SaveDirectory,NRKDirectory,EFSnapNo,SnapsVec,1,WN_Mode,Lin_Dep_Time,EFMod_Flag);
+elseif EF_Flag == 2
+    disp('Beginning dispersion relation extraction.')
+    DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,Cont_No)
 end
 
 

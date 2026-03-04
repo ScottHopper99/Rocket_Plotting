@@ -231,7 +231,8 @@ classdef Calc
             end    
             
         end
-        
+
+
         %Spectral Partial Derivatives for x and y
         function df = SpecPar_x(f,x,y,z)
         nx = length(x);
