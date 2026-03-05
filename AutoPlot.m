@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 04/03/2026 19:30
+%Last Updated: 05/03/2026 17:12
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -733,7 +733,9 @@ if EF_Flag == 1
     EF_Ex(DataDirectory,SaveDirectory,NRKDirectory,EFSnapNo,SnapsVec,1,WN_Mode,Lin_Dep_Time,EFMod_Flag);
 elseif EF_Flag == 2
     disp('Beginning dispersion relation extraction.')
-    DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,Cont_No)
+    AutoCrop = true; %Manually Change! Automatically crop axes of plots to remove GR data that is negative (also crops FQ plot these limits)
+    EFGen = true; %Manually Change! Generate all EFs too so we may use them in NRK
+    DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,Cont_No,CM,AutoCrop,Parameters,EFGen,BGFT)
 end
 
 
