@@ -301,7 +301,7 @@ function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT)
     Y0 = cat(4, u, v, w, A, B, C, t, r);
 
     %Fourier transform
-    Yhat_kxky = fftshift(fft2(Y0));
+    Yhat_kxky = fftshift(fftshift(fft2(Y0),1),2);
 
     %Locate the desired mode
     Yhat = squeeze(Yhat_kxky(ik0,il0,:,:));
