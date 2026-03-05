@@ -37,6 +37,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     y = linspace(0,ymax-dy,ny);
     z = linspace(0,zmax,nz);
     
+    dz = z(2) - z(1);
 
 
     %Import variables at t0:
@@ -52,19 +53,20 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     Var0 = struct('ux', ux0, 'uy', uy0, 'uz', uz0, 'Bx', Bx0, 'By', By0, 'Bz', Bz0, 'rho', rho0, 'T', T0);
     
     w0 = uz0; %Variable from which EFs are used to extract eigenvalue (typically uz has worked best in the past, so that's what we use here)
-    W0_hat = fft2(w0);
-    W0_hat = fftshift(W0_hat);
+    w0_hat = fftshift(fftshift(fft2(w0),1),2);
+    %w0_hat = w0_hat./max(abs(w0_hat(:))); %Normalise
 
-    
+    Power2D = mean(abs(w0_hat).^2, 3); 
+
     %Write current sim time
     disp(['Time = ',num2str(ncread(Dat0,'time'))])
     t0 = ncread(Dat0,'time'); %Used as initial time for time averaging. (I.e. we assume that the initial snapshot is roughly the point at which linear behaviour sets in)
     
 
     
-    
-    kxvec = ([-length(x)/2:-1,0:length(x)/2-1]).*(2*pi/(max(x) + dx));
-    kyvec = ([-length(y)/2:-1,0:length(y)/2-1]).*(2*pi/(max(y) + dy));
+
+    kxvec = ((0:nx-1) - nx/2) * (2*pi/xmax); 
+    kyvec = ((0:ny-1) - ny/2) * (2*pi/ymax);
     
 
 
@@ -72,6 +74,10 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     ModeVec = zeros(length(kxvec),length(kyvec),NSNAPS);
     tvec = zeros(1,NSNAPS);
 
+    wx = hann(nx);
+    wy = hann(ny);
+    [Wx, Wy] = meshgrid(wy, wx); % Note: meshgrid swaps dimensions
+    Window2D = Wx .* Wy;
     
 
     for idx = 1:NSNAPS 
@@ -85,17 +91,13 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
         end
         uz = ncread(Dat,'W');
         tvec(idx) = ncread(Dat,'time');
-        
-        UZ_hat = fft2(uz);
-        UZ_hat = fftshift(UZ_hat);
-        
-        EF_hat = mean(W0_hat .* conj(UZ_hat), 3);
-        
-        ModeVec(:,:,idx) = mean(UZ_hat .* conj(EF_hat), 3);
+        uz_windowed = uz .* Window2D;
+        uz_hat = fftshift(fftshift(fft2(uz_windowed), 1), 2);
+        %uz_hat = fftshift(fftshift(fft2(uz),1),2);
+        ModeVec(:,:,idx) = sum(uz_hat.*conj(w0_hat),3).*dz; 
     end
 
-    GR = (dfdt(real(log(ModeVec)),tvec,0));
-    FQ = (dfdt(imag(log(ModeVec)),tvec,1));
+
 
      if ismember(t0,tvec)
         disp('Taking t0 to be the same time as that used to extract EF.')
@@ -111,36 +113,44 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     i1 = find(tvec <= Lin_Dep_Time, 1, 'last');
     t1 = tvec(i1); 
 
-    
-    GRt = mean(GR(:,:,i0:i1),3);
-    FQt = mean(FQ(:,:,i0:i1),3);
-    GRt(~isfinite(GRt)) = -1e-10; %Remove NaN and +inf data by making it a small negative number so it won't show on the plot               
-    FQt(~isfinite(FQt)) = 0; %Remove infinite data from frequency by setting it to 0 (though this will not make any sense as the data obviously wasn't 0, but it will clean the plots up and we don't care about erroneus data anyway).
+    GRt_full = dfdt(real(log(ModeVec)), tvec, 0);
+    FQt_full = dfdt(imag(log(ModeVec)), tvec, 1);
 
-    % Find fastest-growing mode
-    [M,I] = max(GRt(:));
-    [i0,j0] = ind2sub(size(GRt),I);
+    GRt = mean(GRt_full(:,:,i0:i1-1), 3, 'omitnan');
+    FQt = mean(FQt_full(:,:,i0:i1-1), 3, 'omitnan');
+
+
+    PowerThreshold = 0.01 * max(Power2D(:));
+    ValidModesMask = Power2D > PowerThreshold; %Filter to remove modes too weak in power to be important (i.e. noise)
+
+    GR_filtered = GRt;
+    GR_filtered(~ValidModesMask) = 0; % Suppress low-power noise
+
+    [M, I] = max(GR_filtered(:));
+    [ik0,il0] = ind2sub(size(GRt),I);
+%     ik0 = 130; il0 = 34;
+%     M = GRt(ik0,il0);
     disp('Fastest-Growing Mode:')
     disp(['GR = ',num2str(M)])
-    disp(['FQ = ',num2str(FQt(i0,j0))])
-    disp(['kx = ',num2str(kxvec(i0))])
-    disp(['ky = ',num2str(kyvec(j0))])
+    disp(['FQ = ',num2str(FQt(ik0,il0))])
+    disp(['kx = ',num2str(kxvec(ik0))])
+    disp(['ky = ',num2str(kyvec(il0))])
     fid = fopen(fullfile(SaveDirectory,'FGM.txt'),'w');
     fprintf(fid, 'GR = %f\n', (M));
-    fprintf(fid, 'FQ = %f\n', (FQt(i0,j0))); 
-    fprintf(fid, 'kx = %f\n', (kxvec(i0)));
-    fprintf(fid, 'ky = %f\n', (kyvec(j0)));
+    fprintf(fid, 'FQ = %f\n', (FQt(ik0,il0))); 
+    fprintf(fid, 'kx = %f\n', (kxvec(ik0)));
+    fprintf(fid, 'ky = %f\n', (kyvec(il0)));
     fprintf(fid, '(Marked by magenta dot on plots)');
     fclose(fid);
 
 
-    EF_FGM = squeeze(W0_hat(i0,j0,:));
+    EF_FGM = squeeze(w0_hat(ik0,il0,:));
     figure
     plot(z,real(EF_FGM),'DisplayName','$Re(\hat{u}_{z})$')
     hold on
     plot(z,imag(EF_FGM),'DisplayName','$Im(\hat{u}_{z})$') 
     xlabel('$z$','Interpreter','latex')
-    title(['$\hat{u}_{z}$ Eigenfunctions For $k_{x} = $ ',num2str(kxvec(i0)),', $k_{y} = $ ',num2str(kyvec(j0))],'Interpreter','latex')
+    title(['$\hat{u}_{z}$ Eigenfunctions For $k_{x} = $ ',num2str(kxvec(ik0)),', $k_{y} = $ ',num2str(kyvec(il0))],'Interpreter','latex')
     subtitle(['$t_0 = $ ',num2str(t0)],'Interpreter','latex')
     legend('Interpreter','latex')
     hold off
@@ -160,7 +170,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     levs = linspace(1e-10, max(GRt(:)), Cont_No);
     contourf(kxvec,kyvec,squeeze(GRt)',levs)
     hold on
-    plot(kxvec(i0),kyvec(j0),'.','MarkerSize',16.0,'Color','magenta')
+    plot(kxvec(ik0),kyvec(il0),'.','MarkerSize',16.0,'Color','magenta')
     %surf(kxvec,kyvec,squeeze(GRt)')
     %view(2);
     colorbar
@@ -186,7 +196,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     %surf(kxvec,kyvec,squeeze(FQt)')
     %view(2);
     hold on
-    plot(kxvec(i0),kyvec(j0),'.','MarkerSize',16.0,'Color','magenta')
+    plot(kxvec(ik0),kyvec(il0),'.','MarkerSize',16.0,'Color','magenta')
     colorbar
     colormap(CM)
     if min(FQt(:))~=max(FQt(:))
@@ -210,7 +220,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     %Full EF Generation
     if EFGen == true
         disp('Producing full eigenfunctions file.')
-        EFG(Var0,P,kxvec,kyvec,x,y,z,t0,i0,j0,SaveDirectory,AS,BGFT);
+        EFG(Var0,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDirectory,AS,BGFT);
     end
 
 
@@ -219,31 +229,55 @@ end
 
 
 % First Partial Time Derivative
-function df_dt = dfdt(f,t,k)
-    nt = length(t);
-    df_dt = zeros(size(f));
-    
-    for i = 1:nt-1
-        if (f(:,:,i+1) - f(:,:,i)) > pi
-            df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i) - 2*pi*k)/(t(i+1) - t(i));
-        elseif (f(:,:,i+1) - f(:,:,i)) < -pi
-            df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i) + 2*pi*k)/(t(i+1) - t(i));
-        else
-            df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i))/(t(i+1) - t(i));
-        end
+% function df_dt = dfdt(f,t,k)
+%     nt = length(t);
+%     df_dt = zeros(size(f));
+%     
+%     for i = 1:nt-1
+%         if (f(:,:,i+1) - f(:,:,i)) > pi
+%             df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i) - 2*pi*k)/(t(i+1) - t(i));
+%         elseif (f(:,:,i+1) - f(:,:,i)) < -pi
+%             df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i) + 2*pi*k)/(t(i+1) - t(i));
+%         else
+%             df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i))/(t(i+1) - t(i));
+%         end
+%     end
+%     if (f(:,:,nt) - f(:,:,nt-1)) > pi
+%         df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1) - 2*pi*k)/(t(nt) - t(nt-1));
+%     elseif (f(:,:,nt) - f(:,:,nt-1)) < -pi
+%         df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1) + 2*pi*k)/(t(nt) - t(nt-1));
+%     else
+%         df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1))/(t(nt) - t(nt-1));
+%     end    
+%     
+% end
+
+function df_dt = dfdt(f, t, is_imaginary)
+    % f: The log data (e.g., real(log(ModeVec)) or imag(log(ModeVec)))
+    % t: Time vector
+    % is_imaginary: Boolean (1 if f is the phase/imaginary part, 0 if real)
+
+    if is_imaginary
+        % Unwrap the phase along the time dimension (dim 3)
+        % This prevents the 2*pi jumps from ruining the derivative
+        f = unwrap(f, [], 3);
     end
-    if (f(:,:,nt) - f(:,:,nt-1)) > pi
-        df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1) - 2*pi*k)/(t(nt) - t(nt-1));
-    elseif (f(:,:,nt) - f(:,:,nt-1)) < -pi
-        df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1) + 2*pi*k)/(t(nt) - t(nt-1));
-    else
-        df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1))/(t(nt) - t(nt-1));
-    end    
+
+    % Use gradient for a more accurate central difference derivative
+    % If your t-steps are non-uniform, gradient(f, t) handles it automatically
+    % Otherwise, for simple forward/backward differences:
     
+    df_dt = zeros(size(f));
+    dt = reshape(diff(t), 1, 1, []); % Difference in time as a 3D array
+    
+    % Forward difference for all steps except the last
+    df_dt(:,:,1:end-1) = diff(f, 1, 3) ./ dt;
+    
+    % Backward difference for the final point to keep array size consistent
+    df_dt(:,:,end) = (f(:,:,end) - f(:,:,end-1)) / (t(end) - t(end-1));
 end
 
-
-function EFG(V,P,kxvec,kyvec,x,y,z,t0,i0,j0,SaveDir,AS,BGFT)
+function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT)
     %Produces EFs from all variables for use in NRK (for the
     %fastest-growing mode)
 
@@ -270,7 +304,7 @@ function EFG(V,P,kxvec,kyvec,x,y,z,t0,i0,j0,SaveDir,AS,BGFT)
     Yhat_kxky = fftshift(fft2(Y0));
 
     %Locate the desired mode
-    Yhat = squeeze(Yhat_kxky(i0,j0,:,:));
+    Yhat = squeeze(Yhat_kxky(ik0,il0,:,:));
 
     %Extract individual EFs 
     uh = Yhat(:, 1);
@@ -311,8 +345,8 @@ function EFG(V,P,kxvec,kyvec,x,y,z,t0,i0,j0,SaveDir,AS,BGFT)
     disp('P3D eigenfunctions calculated and saved to INITIALEFs.csv with resolution:')
     disp(['NN = ',num2str(length(z))])
     disp(['Extracted from data at t = ',num2str(t0),', assuming wavenumbers:'])
-    disp(['kx = ',num2str(kxvec(i0))])
-    disp(['ky = ',num2str(kyvec(j0))])
+    disp(['kx = ',num2str(kxvec(ik0))])
+    disp(['ky = ',num2str(kyvec(il0))])
 
     
     %Plot
