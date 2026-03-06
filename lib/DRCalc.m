@@ -159,15 +159,15 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     FQ(~Mask) = -inf; FQLowerLim = min(FQ(Mask));
 
 
-    %In order to prioritise strictly positive wavenumbers, we ensure MATLAB
-    %finds them first by flipping our arrays
-    GRFlip = rot90(GR,2);
-    kxflip = fliplr(kxvec);
-    kyflip = fliplr(kyvec);
-    [M, I] = max(GRFlip(:));
-    [ik0flip,il0flip] = ind2sub(size(GRFlip),I);
-    ik0 = find(kxvec == kxflip(ik0flip));
-    il0 = find(kyvec == kyflip(il0flip));
+    [M, I] = max(GR(:));
+    [ik0,il0] = ind2sub(size(GR),I);
+    if kxvec(ik0) < 0 && kyvec(il0) < 0
+        if GR(ik0,il0) == GR(find(kxvec == -kxvec(ik0)),find(kyvec == -kyvec(il0)))
+            %Choose positive wavenumbers instead
+            poskx =  -kxvec(ik0); posky = -kyvec(il0);
+            ik0 = find(kxvec == poskx); il0 = find(kyvec == posky);
+        end
+    end
     disp('Fastest-Growing Mode:')
     disp(['GR = ',num2str(M)])
     disp(['FQ = ',num2str(FQ(ik0,il0))])
