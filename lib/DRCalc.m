@@ -161,13 +161,22 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
     [M, I] = max(GR(:));
     [ik0,il0] = ind2sub(size(GR),I);
-    if kxvec(ik0) < 0 && kyvec(il0) < 0
-        if (abs(GR(ik0,il0) - GR(find(kxvec == -kxvec(ik0)),find(kyvec == -kyvec(il0)))) < 1e-10) && (abs(FQ(ik0,il0) + FQ(find(kxvec == -kxvec(ik0)),find(kyvec == -kyvec(il0)))) < 1e-10) %Then growth rates are deemed to be the same and frequencies are deemed to be of opposite sign
-            %Choose positive wavenumbers instead
-            poskx =  -kxvec(ik0); posky = -kyvec(il0);
-            ik0 = find(kxvec == poskx); il0 = find(kyvec == posky);
-        end
-    end
+	% If both wavenumbers are negative, look for their positive counterparts
+	if kxvec(ik0) < 0 && kyvec(il0) < 0
+		ik_pos = find(abs(kxvec - (-kxvec(ik0))) < 1e-8);
+		il_pos = find(abs(kyvec - (-kyvec(il0))) < 1e-8);
+
+		% Only proceed if the positive indices actually exist in the vector
+		if ~isempty(ik_pos) && ~isempty(il_pos)
+			% Check if growth rates match and frequencies are symmetric
+			if abs(GR(ik0, il0) - GR(ik_pos, il_pos)) < 1e-8 && ...
+			   abs(FQ(ik0, il0) + FQ(ik_pos, il_pos)) < 1e-8
+				
+				ik0 = ik_pos;
+				il0 = il_pos;
+			end
+		end
+	end
     disp('Fastest-Growing Mode:')
     disp(['GR = ',num2str(M)])
     disp(['FQ = ',num2str(FQ(ik0,il0))])
