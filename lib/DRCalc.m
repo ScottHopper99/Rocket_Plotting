@@ -61,7 +61,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     %Establish wavenumber vectors
     kxvec = ([-length(x)/2:-1,0:length(x)/2-1]).*(2*pi/(max(x) + dx));
     kyvec = ([-length(y)/2:-1,0:length(y)/2-1]).*(2*pi/(max(y) + dy));
-    [KX, KY] = meshgrid(kyvec, kxvec);
+    [KX, KY] = ndgrid(kxvec, kyvec);
    
     %Find time of the snapshot used to extract eigenfunction (i.e. the time
     %at which we are assuming linear instability first sets in)
@@ -178,6 +178,9 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     fprintf(fid, 'FQ = %f\n', (FQ(ik0,il0))); 
     fprintf(fid, 'kx = %f\n', (kxvec(ik0)));
     fprintf(fid, 'ky = %f\n', (kyvec(il0)));
+    if EFGen == true
+        fprintf(fid, 'All eigenfunction plots produced are for this time and these wavenumbers too, with NN = %f\n',length(z));
+    end
     fprintf(fid, ['Note that we have masked out modes for whom the normalised power spectrum is consistently below %f\n',PSAmp]);
     fclose(fid);
 
@@ -199,7 +202,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     %Plot Power Spectrum
     figure
     idx = Power2D(:) > 1e-10;
-    scatter(KX(idx), KY(idx), 50, Power2D(idx)', 'filled');
+    scatter(KX(idx), KY(idx), 50, Power2D(idx), 'filled');
     colorbar; colormap(CM);
     extraspacetol = (1 + 0.1);
     xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
@@ -215,7 +218,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
     %GR Plot
     figure
-    scatter(KX(idx), KY(idx), 50, GR(idx)', 'filled');
+    scatter(KX(idx), KY(idx), 50, GR(idx), 'filled');
     colorbar; colormap(CM);
     xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
     ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
@@ -229,7 +232,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
     %FQ Plot
     figure
-    scatter(KX(idx), KY(idx), 50, FQ(idx)', 'filled');
+    scatter(KX(idx), KY(idx), 50, FQ(idx), 'filled');
     colorbar; colormap(CM);
     xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
     ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
@@ -247,14 +250,14 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     %Full EF Generation
     if EFGen == true
         disp('Producing full eigenfunctions file.')
-        EFG(Var0,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDirectory,AS,BGFT);
+        EFG(Var0,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDirectory,AS,BGFT,CM);
     end
 
 
 
 end
 
-function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT)
+function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT,CM)
     %Produces EFs from all variables for use in NRK (for the
     %fastest-growing mode)
 
@@ -327,7 +330,6 @@ function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT)
 
     
     %Plot
-    colours = jet(28);  % Create a 28-colour map
     styles = {'-', '--', ':', '-.'}; % 4 styles
 
     PltNames = {'$Re(\hat{u}_{x})$', '$Im(\hat{u}_{x})$', '$Re(\hat{u}_{y})$', '$Im(\hat{u}_{y})$', '$Re(\hat{u}_{z})$', '$Im(\hat{u}_{z})$', ...
@@ -337,15 +339,20 @@ function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT)
         "$Re(\hat{b}'_{x})$", "$Im(\hat{b}'_{x})$", "$Re(\hat{b}'_{y})$", "$Im(\hat{b}'_{y})$", "$Re(\hat{b}'_{z})$", "$Im(\hat{b}'_{z})$", ...
         "$Re(\hat{T}')$", "$Im(\hat{T}')$"};
     
+    uinds = [1,2,17,18]; vinds = [3,4,19,20]; winds = [5,6];
+    ainds = [7,8,21,22]; binds = [9,10,23,24]; cinds = [11,12,25,26];
+    tinds = [13,14,27,28]; rinds = [15,16];
+
     figure
     hold on
     for i = 1:28
         % Rotate styles every 7 lines (28 / 4 = 7)
         styleIdx = mod(floor((i-1)/7), 4) + 1;
     
-        plot(z, Y(i,:), 'Color', colours(i,:), ...
+        plot(z, Y(i,:), ... %'Color', colours(i,:), ...
              'LineStyle', styles{styleIdx}, 'LineWidth', 1.1, ...
           'DisplayName', PltNames{i});
+        colormap(CM);
     end
 
     lgd = legend('show');
@@ -355,7 +362,55 @@ function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT)
              'FontSize', 8); 
     
     xlabel('$z$', 'Interpreter', 'latex')
+    hold off
     Autosave(AS,SaveDir,'AllEFs')
+
+
+    %Flow Plots
+    %ux
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,uinds,'ux');
+    %uy
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,vinds,'uy');
+    %uz
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,winds,'uz');
+
+    %Field Plots
+    %Bx
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,ainds,'Bx');
+    %By
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,binds,'By');
+    %Bz
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,cinds,'Bz');
+
+    %Thermodynamic Plots
+    %T
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,tinds,'T');
+    %rho
+    EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,rinds,'rho');
+
+
+    function EFPlt(Y,z,AS,SaveDir,PltNames,styles,CM,EFInds,VN)
+        figure
+        hold on
+        for idx = EFInds
+            if mod(idx,2) == 0
+                %Even number so it is imaginary
+                stl = styles{2}; %Used dashed lines for imaginary parts
+            else
+                %Odd number so it is real
+                stl = styles{1}; %Use solid lines for real parts
+            end
+            plot(z, Y(idx,:),'LineStyle',stl,'DisplayName', PltNames{idx});
+        end
+        xlabel('$z$','Interpreter','latex')
+        legend('Interpreter','latex')
+        colormap(CM);
+        hold off
+        Autosave(AS,SaveDir,[VN,'_EFs'])
+    end
+
+
+
 
 
 
