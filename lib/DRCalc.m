@@ -162,7 +162,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     [M, I] = max(GR(:));
     [ik0,il0] = ind2sub(size(GR),I);
     if kxvec(ik0) < 0 && kyvec(il0) < 0
-        if GR(ik0,il0) == GR(find(kxvec == -kxvec(ik0)),find(kyvec == -kyvec(il0)))
+        if (abs(GR(ik0,il0) - GR(find(kxvec == -kxvec(ik0)),find(kyvec == -kyvec(il0)))) < 1e-10) && (abs(FQ(ik0,il0) + FQ(find(kxvec == -kxvec(ik0)),find(kyvec == -kyvec(il0)))) < 1e-10) %Then growth rates are deemed to be the same and frequencies are deemed to be of opposite sign
             %Choose positive wavenumbers instead
             poskx =  -kxvec(ik0); posky = -kyvec(il0);
             ik0 = find(kxvec == poskx); il0 = find(kyvec == posky);
