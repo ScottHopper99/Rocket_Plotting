@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 06/03/2026 11:50
+%Last Updated: 06/03/2026 14:12
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -734,7 +734,8 @@ if EF_Flag == 1
 elseif EF_Flag == 2
     disp('Beginning dispersion relation extraction.')
     EFGen = true; %Manually Change! Generate all EFs too so we may use them in NRK
-    DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,Cont_No,CM,Parameters,EFGen,BGFT,Custom_HVLimits,CustomHLims,CustomVLims)
+    PSAmp = 1e-4; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
+    DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,CM,Parameters,EFGen,BGFT,PSAmp)
 end
 
 

@@ -1,5 +1,5 @@
 %% 2D Dispersion Relation Calculation
-function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,Cont_No,CM,P,EFGen,BGFT,Custom_HVLims,Custom_HVLimits,CustomVLims)
+function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,CM,P,EFGen,BGFT,PSAmp)
     
     import Calc.* %Import calculus package
 
@@ -56,11 +56,13 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     w0_hat = fftshift(fftshift(fft2(w0),1),2);
 
     Power2D = mean(abs(w0_hat).^2, 3); %Power spectrum at t0
+    Power2D = Power2D./max(Power2D(:)); %Normalised power spectrum
 
     %Establish wavenumber vectors
     kxvec = ([-length(x)/2:-1,0:length(x)/2-1]).*(2*pi/(max(x) + dx));
     kyvec = ([-length(y)/2:-1,0:length(y)/2-1]).*(2*pi/(max(y) + dy));
-    
+    [KX, KY] = meshgrid(kyvec, kxvec);
+   
     %Find time of the snapshot used to extract eigenfunction (i.e. the time
     %at which we are assuming linear instability first sets in)
     t0 = ncread(Dat0,'time'); 
@@ -71,6 +73,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
     NSNAPS = length(SnapsVec); %Number of snapshots provided in SnapsVec
     s = zeros(length(kxvec),length(kyvec),2); %Array for the two functions whose derivative we are integrating
+    p = zeros(size(s)); %Power spectrum array (better for extracting gr, but s is needed to get fq)
     tvec = zeros(1,NSNAPS); %Array of times for each snapshot provided in SnapsVec
 
     %Produce tvec
@@ -123,35 +126,38 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
         uz = ncread(Dat,'W');
         uz_hat = fftshift(fftshift(fft2(uz),1),2);
         s(:,:,idx) = sum(uz_hat.*conj(w0_hat),3).*dz; 
+        p(:,:,idx) = sum(abs(uz_hat).^2,3).*dz;
     end
-    g0 = s(:,:,i_lower); %Lower limit
-    g1 = s(:,:,i_upper); %Upper limit
+    s0 = s(:,:,i_lower); %Lower limit
+    s1 = s(:,:,i_upper); %Upper limit
+    p0 = p(:,:,i_lower);
+    p1 = p(:,:,i_upper);
     T = t_upper - t_lower; %Difference in time for averagig
 
-    %Clean noise from g0 and g1
-    g0(abs(g0) < 1e-10) = 1e-10;
-    g1(abs(g1) < 1e-10) = 1e-10;
+    %Filter out noise
+    s0(abs(s0) < 1e-10) = 1e-10;
+    s1(abs(s1) < 1e-10) = 1e-10;
+    p0(abs(p0) < 1e-10) = 1e-10;
+    p1(abs(p1) < 1e-10) = 1e-10;
 
 
-    sigma = log(g1./g0)./T; %Calculate eigenvalue sigma
+    sigma = log(s1./s0)./T; %Calculate eigenvalue sigma
 
-    GR = real(sigma); %Growth rate
+    %Old system for GR. Uncomment to use. Current system of using power
+    %spectrum is probably better.
+    %GR = real(sigma); %Growth rate calculated from Re(sigma)
+   
+    GR = (log(p1./p0)./(2*T));
     FQ = imag(sigma); %Frequency
+    %Impose masks to filter out modes that are consistently below a
+    %threshold of PSAmp at each time, and therefore deemed as noise within
+    %the system. (Be careful though, as being consistent proves it isn't
+    %growing much, but it could also prove that it isn't transient, which
+    %is what we'd expect from noise; instead, it could be a very slow instability mode).
+    Mask = (p0./max(p0(:)) > PSAmp) & (p1./max(p1(:)) > PSAmp);
+    GR(~Mask) = -inf; GRLowerLim = min(GR(Mask));
+    FQ(~Mask) = -inf; FQLowerLim = min(FQ(Mask));
 
-    %Establish a threshold such that modes that had weak power in the power 
-    %spectrum derived from w0_hat are ignored. This is because we assume
-    %that at the time of w0_hat, the system should be sufficiently linear
-    %that any modes with weak power must simply be noise here. It is not
-    %obvious how high the threshold should be, but 0.01*max(PowerSpectrum)
-    %is probably sufficient. It can be adjusted however if need be. It
-    %should be noted though that this does mean we are risking losing slow
-    %growing modes with a weak presence at the time of w0_hat, so be
-    %careful of this!
-    PowerThreshold = 0.01 * max(Power2D(:)); 
-                                         
-    Mask = Power2D > PowerThreshold; %Mask for filtering low-power modes
-
-    GR(~Mask) = 0; %Impose mask to filter out low-power modes
 
     %In order to prioritise strictly positive wavenumbers, we ensure MATLAB
     %finds them first by flipping our arrays
@@ -172,8 +178,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     fprintf(fid, 'FQ = %f\n', (FQ(ik0,il0))); 
     fprintf(fid, 'kx = %f\n', (kxvec(ik0)));
     fprintf(fid, 'ky = %f\n', (kyvec(il0)));
-    fprintf(fid, '(Marked by magenta dot on plots)');
-    fprintf(fid, ['Note that modes that had power less than %f\n',PowerThreshold,' at t = %f\n',t0,' were filtered out, so be mindful that important modes could be misisng.']);
+    fprintf(fid, ['Note that we have masked out modes for whom the normalised power spectrum is consistently below %f\n',PSAmp]);
     fclose(fid);
 
 
@@ -190,46 +195,31 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     hold off
     Autosave(AS,SaveDirectory,'EF_FGM')
 
-    %Establish x and y axis limits for contour plots
-    if Custom_HVLims == true
-        disp('Using custom limits specified for snapshot plotting.')
-        disp('Make sure they were defined for reciprocal space and fall within the kx and ky domains defined here.')
-        XL = Custom_HVLimits;
-        YL = CustomVLims;
-    else
-        XL = [kxvec(1), kxvec(end)];
-        YL = [kyvec(1), kyvec(end)];
-    end
 
     %Plot Power Spectrum
     figure
-    contourf(kxvec,kyvec,Power2D')
-    colorbar
-    colormap(CM)
-    xlim(XL);
-    ylim(YL);
+    idx = Power2D(:) > 1e-10;
+    scatter(KX(idx), KY(idx), 50, Power2D(idx), 'filled');
+    colorbar; colormap(CM);
+    extraspacetol = (1 + 0.1);
+    xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
+    ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
+    clim([0,1]);
     xlabel('$k_{x}$','Interpreter','latex')
     xlabel('$k_{y}$','Interpreter','latex')
-    title(['Power Spectrum of $\hat{u}_{z}$ at $t = $ ',num2str(t0)],'Interpreter','latex')
-    Autosave(AS,SaveDirectory,'PowerSpec')
+    title(['Normalised Power Spectrum of $\hat{u}_{z}$ at $t = $ ',num2str(t0)],'Interpreter','latex')
+    Autosave(AS,SaveDirectory,'NormalisedPowerSpec_t0')
 
+    
+    idx = (GR > 0); 
 
     %GR Plot
     figure
-    levs = linspace(1e-10, max(GR(:)), Cont_No);
-    contourf(kxvec,kyvec,squeeze(GR)',levs)
-    hold on
-    plot(kxvec(ik0),kyvec(il0),'.','MarkerSize',16.0,'Color','magenta') %Mark maximum
-    colorbar
-    colormap(CM)
-    if max(GR(:))>1e-10
-        clim([1e-10,max(GR(:))])
-    else
-        %No clim set as there are no upper and lower bounds or max of GR is
-        %negative.
-    end
-    xlim(XL);
-    ylim(YL);
+    scatter(KX(idx), KY(idx), 50, GR(idx), 'filled');
+    colorbar; colormap(CM);
+    xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
+    ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
+    clim([GRLowerLim,max(GR(:))]);
     xlabel('$k_{x}$','Interpreter','latex')
     ylabel('$k_{y}$','Interpreter','latex')
     title('$Re(\sigma(k_{x},k_{y}))$','Interpreter','latex')
@@ -239,18 +229,11 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
     %FQ Plot
     figure
-    contourf(kxvec,kyvec,squeeze(FQ)',Cont_No)
-    hold on
-    plot(kxvec(ik0),kyvec(il0),'.','MarkerSize',16.0,'Color','magenta')
-    colorbar
-    colormap(CM)
-    if min(FQ(:))~=max(FQ(:))
-        clim([min(FQ(:)),max(FQ(:))])
-    else
-        %No clim set as there are no upper and lower bounds
-    end
-    xlim(XL);
-    ylim(YL);
+    scatter(KX(idx), KY(idx), 50, FQ(idx), 'filled');
+    colorbar; colormap(CM);
+    xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
+    ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
+    clim([FQLowerLim,max(FQ(:))]);
     xlabel('$k_{x}$','Interpreter','latex')
     ylabel('$k_{y}$','Interpreter','latex')
     title('$Im(\sigma(k_{x},k_{y}))$','Interpreter','latex')
