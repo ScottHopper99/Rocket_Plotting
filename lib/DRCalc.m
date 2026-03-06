@@ -1,5 +1,5 @@
 %% 2D Dispersion Relation Calculation
-function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,Cont_No,CM,AutoCrop,P,EFGen,BGFT)
+function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,Cont_No,CM,P,EFGen,BGFT,Custom_HVLims,Custom_HVLimits,CustomVLims)
     
     import Calc.* %Import calculus package
 
@@ -54,32 +54,26 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     
     w0 = uz0; %Variable from which EFs are used to extract eigenvalue (typically uz has worked best in the past, so that's what we use here)
     w0_hat = fftshift(fftshift(fft2(w0),1),2);
-    %w0_hat = w0_hat./max(abs(w0_hat(:))); %Normalise
 
-    Power2D = mean(abs(w0_hat).^2, 3); 
+    Power2D = mean(abs(w0_hat).^2, 3); %Power spectrum at t0
 
-    %Write current sim time
-    disp(['Time = ',num2str(ncread(Dat0,'time'))])
-    t0 = ncread(Dat0,'time'); %Used as initial time for time averaging. (I.e. we assume that the initial snapshot is roughly the point at which linear behaviour sets in)
+    %Establish wavenumber vectors
+    kxvec = ([-length(x)/2:-1,0:length(x)/2-1]).*(2*pi/(max(x) + dx));
+    kyvec = ([-length(y)/2:-1,0:length(y)/2-1]).*(2*pi/(max(y) + dy));
+    
+    %Find time of the snapshot used to extract eigenfunction (i.e. the time
+    %at which we are assuming linear instability first sets in)
+    t0 = ncread(Dat0,'time'); 
+    disp(['Time = ',num2str(t0)])
+    
     
 
-    
 
-    kxvec = ((0:nx-1) - nx/2) * (2*pi/xmax); 
-    kyvec = ((0:ny-1) - ny/2) * (2*pi/ymax);
-    
+    NSNAPS = length(SnapsVec); %Number of snapshots provided in SnapsVec
+    s = zeros(length(kxvec),length(kyvec),2); %Array for the two functions whose derivative we are integrating
+    tvec = zeros(1,NSNAPS); %Array of times for each snapshot provided in SnapsVec
 
-
-    NSNAPS = length(SnapsVec);
-    ModeVec = zeros(length(kxvec),length(kyvec),NSNAPS);
-    tvec = zeros(1,NSNAPS);
-
-    wx = hann(nx);
-    wy = hann(ny);
-    [Wx, Wy] = meshgrid(wy, wx); % Note: meshgrid swaps dimensions
-    Window2D = Wx .* Wy;
-    
-
+    %Produce tvec
     for idx = 1:NSNAPS 
         n = SnapsVec(idx);
         if  n < 10
@@ -89,61 +83,101 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
         else
             Dat = fullfile(DataDirectory,['T16_',num2str(n),'.nc']);
         end
-        uz = ncread(Dat,'W');
         tvec(idx) = ncread(Dat,'time');
-        uz_windowed = uz .* Window2D;
-        uz_hat = fftshift(fftshift(fft2(uz_windowed), 1), 2);
-        %uz_hat = fftshift(fftshift(fft2(uz),1),2);
-        ModeVec(:,:,idx) = sum(uz_hat.*conj(w0_hat),3).*dz; 
     end
 
-
-
-     if ismember(t0,tvec)
-        disp('Taking t0 to be the same time as that used to extract EF.')
-        i0 = find(tvec==t0);
-        tfirst = t0;
+    %Check whether our initial mode from which we extracted w0_hat is in the array of snapshots specified.
+    %If so, then we use its time as a lower limit for our integration time. If not,
+    %then we use the time of the earliest snapshot provided.
+    if ismember(t0,tvec)
+       disp('Taking t0 to be the same time as that used to extract EF.')
+       i_lower = find(tvec==t0);
+       t_lower = t0;
     else
-        disp('Initial time not within time domain of snapshots allotted.')
-        tfirst = tvec(1,1);     
-        i0 = 1;
-        disp(['Integrating from t = ',num2str(tfirst)]) %Time of first snapshot
+       disp('Initial time not within time domain of snapshots allotted.')
+       t_lower = tvec(1,1);     
+       i_lower = 1;
+       disp(['Integrating from t = ',num2str(t_lower)]) %Time of first snapshot
     end
 
-    i1 = find(tvec <= Lin_Dep_Time, 1, 'last');
-    t1 = tvec(i1); 
+    %Check whether our desired time for the upper limit of our integration
+    %is within the snapshot array specified. If so, then it finds the index
+    %of the snapshot that gives us this time. If not, then it simply sets
+    %the upper bound of the integration as the final snapshot in the array.
+    i_upper = find(tvec <= Lin_Dep_Time, 1, 'last');
+    t_upper = tvec(i_upper); 
 
-    GRt_full = dfdt(real(log(ModeVec)), tvec, 0);
-    FQt_full = dfdt(imag(log(ModeVec)), tvec, 1);
+    %As we are performing an integral of a derivative of a function, we can
+    %simply just evaluate the difference in that function at the upper and
+    %lower bounds of the integral and divide by the difference in time to
+    %get the time average
+    for idx = [i_lower,i_upper]
+        n = SnapsVec(idx);
+        if  n < 10
+            Dat = fullfile(DataDirectory,['T16_00',num2str(n),'.nc']);
+        elseif n < 100
+            Dat = fullfile(DataDirectory,['T16_0',num2str(n),'.nc']);
+        else
+            Dat = fullfile(DataDirectory,['T16_',num2str(n),'.nc']);
+        end
+        uz = ncread(Dat,'W');
+        uz_hat = fftshift(fftshift(fft2(uz),1),2);
+        s(:,:,idx) = sum(uz_hat.*conj(w0_hat),3).*dz; 
+    end
+    g0 = s(:,:,i_lower); %Lower limit
+    g1 = s(:,:,i_upper); %Upper limit
+    T = t_upper - t_lower; %Difference in time for averagig
 
-    GRt = mean(GRt_full(:,:,i0:i1-1), 3, 'omitnan');
-    FQt = mean(FQt_full(:,:,i0:i1-1), 3, 'omitnan');
+    %Clean noise from g0 and g1
+    g0(abs(g0) < 1e-10) = 1e-10;
+    g1(abs(g1) < 1e-10) = 1e-10;
 
 
-    PowerThreshold = 0.01 * max(Power2D(:));
-    ValidModesMask = Power2D > PowerThreshold; %Filter to remove modes too weak in power to be important (i.e. noise)
+    sigma = log(g1./g0)./T; %Calculate eigenvalue sigma
 
-    GR_filtered = GRt;
-    GR_filtered(~ValidModesMask) = 0; % Suppress low-power noise
+    GR = real(sigma); %Growth rate
+    FQ = imag(sigma); %Frequency
 
-    [M, I] = max(GR_filtered(:));
-    [ik0,il0] = ind2sub(size(GRt),I);
-%     ik0 = 130; il0 = 34;
-%     M = GRt(ik0,il0);
+    %Establish a threshold such that modes that had weak power in the power 
+    %spectrum derived from w0_hat are ignored. This is because we assume
+    %that at the time of w0_hat, the system should be sufficiently linear
+    %that any modes with weak power must simply be noise here. It is not
+    %obvious how high the threshold should be, but 0.01*max(PowerSpectrum)
+    %is probably sufficient. It can be adjusted however if need be. It
+    %should be noted though that this does mean we are risking losing slow
+    %growing modes with a weak presence at the time of w0_hat, so be
+    %careful of this!
+    PowerThreshold = 0.01 * max(Power2D(:)); 
+                                         
+    Mask = Power2D > PowerThreshold; %Mask for filtering low-power modes
+
+    GR(~Mask) = 0; %Impose mask to filter out low-power modes
+
+    %In order to prioritise strictly positive wavenumbers, we ensure MATLAB
+    %finds them first by flipping our arrays
+    GRFlip = rot90(GR,2);
+    kxflip = fliplr(kxvec);
+    kyflip = fliplr(kyvec);
+    [M, I] = max(GRFlip(:));
+    [ik0flip,il0flip] = ind2sub(size(GRFlip),I);
+    ik0 = find(kxvec == kxflip(ik0flip));
+    il0 = find(kyvec == kyflip(il0flip));
     disp('Fastest-Growing Mode:')
     disp(['GR = ',num2str(M)])
-    disp(['FQ = ',num2str(FQt(ik0,il0))])
+    disp(['FQ = ',num2str(FQ(ik0,il0))])
     disp(['kx = ',num2str(kxvec(ik0))])
     disp(['ky = ',num2str(kyvec(il0))])
     fid = fopen(fullfile(SaveDirectory,'FGM.txt'),'w');
     fprintf(fid, 'GR = %f\n', (M));
-    fprintf(fid, 'FQ = %f\n', (FQt(ik0,il0))); 
+    fprintf(fid, 'FQ = %f\n', (FQ(ik0,il0))); 
     fprintf(fid, 'kx = %f\n', (kxvec(ik0)));
     fprintf(fid, 'ky = %f\n', (kyvec(il0)));
     fprintf(fid, '(Marked by magenta dot on plots)');
+    fprintf(fid, ['Note that modes that had power less than %f\n',PowerThreshold,' at t = %f\n',t0,' were filtered out, so be mindful that important modes could be misisng.']);
     fclose(fid);
 
 
+    %Plot uz eigenfunctions at FGM at t0
     EF_FGM = squeeze(w0_hat(ik0,il0,:));
     figure
     plot(z,real(EF_FGM),'DisplayName','$Re(\hat{u}_{z})$')
@@ -156,27 +190,40 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     hold off
     Autosave(AS,SaveDirectory,'EF_FGM')
 
-    if AutoCrop == true
-        %Crop out negative gr data
-        [posrow, poscol] = find(GRt > 1e-10);
-        XL = [kxvec(min(posrow)), kxvec(max(posrow))];
-        YL = [kyvec(min(poscol)), kyvec(max(poscol))];
+    %Establish x and y axis limits for contour plots
+    if Custom_HVLims == true
+        disp('Using custom limits specified for snapshot plotting.')
+        disp('Make sure they were defined for reciprocal space and fall within the kx and ky domains defined here.')
+        XL = Custom_HVLimits;
+        YL = CustomVLims;
     else
-        % Just use the full bounds of the wavenumber arrays
         XL = [kxvec(1), kxvec(end)];
         YL = [kyvec(1), kyvec(end)];
     end
+
+    %Plot Power Spectrum
     figure
-    levs = linspace(1e-10, max(GRt(:)), Cont_No);
-    contourf(kxvec,kyvec,squeeze(GRt)',levs)
-    hold on
-    plot(kxvec(ik0),kyvec(il0),'.','MarkerSize',16.0,'Color','magenta')
-    %surf(kxvec,kyvec,squeeze(GRt)')
-    %view(2);
+    contourf(kxvec,kyvec,Power2D')
     colorbar
     colormap(CM)
-    if max(GRt(:))>1e-10
-        clim([1e-10,max(GRt(:))])
+    xlim(XL);
+    ylim(YL);
+    xlabel('$k_{x}$','Interpreter','latex')
+    xlabel('$k_{y}$','Interpreter','latex')
+    title(['Power Spectrum of $\hat{u}_{z}$ at $t = $ ',num2str(t0)],'Interpreter','latex')
+    Autosave(AS,SaveDirectory,'PowerSpec')
+
+
+    %GR Plot
+    figure
+    levs = linspace(1e-10, max(GR(:)), Cont_No);
+    contourf(kxvec,kyvec,squeeze(GR)',levs)
+    hold on
+    plot(kxvec(ik0),kyvec(il0),'.','MarkerSize',16.0,'Color','magenta') %Mark maximum
+    colorbar
+    colormap(CM)
+    if max(GR(:))>1e-10
+        clim([1e-10,max(GR(:))])
     else
         %No clim set as there are no upper and lower bounds or max of GR is
         %negative.
@@ -186,21 +233,19 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     xlabel('$k_{x}$','Interpreter','latex')
     ylabel('$k_{y}$','Interpreter','latex')
     title('$Re(\sigma(k_{x},k_{y}))$','Interpreter','latex')
-    subtitle(['$t = [$ ',num2str(tfirst),', ',num2str(t1),'$]$'],'Interpreter','latex')
+    subtitle(['$t = [$ ',num2str(t_lower),', ',num2str(t_upper),'$]$'],'Interpreter','latex')
     hold off
     Autosave(AS,SaveDirectory,'GR_kx_ky')
 
-
+    %FQ Plot
     figure
-    contourf(kxvec,kyvec,squeeze(FQt)',Cont_No)
-    %surf(kxvec,kyvec,squeeze(FQt)')
-    %view(2);
+    contourf(kxvec,kyvec,squeeze(FQ)',Cont_No)
     hold on
     plot(kxvec(ik0),kyvec(il0),'.','MarkerSize',16.0,'Color','magenta')
     colorbar
     colormap(CM)
-    if min(FQt(:))~=max(FQt(:))
-        clim([min(FQt(:)),max(FQt(:))])
+    if min(FQ(:))~=max(FQ(:))
+        clim([min(FQ(:)),max(FQ(:))])
     else
         %No clim set as there are no upper and lower bounds
     end
@@ -209,13 +254,12 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     xlabel('$k_{x}$','Interpreter','latex')
     ylabel('$k_{y}$','Interpreter','latex')
     title('$Im(\sigma(k_{x},k_{y}))$','Interpreter','latex')
-    subtitle(['$t = [$ ',num2str(tfirst),', ',num2str(t1),'$]$'],'Interpreter','latex')
+    subtitle(['$t = [$ ',num2str(t_lower),', ',num2str(t_upper),'$]$'],'Interpreter','latex')
     hold off
     Autosave(AS,SaveDirectory,'FQ_kx_ky')
 
 
     
-
 
     %Full EF Generation
     if EFGen == true
@@ -225,56 +269,6 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
 
 
-end
-
-
-% First Partial Time Derivative
-% function df_dt = dfdt(f,t,k)
-%     nt = length(t);
-%     df_dt = zeros(size(f));
-%     
-%     for i = 1:nt-1
-%         if (f(:,:,i+1) - f(:,:,i)) > pi
-%             df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i) - 2*pi*k)/(t(i+1) - t(i));
-%         elseif (f(:,:,i+1) - f(:,:,i)) < -pi
-%             df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i) + 2*pi*k)/(t(i+1) - t(i));
-%         else
-%             df_dt(:,:,i) = (f(:,:,i+1) - f(:,:,i))/(t(i+1) - t(i));
-%         end
-%     end
-%     if (f(:,:,nt) - f(:,:,nt-1)) > pi
-%         df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1) - 2*pi*k)/(t(nt) - t(nt-1));
-%     elseif (f(:,:,nt) - f(:,:,nt-1)) < -pi
-%         df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1) + 2*pi*k)/(t(nt) - t(nt-1));
-%     else
-%         df_dt(:,:,nt) = (f(:,:,nt) - f(:,:,nt-1))/(t(nt) - t(nt-1));
-%     end    
-%     
-% end
-
-function df_dt = dfdt(f, t, is_imaginary)
-    % f: The log data (e.g., real(log(ModeVec)) or imag(log(ModeVec)))
-    % t: Time vector
-    % is_imaginary: Boolean (1 if f is the phase/imaginary part, 0 if real)
-
-    if is_imaginary
-        % Unwrap the phase along the time dimension (dim 3)
-        % This prevents the 2*pi jumps from ruining the derivative
-        f = unwrap(f, [], 3);
-    end
-
-    % Use gradient for a more accurate central difference derivative
-    % If your t-steps are non-uniform, gradient(f, t) handles it automatically
-    % Otherwise, for simple forward/backward differences:
-    
-    df_dt = zeros(size(f));
-    dt = reshape(diff(t), 1, 1, []); % Difference in time as a 3D array
-    
-    % Forward difference for all steps except the last
-    df_dt(:,:,1:end-1) = diff(f, 1, 3) ./ dt;
-    
-    % Backward difference for the final point to keep array size consistent
-    df_dt(:,:,end) = (f(:,:,end) - f(:,:,end-1)) / (t(end) - t(end-1));
 end
 
 function EFG(V,P,kxvec,kyvec,x,y,z,t0,ik0,il0,SaveDir,AS,BGFT)
