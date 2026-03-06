@@ -199,14 +199,14 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     %Plot Power Spectrum
     figure
     idx = Power2D(:) > 1e-10;
-    scatter(KX(idx), KY(idx), 50, Power2D(idx), 'filled');
+    scatter(KX(idx), KY(idx), 50, Power2D(idx)', 'filled');
     colorbar; colormap(CM);
     extraspacetol = (1 + 0.1);
     xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
     ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
     clim([0,1]);
     xlabel('$k_{x}$','Interpreter','latex')
-    xlabel('$k_{y}$','Interpreter','latex')
+    ylabel('$k_{y}$','Interpreter','latex')
     title(['Normalised Power Spectrum of $\hat{u}_{z}$ at $t = $ ',num2str(t0)],'Interpreter','latex')
     Autosave(AS,SaveDirectory,'NormalisedPowerSpec_t0')
 
@@ -215,7 +215,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
     %GR Plot
     figure
-    scatter(KX(idx), KY(idx), 50, GR(idx), 'filled');
+    scatter(KX(idx), KY(idx), 50, GR(idx)', 'filled');
     colorbar; colormap(CM);
     xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
     ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
@@ -229,7 +229,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
 
     %FQ Plot
     figure
-    scatter(KX(idx), KY(idx), 50, FQ(idx), 'filled');
+    scatter(KX(idx), KY(idx), 50, FQ(idx)', 'filled');
     colorbar; colormap(CM);
     xlim([min(KX(idx)),max(KX(idx))].*extraspacetol);
     ylim([min(KY(idx)),max(KY(idx))].*extraspacetol);
