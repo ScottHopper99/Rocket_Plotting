@@ -4,6 +4,7 @@ function Config = Configfile()
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
         Nu = 1; %Nusselt number
+        E0Flag = 0; %Calculate and plot lines for expected energies in absence of perturbations
 
         umax = 1; umin = 1; %Max(u_x), Min(u_x)
         vmax = 1; vmin = 1; %Max(u_y), Min(u_y)
@@ -87,7 +88,7 @@ function Config = Configfile()
 %Some parameters are not produced by P3D (as of version 10 and before).
 %They must therefore be stipulated here.
 Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below).
-BackgroundFieldType = 'Av'; %Type of background field. [Options: 'Av' -- xy average of flow and field, 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
+BackgroundFieldType = 'Av'; %Type of background state/ field. [Options: 'Av' -- xy average of everything. Other options only affect how background field is defined, with everything defined analytically. These options are: 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
                       
 
 %% Collating all quantities here for parsing into main plotting code:
@@ -99,6 +100,7 @@ Config.EK_flag = EK;
 Config.EM_flag = EM;
 Config.EM_Renorm_flag = EM_Renormalised;
 Config.Nuss_flag = Nu;
+Config.E0_flag = E0Flag;
 
 Config.umax_flag = umax;
 Config.umin_flag = umin;

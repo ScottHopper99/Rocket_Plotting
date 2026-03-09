@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 06/03/2026 17:17
+%Last Updated: 09/03/2026 16:55
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -31,6 +31,7 @@ EK_flag = Config.EK_flag;
 EM_flag = Config.EM_flag;
 EM_Renorm_flag = Config.EM_Renorm_flag;    
 Nuss_flag = Config.Nuss_flag;
+E0Flag = Config.E0_flag;
 
 umax_flag = Config.umax_flag;
 umin_flag = Config.umin_flag;
@@ -315,41 +316,114 @@ if AllTSOff == true
     %Don't plot any time series
 else
     disp('Beginning time series plotting.')
-    TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(EM_flag,'EM','$t$','$E_{M}$',t,EM,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag,TSDatScale);
-    
-    
-    umax = ncread(Summ,'umax'); %umax
-    umin = ncread(Summ,'umin'); %umin
-    TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag,TSDatScale);
-    
-    vmax = ncread(Summ,'vmax'); %vmax
-    vmin = ncread(Summ,'vmin'); %vmin
-    TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag,TSDatScale);
-    
-    wmax = ncread(Summ,'wmax'); %wmax
-    wmin = ncread(Summ,'wmin'); %wmin
-    TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag,TSDatScale);
-    
-    bxmax = ncread(Summ,'bxmax'); %bxmax
-    bxmin = ncread(Summ,'bxmin'); %bxmin
-    TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag,TSDatScale);
-    
-    bymax = ncread(Summ,'bymax'); %bymax
-    bymin = ncread(Summ,'bymin'); %bymin
-    TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag,TSDatScale);
-    
-    bzmax = ncread(Summ,'bzmax'); %bzmax
-    bzmin = ncread(Summ,'bzmin'); %bzmin
-    TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag,TSDatScale);
-    TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag,TSDatScale);
+    if E0Flag == 1
+        %Calculate equilibrium energies      
+       [U0,A0,C0,rho0,T0] = BG(Parameters,'Av',x,y,z,ncread(Dat,'time'),Dat); %Background State Functions (Based on the Dat used above; it should make little difference which Dat we use though as it uses 'Av' regardless)
+       EK0 = Calc.MVInt(0.5.*rho0.*(U0).^2,x,y,z); %Equilibrium kinetic energy
+       EM0 = Calc.MVInt(0.5*F.*(A0.^2 + C0.^2),x,y,z); %Equilibrium kinetic energy
+
+       disp('Equilibrium Energies Are:')
+       disp(['Kinetic: ',num2str(EK0)])
+       disp(['Magnetic: ',num2str(EM0)])
+
+        if EK_flag == 1
+            figure
+            plot(t,EK,'DisplayName','$E_{K}(t)$')
+            hold on
+            plot(t,EK0.*ones(size(EK)),'DisplayName','Equilibrium $E_{K}$','LineStyle','--');
+            hold off
+            switch TSDatScale
+                case 'log-log'
+                    set(gca,'YScale','log','XScale','log')
+                    xlab = ['$\log_{10}$ ',xlab];
+                    ylab = ['$\log_{10}$ ',ylab];
+                    name = [name,'_loglogplt'];
+                
+                case 'log'
+                    set(gca,'YScale','log')
+                    ylab = ['$\log_{10}$ ',ylab];
+                    name = [name,'_logplt'];
+                
+                case 'linear'
+                    %Default so do nothing new                    
+                    set(gca,'YScale','linear')
+            end
+            xlabel('$t$','Interpreter','latex');
+            ylabel('$E_{K}$','Interpreter','latex');
+            fname = fullfile(SaveDir,[name,'.fig']);
+            savefig(fname)
+            if PNG_flag == 1
+                exportgraphics(gcf, fullfile(SaveDir, [name,'.png']), 'Resolution', 300);  % High-quality PNG
+            end      
+        end
+
+        if EM_flag == 1
+            figure
+            plot(t,EM,'DisplayName','$E_{M}(t)$')
+            hold on
+            plot(t,EM0.*ones(size(EM)),'DisplayName','Equilibrium $E_{M}$','LineStyle','--');
+            hold off
+            switch TSDatScale
+                case 'log-log'
+                    set(gca,'YScale','log','XScale','log')
+                    xlab = ['$\log_{10}$ ',xlab];
+                    ylab = ['$\log_{10}$ ',ylab];
+                    name = [name,'_loglogplt'];
+                
+                case 'log'
+                    set(gca,'YScale','log')
+                    ylab = ['$\log_{10}$ ',ylab];
+                    name = [name,'_logplt'];
+                
+                case 'linear'
+                    %Default so do nothing new                    
+                    set(gca,'YScale','linear')
+            end
+            xlabel('$t$','Interpreter','latex');
+            ylabel('$E_{M}$','Interpreter','latex');
+            fname = fullfile(SaveDir,[name,'.fig']);
+            savefig(fname)
+            if PNG_flag == 1
+                exportgraphics(gcf, fullfile(SaveDir, [name,'.png']), 'Resolution', 300);  % High-quality PNG
+            end      
+        end
+    else
+        TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(EM_flag,'EM','$t$','$E_{M}$',t,EM,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag,TSDatScale);
+        
+        
+        umax = ncread(Summ,'umax'); %umax
+        umin = ncread(Summ,'umin'); %umin
+        TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag,TSDatScale);
+        
+        vmax = ncread(Summ,'vmax'); %vmax
+        vmin = ncread(Summ,'vmin'); %vmin
+        TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag,TSDatScale);
+        
+        wmax = ncread(Summ,'wmax'); %wmax
+        wmin = ncread(Summ,'wmin'); %wmin
+        TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag,TSDatScale);
+        
+        bxmax = ncread(Summ,'bxmax'); %bxmax
+        bxmin = ncread(Summ,'bxmin'); %bxmin
+        TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag,TSDatScale);
+        
+        bymax = ncread(Summ,'bymax'); %bymax
+        bymin = ncread(Summ,'bymin'); %bymin
+        TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag,TSDatScale);
+        
+        bzmax = ncread(Summ,'bzmax'); %bzmax
+        bzmin = ncread(Summ,'bzmin'); %bzmin
+        TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag,TSDatScale);
+        TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag,TSDatScale);
+    end
 end    
 
 %% Custom Time Series:
