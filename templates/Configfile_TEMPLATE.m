@@ -4,7 +4,7 @@ function Config = Configfile()
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
         Nu = 1; %Nusselt number
-        E0Flag = 0; %Calculate and plot lines for equilibrium energies
+        E0Flag = 1; %Calculate and plot lines for equilibrium energies
 
         umax = 1; umin = 1; %Max(u_x), Min(u_x)
         vmax = 1; vmin = 1; %Max(u_y), Min(u_y)
@@ -14,7 +14,7 @@ function Config = Configfile()
         bymax = 1; bymin = 1; %Max(B_y), Min(B_y)
         bzmax = 1; bzmin = 1; %Max(B_z), Min(B_z)
 
-        AllOff = true; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
+        AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
 

@@ -6,6 +6,8 @@ addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
 
+format long %Sets formatting to long for all numbers being written to screen
+
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
 
@@ -328,6 +330,7 @@ else
 
         if EK_flag == 1
             figure
+            name = '$E_{K}$';
             plot(t,EK,'DisplayName','$E_{K}(t)$')
             hold on
             plot(t,EK0.*ones(size(EK)),'DisplayName','Equilibrium $E_{K}$','LineStyle','--');
@@ -359,6 +362,7 @@ else
 
         if EM_flag == 1
             figure
+            name = '$E_{K}$';
             plot(t,EM,'DisplayName','$E_{M}(t)$')
             hold on
             plot(t,EM0.*ones(size(EM)),'DisplayName','Equilibrium $E_{M}$','LineStyle','--');
