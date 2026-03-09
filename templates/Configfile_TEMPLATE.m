@@ -4,7 +4,7 @@ function Config = Configfile()
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
         Nu = 1; %Nusselt number
-        E0Flag = 1; %Calculate and plot lines for equilibrium energies
+        E0Flag = 1; %Calculate and plot lines for equilibrium energies. [Options: 0 -- Off, 1 -- On (assuming static background), 2 -- On (assuming time-dependent background)]
 
         umax = 1; umin = 1; %Max(u_x), Min(u_x)
         vmax = 1; vmin = 1; %Max(u_y), Min(u_y)

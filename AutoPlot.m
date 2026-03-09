@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 09/03/2026 17:11
+%Last Updated: 09/03/2026 19:05
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -321,21 +321,48 @@ if AllTSOff == true
     %Don't plot any time series
 else
     disp('Beginning time series plotting.')
-    if E0Flag == 1
-        %Calculate equilibrium energies      
-       [U0,A0,C0,rho0,T0] = BG(Parameters,'Av',x,y,z,ncread(Dat,'time'),Dat); %Background State Functions (Based on the Dat used above; it should make little difference which Dat we use though as it uses 'Av' regardless)
-       EK0 = Calc.MVInt(0.5.*rho0.*(U0).^2,x,y,z); %Equilibrium kinetic energy
-       EM0 = Calc.MVInt(0.5*F.*(A0.^2 + C0.^2),x,y,z); %Equilibrium kinetic energy
+    if E0Flag ~= 0
+        if E0Flag == 1
+            %Assume static background
+            disp('Calculating equilibrium energies assuming a static background.')
+            disp(['Background state obtained using horizontal averages of data at time ',num2str(ncread(Dat,'time'))])
+            %Calculate equilibrium energies      
+            [U0,A0,C0,rho0,T0] = BG(Parameters,'Av',x,y,z,ncread(Dat,'time'),Dat); %Background State Functions (Based on the Dat used above; it should make little difference which Dat we use though as it uses 'Av' regardless [unless the background state is varying, in which case this is meaningless and E0Flag should be set to 2])
+            EK0 = Calc.MVInt(0.5.*rho0.*(U0).^2,x,y,z); %Equilibrium kinetic energy
+            EM0 = Calc.MVInt(0.5*F.*(A0.^2 + C0.^2),x,y,z); %Equilibrium kinetic energy
 
-       disp('Equilibrium Energies Are:')
-       disp(['Kinetic: ', num2str(EK0, '%.8e')])
-       disp(['Magnetic: ', num2str(EM0, '%.8e')])
+            disp('Equilibrium Energies Are:')
+            disp(['Kinetic: ', num2str(EK0, '%.8e')])
+            disp(['Magnetic: ', num2str(EM0, '%.8e')])
 
+            EK0_t = EK0.*ones(size(EK));
+            EM0_t = EM0.*ones(size(EM));
+            tv = t;
+        elseif E0Flag == 2
+            %Assume time-dependent background state
+            disp('Calculating equilibrium energies assuming a time-dependent background.')
+            EK0_t = zeros(size(SnapsVec));
+            EM0_t = zeros(size(SnapsVec));
+            tv = zeros(size(SnapsVec));
+            for i = 1:length(SnapsVec)
+                if i < 10
+                    Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
+                elseif i < 100
+                    Dat = fullfile(DataDirectory,['T16_0',num2str(i),'.nc']);
+                else
+                    Dat = fullfile(DataDirectory,['T16_',num2str(i),'.nc']);
+                end
+                [U0,A0,C0,rho0,T0] = BG(Parameters,'Av',x,y,z,ncread(Dat,'time'),Dat);
+                EK0_t(i) = Calc.MVInt(0.5.*rho0.*(U0.^2),x,y,z);
+                EM0_t(i) = Calc.MVInt((0.5*F).*(A0.^2 + C0.^2),x,y,z);
+                tv(i) = ncread(Dat,'time');
+            end
+        end           
         if EK_flag == 1
             figure
             plot(t,EK,'DisplayName','$E_{K}(t)$')
             hold on
-            plot(t,EK0.*ones(size(EK)),'DisplayName','Equilibrium $E_{K}$','LineStyle','--');
+            plot(tv,EK0_t,'DisplayName','Equilibrium $E_{K}$','LineStyle','--');
             hold off
             switch TSDatScale
                 case 'log-log'
@@ -367,7 +394,7 @@ else
             figure
             plot(t,EM,'DisplayName','$E_{M}(t)$')
             hold on
-            plot(t,EM0.*ones(size(EM)),'DisplayName','Equilibrium $E_{M}$','LineStyle','--');
+            plot(tv,EM0_t,'DisplayName','Equilibrium $E_{M}$','LineStyle','--');
             hold off
             switch TSDatScale
                 case 'log-log'
