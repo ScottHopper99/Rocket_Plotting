@@ -4,7 +4,7 @@ function Config = Configfile()
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
         Nu = 1; %Nusselt number
-        E0Flag = 0; %Calculate and plot lines for expected energies in absence of perturbations
+        E0Flag = 0; %Calculate and plot lines for equilibrium energies
 
         umax = 1; umin = 1; %Max(u_x), Min(u_x)
         vmax = 1; vmin = 1; %Max(u_y), Min(u_y)

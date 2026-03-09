@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 09/03/2026 16:55
+%Last Updated: 09/03/2026 17:00
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -350,10 +350,10 @@ else
             end
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{K}$','Interpreter','latex');
-            fname = fullfile(SaveDir,[name,'.fig']);
+            fname = fullfile(SaveDirectory,[name,'.fig']);
             savefig(fname)
             if PNG_flag == 1
-                exportgraphics(gcf, fullfile(SaveDir, [name,'.png']), 'Resolution', 300);  % High-quality PNG
+                exportgraphics(gcf, fullfile(SaveDirectory, [name,'.png']), 'Resolution', 300);  % High-quality PNG
             end      
         end
 
@@ -381,10 +381,10 @@ else
             end
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{M}$','Interpreter','latex');
-            fname = fullfile(SaveDir,[name,'.fig']);
+            fname = fullfile(SaveDirectory,[name,'.fig']);
             savefig(fname)
             if PNG_flag == 1
-                exportgraphics(gcf, fullfile(SaveDir, [name,'.png']), 'Resolution', 300);  % High-quality PNG
+                exportgraphics(gcf, fullfile(SaveDirectory, [name,'.png']), 'Resolution', 300);  % High-quality PNG
             end      
         end
     else
