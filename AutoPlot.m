@@ -1,12 +1,13 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 09/03/2026 19:05
+%Last Updated: 09/03/2026 19:51
 
+
+%SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
 
-format long %Sets formatting to long for all numbers being written to screen
 
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
@@ -314,6 +315,9 @@ EM_Renorm = 2.*EM./(F*xmax*ymax*zmax); %Renormalised magnetic energy
 Nuss = ncread(Summ,'nusselt'); %Nusselt number
 
 
+%END OF SETUP, START OF MAIN CODE------------------------------------------
+
+
 
 
 %Begin Time Series Plotting:
@@ -331,6 +335,8 @@ else
             EK0 = Calc.MVInt(0.5.*rho0.*(U0).^2,x,y,z); %Equilibrium kinetic energy
             EM0 = Calc.MVInt(0.5*F.*(A0.^2 + C0.^2),x,y,z); %Equilibrium kinetic energy
 
+            format long %Sets formatting to long for numbers being written to screen
+
             disp('Equilibrium Energies Are:')
             disp(['Kinetic: ', num2str(EK0, '%.8e')])
             disp(['Magnetic: ', num2str(EM0, '%.8e')])
@@ -345,12 +351,13 @@ else
             EM0_t = zeros(size(SnapsVec));
             tv = zeros(size(SnapsVec));
             for i = 1:length(SnapsVec)
-                if i < 10
-                    Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
-                elseif i < 100
-                    Dat = fullfile(DataDirectory,['T16_0',num2str(i),'.nc']);
+                j = SnapsVec(i);
+                if j < 10
+                    Dat = fullfile(DataDirectory,['T16_00',num2str(j),'.nc']);
+                elseif j < 100
+                    Dat = fullfile(DataDirectory,['T16_0',num2str(j),'.nc']);
                 else
-                    Dat = fullfile(DataDirectory,['T16_',num2str(i),'.nc']);
+                    Dat = fullfile(DataDirectory,['T16_',num2str(j),'.nc']);
                 end
                 [U0,A0,C0,rho0,T0] = BG(Parameters,'Av',x,y,z,ncread(Dat,'time'),Dat);
                 EK0_t(i) = Calc.MVInt(0.5.*rho0.*(U0.^2),x,y,z);
