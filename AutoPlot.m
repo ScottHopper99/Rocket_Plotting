@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 09/03/2026 17:06
+%Last Updated: 09/03/2026 17:11
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -246,7 +246,10 @@ Q = F/(zeta*Pr*kappa*kappa); %Calculating Chandrasekhar number from F
 b = Config.Shear_b;
 BGFT = Config.BGFT;
 disp(['Type of Background Used: ',BGFT])
-disp(['For b = ',num2str(b)])
+if strcmp(BGFT,'Av') == false %Irrewlevant if using 'Av'
+    disp(['For b = ',num2str(b)])
+end
+
 
 
 Pars = [kappa, F, m, gamma, Pr, zeta, Ta0, theta, phi, S, Ra, Q, b];
@@ -325,8 +328,8 @@ else
        EM0 = Calc.MVInt(0.5*F.*(A0.^2 + C0.^2),x,y,z); %Equilibrium kinetic energy
 
        disp('Equilibrium Energies Are:')
-       disp(['Kinetic: ',num2str(EK0)])
-       disp(['Magnetic: ',num2str(EM0)])
+       disp(['Kinetic: ', num2str(EK0, '%.8e')])
+       disp(['Magnetic: ', num2str(EM0, '%.8e')])
 
         if EK_flag == 1
             figure
@@ -352,10 +355,11 @@ else
             end
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{K}$','Interpreter','latex');
-            fname = fullfile(SaveDirectory,['EK.fig']);
+            legend('Interpreter','latex');
+            fname = fullfile(SaveDirectory,'EK.fig');
             savefig(fname)
             if PNG_flag == 1
-                exportgraphics(gcf, fullfile(SaveDirectory, ['EK.png']), 'Resolution', 300);  % High-quality PNG
+                exportgraphics(gcf, fullfile(SaveDirectory, 'EK.png'), 'Resolution', 300);  % High-quality PNG
             end      
         end
 
@@ -383,10 +387,11 @@ else
             end
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{M}$','Interpreter','latex');
-            fname = fullfile(SaveDirectory,['EM.fig']);
+            legend('Interpreter','latex');
+            fname = fullfile(SaveDirectory,'EM.fig');
             savefig(fname)
             if PNG_flag == 1
-                exportgraphics(gcf, fullfile(SaveDirectory, ['EM.png']), 'Resolution', 300);  % High-quality PNG
+                exportgraphics(gcf, fullfile(SaveDirectory, 'EM.png'), 'Resolution', 300);  % High-quality PNG
             end      
         end
     else
