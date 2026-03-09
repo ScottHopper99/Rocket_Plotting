@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 09/03/2026 17:04
+%Last Updated: 09/03/2026 17:06
 
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
@@ -330,7 +330,6 @@ else
 
         if EK_flag == 1
             figure
-            name = '$E_{K}$';
             plot(t,EK,'DisplayName','$E_{K}(t)$')
             hold on
             plot(t,EK0.*ones(size(EK)),'DisplayName','Equilibrium $E_{K}$','LineStyle','--');
@@ -353,16 +352,15 @@ else
             end
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{K}$','Interpreter','latex');
-            fname = fullfile(SaveDirectory,[name,'.fig']);
+            fname = fullfile(SaveDirectory,['EK.fig']);
             savefig(fname)
             if PNG_flag == 1
-                exportgraphics(gcf, fullfile(SaveDirectory, [name,'.png']), 'Resolution', 300);  % High-quality PNG
+                exportgraphics(gcf, fullfile(SaveDirectory, ['EK.png']), 'Resolution', 300);  % High-quality PNG
             end      
         end
 
         if EM_flag == 1
             figure
-            name = '$E_{K}$';
             plot(t,EM,'DisplayName','$E_{M}(t)$')
             hold on
             plot(t,EM0.*ones(size(EM)),'DisplayName','Equilibrium $E_{M}$','LineStyle','--');
@@ -385,10 +383,10 @@ else
             end
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{M}$','Interpreter','latex');
-            fname = fullfile(SaveDirectory,[name,'.fig']);
+            fname = fullfile(SaveDirectory,['EM.fig']);
             savefig(fname)
             if PNG_flag == 1
-                exportgraphics(gcf, fullfile(SaveDirectory, [name,'.png']), 'Resolution', 300);  % High-quality PNG
+                exportgraphics(gcf, fullfile(SaveDirectory, ['EM.png']), 'Resolution', 300);  % High-quality PNG
             end      
         end
     else
