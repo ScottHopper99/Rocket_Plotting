@@ -1,50 +1,39 @@
-In order to plot data, make sure the correct directories for that data 
-are provided in Configfile.m.
-If not, there is a risk of overwriting plots and interfering with data, 
-should one forget to change these lines. 
+Rocket_Plotting (named after the Newcastle University HPC on which it was first constructed) is a comprehensive MATLAB 
+code that was designed to accompany the P3D simulation code. With it, one can plot an array of 
+physical outputs from the simulation, allowing for in-depth analysis of results.
 
+To use it, simply place the Rocket_Plotting directory within the directory of the data containing 
+the simulation results one wishes to plot. The code is primarily configured within Configfile.m, 
+though custom time series plotting and miscellaneous function plotting can be controlled from 
+TSfunc.m and g_def.m, respectively. A few other parameters are also controllable from within 
+Autoplot.m itself (the main control script), though these are unlikely to require regular changing.
+Scripts that are unlikely to ever need changed between individual instances of the code (i.e. between 
+individual simulations running the same version of Rocket_Plotting), are placed within libs. 
+Templates contains the default state of the files that will be altered frequently, allowing for their 
+reset via GitHub after a full update.
 
-To execute the plotting routine, change the Configfile.m file 
-(and the AutoPlot.m file if necessary), and then run the command
-'sbatch Plot.bat' from the command line in the 
-Rocket_Plotting directory. This will submit a job to Slurm which will 
-eventually save the outputted plots to the directory provided in the 
-configuration file.
+In order to update the main code, run bash RPUpdate.sh. This will update everything but the three files that 
+will be regularly changed and are likely to be required to be the same in a given simulation instance after an update.
 
+bash RPFullUpdate.sh updates everything, including those three files that RPUpdate.sh does not. 
 
-Note that in both cases, all screen outputs will be saved in a 
-.out file, the location of which can be defined by changing the 
-Plot.bat submission script.
+To remove unwanted slurm output files, run bash Clearout.sh.
 
-
-The EMF_Ex.m and EF_Ex.m files are the EMF and eigenfunction extraction 
-algorithms respectively. They are located in lib, along with other 
-files which are unlikely to be edited.
-
-
-The main plotting routine is controlled from within AutoPlot.m.
-Most settings which can be changed can be done so from within 
-Configfile.m, though there are some settings which may need to be 
-rarely altered which are hard-coded into AutoPlot.m and other files.
-Note that g_def.m should also be edited in accordance with requirements, 
-should one wish to plot a calculated quantity which the code does not 
-otherwise produce in its snapshots.
-
-A custom time series routine can be used by defining a function of 
-x, y and z in TSfunc.m, along with the integrals over space to 
-perform on it, and turning CustTS on in the configuration file.
-
-----
-
-In order to extract eigenfunction and eigenvalue data, ensure that 
-the corresponding NRK data to compare to is provided and its directory 
-listed correctly in the configuration file. Also ensure all eigenvalue 
-data is provided correctly in EV.spl, which should be in the same 
-directory as the eigenfunction data (EFs.csv) too.
+To execute the code, either submit a job to slurm with sbatch Plot.bat, or run it locally in the terminal with 
+bash locplt.sh. 
 
 
 
-Note that it is advised that when running simulations from individual 
-subdirectories within bin, a copy of Rocket_Plotting is incldued within 
-their directory and the files configured for that particular 
-simulation's data.
+Primary Capabilities:
+1. Plot time series data (and custom time series data).
+2. Plot data from snapshots (either as a single shot or as a movie).
+    Allows for a comprehensive number of different variables to be plotted, including custom varibales. This is also the case for the custom time series plotting.
+3. Extract eigenvalue and eigenfunction of data (either for the most dominant Fourier mode at a given time, or for all Fourier modes in the box).
+    Also allows for comparison of eigenfunctions with any expected results from NRK. (Requires alteration of NRK data by the user as it is defaulted to the data from some MRI simulations [as of 9th March 2026 anyway]).
+4. Plot EMF components as a time series.
+(See comments in files for further guidance on code's capabilities and how to use it).
+
+
+[README LAST EDITED: 17:43, 9TH MARCH 2026]
+---------
+Rocket_Plotting was written by Scott J. Hopper for use with the P3D simulation code.
