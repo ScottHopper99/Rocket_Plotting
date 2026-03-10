@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 09/03/2026 19:54
+%Last Updated: 10/03/2026 15:41
 
 
 %SETUP---------------------------------------------------------------------
@@ -431,40 +431,40 @@ else
     else
         TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag,TSDatScale);
         TSPlot(EM_flag,'EM','$t$','$E_{M}$',t,EM,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag,TSDatScale);
-        
-        
-        umax = ncread(Summ,'umax'); %umax
-        umin = ncread(Summ,'umin'); %umin
-        TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag,TSDatScale);
-        
-        vmax = ncread(Summ,'vmax'); %vmax
-        vmin = ncread(Summ,'vmin'); %vmin
-        TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag,TSDatScale);
-        
-        wmax = ncread(Summ,'wmax'); %wmax
-        wmin = ncread(Summ,'wmin'); %wmin
-        TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag,TSDatScale);
-        
-        bxmax = ncread(Summ,'bxmax'); %bxmax
-        bxmin = ncread(Summ,'bxmin'); %bxmin
-        TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag,TSDatScale);
-        
-        bymax = ncread(Summ,'bymax'); %bymax
-        bymin = ncread(Summ,'bymin'); %bymin
-        TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag,TSDatScale);
-        
-        bzmax = ncread(Summ,'bzmax'); %bzmax
-        bzmin = ncread(Summ,'bzmin'); %bzmin
-        TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag,TSDatScale);
-        TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag,TSDatScale);
     end
+    TSPlot(EM_Renorm_flag,'EM_Renorm','$t$','$2E_{M}/(FV)$',t,EM_Renorm,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag,TSDatScale);
+    
+    
+    umax = ncread(Summ,'umax'); %umax
+    umin = ncread(Summ,'umin'); %umin
+    TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag,TSDatScale);
+    
+    vmax = ncread(Summ,'vmax'); %vmax
+    vmin = ncread(Summ,'vmin'); %vmin
+    TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag,TSDatScale);
+    
+    wmax = ncread(Summ,'wmax'); %wmax
+    wmin = ncread(Summ,'wmin'); %wmin
+    TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag,TSDatScale);
+    
+    bxmax = ncread(Summ,'bxmax'); %bxmax
+    bxmin = ncread(Summ,'bxmin'); %bxmin
+    TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag,TSDatScale);
+    
+    bymax = ncread(Summ,'bymax'); %bymax
+    bymin = ncread(Summ,'bymin'); %bymin
+    TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag,TSDatScale);
+    
+    bzmax = ncread(Summ,'bzmax'); %bzmax
+    bzmin = ncread(Summ,'bzmin'); %bzmin
+    TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag,TSDatScale);
+    TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag,TSDatScale);
 end    
 
 %% Custom Time Series:
@@ -849,7 +849,7 @@ if EF_Flag == 1
 elseif EF_Flag == 2
     disp('Beginning dispersion relation extraction.')
     EFGen = true; %Manually Change! Generate all EFs too so we may use them in NRK
-    PSAmp = 1e-4; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
+    PSAmp = 5e-3; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
     DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,CM,Parameters,EFGen,BGFT,PSAmp)
 end
 
