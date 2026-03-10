@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/03/2026 15:41
+%Last Updated: 10/03/2026 15:55
 
 
 %SETUP---------------------------------------------------------------------
@@ -542,7 +542,7 @@ if Cust_TS_Flag == 3
     disp('Beginning custom time series calculation.')
     %Plot individual lines for various t on a single 1D plot
     [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT);
-	if size(CustTS,1) > 1
+    if size(CustTS,1) > 1
 		if strcmp(SC,'x')
 			VD = x;
 			vlab = '$x$';
@@ -590,7 +590,9 @@ if Cust_TS_Flag == 3
 		if PNG_flag == 1
 			exportgraphics(gcf, fullfile(SaveDirectory,[fname,'.png']), 'Resolution', 300);  % High-quality PNG
 		end        
-	end
+    else
+        disp('Cust_TS_Flag = 3 cannot be used for 1D plots of a variable against time only.')
+    end
 end
 
 
