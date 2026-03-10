@@ -190,7 +190,7 @@ function DRCalc(DataDirectory,SaveDirectory0,EFSnapNo,SnapsVec,AS,Lin_Dep_Time,C
     if EFGen == true
         fprintf(fid, 'All eigenfunction plots produced are for this time and these wavenumbers too, with NN = %f\n',length(z));
     end
-    fprintf(fid, ['Note that we have masked out modes for whom the normalised power spectrum is consistently below %f\n',PSAmp]);
+    fprintf(fid, 'Note that we have masked out modes for whom the normalised power spectrum is consistently below %f\n',(PSAmp));
     fclose(fid);
 
 
