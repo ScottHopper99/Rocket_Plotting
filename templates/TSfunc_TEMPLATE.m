@@ -67,7 +67,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
         %This is what is used when PresetFlag is 0 and hence no preset is being
         %used.
     
-        g = ux; %4D function for time series plotting
+        g = sqrt(F).*Bx; %4D function for time series plotting
     
     
         %Define which averaging integrals to perform: [Set to 0 or 1. At least two of
@@ -78,8 +78,8 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     
     
         %Define name and title of plot:
-        plt_name = 'Av_ux_z_t'; %Used for naming figure file
-        plt_label = '$\langle u_{x} \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
+        plt_name = 'Av_rtFBx_zt'; %Used for naming figure file
+        plt_label = '$\sqrt{F}\langle B_{x} \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
 
 
 

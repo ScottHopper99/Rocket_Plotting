@@ -2,8 +2,15 @@
 function EF = EF_Ex(DataDirectory,SaveDirectory0,NRKDirectory,EFSnapNo,SnapsVec,AS,Wavenumber_Mode,Lin_Dep_Time,ModFlag)
     
     import Calc.* %Import calculus package
-
-    NRKDat = importdata(fullfile(NRKDirectory,'EFs.csv')); %Location of NRK EF data
+    
+    if isdeployed
+        % When running as an EXE
+        basePath = fullfile(ctfroot, 'NRKData');
+    else
+        % When running in the MATLAB Editor
+        basePath = NRKDirectory;
+    end
+    NRKDat = importdata(fullfile(basePath,'EFs.csv')); %Location of NRK EF data
     
     Summ = fullfile(DataDirectory,'summary.nc'); %Summary file
     if  EFSnapNo < 10

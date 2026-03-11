@@ -33,10 +33,15 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
     
     %% Defining Function:
 
-    Quantity = 'cu';    %Quantity to be plotted (change manually). [Options: 'du' -- ux perturbation, 'da' -- Bx perturbation, 'dc' -- Bz perturbation, 'dr' -- rho perturbation, 'dt' -- T perturbation, 'ps' -- Power spectrum, 'sa' -- Specific angular momentum, 'cu' -- Custom quantity (manually defined)]
+    Quantity = 'cu';    %Quantity to be plotted (change manually). [Options: 'cu' -- Custom quantity (manually defined), 'du' -- ux perturbation, 'da' -- Bx perturbation, 'dc' -- Bz perturbation, 'dr' -- rho perturbation, 'dt' -- T perturbation, 'ps' -- Power spectrum, 'sa' -- Specific angular momentum]
     
     %Define Function g:
     switch Quantity
+        case 'cu'
+            %Custom quantity. (Manually defined here).    
+            g = Bx - A0;
+            funcname = '\delta B_x';
+            pltname0 = 'BxPert';
         case 'du'
             g = ux - U0;
             funcname = '\delta u_x';
@@ -105,13 +110,6 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
             g = L; %Specific angular momentum
             funcname = '\ell';
             pltname0 = 'SAM';            
-        case 'cu'
-            %Any other function. (Manually defined here).    
-            g = rho.*T; 
-            funcname = 'P';
-            pltname0 = 'Pressure';
-
-
 
     end
    
