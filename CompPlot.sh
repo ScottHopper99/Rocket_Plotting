@@ -13,7 +13,7 @@ EXE_NAME="RP_${next_num}"
 # 2. Compile the snapshot
 echo "Compiling $EXE_NAME..."
 module load MATLAB
-mcc -m Autoplot.m -a ./NRKData/ -o "$EXE_NAME"
+mcc -m AutoPlot.m -a ./NRKData/ -o "$EXE_NAME"
 
 # 3. Submit to Slurm
 sbatch cplt.bat "$EXE_NAME"
