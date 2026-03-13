@@ -148,7 +148,57 @@ classdef Plt
             end
         end
 
-
+        %% Scatter Plotting Function
+        function ScP = ScPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
+            isLog = contains(DS, 'log');
+            if isLog
+            % Ensure limits are positive
+            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+            CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
+            if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
+            end
+            [H,V] = ndgrid(Hdat,Vdat);
+            %Assume lower bound of CLims is also the value below which we
+            %will mask out data points.
+            idx = f(:)>min(CLims);
+            sz = Cont_No; %Use the value assigned in Cont_No as the size of the points rather than the number of contours here
+            ScP = scatter(H(idx),V(idx),sz,f(idx),'filled');
+            colorbar
+            colormap(CM)
+            switch DS
+                case 'log3'
+                    set(gca,'ColorScale','log','YScale','log','XScale','log')
+                    xlab = ['$\log_{10}$ ',xlab];
+                    ylab = ['$\log_{10}$ ',ylab];
+                    ttle = ['$\log_{10}$ ',ttle];
+                    pltname = [pltname,'_log3plt'];
+                case 'log-log'
+                    set(gca,'YScale','log','XScale','log')
+                    xlab = ['$\log_{10}$ ',xlab];
+                    ylab = ['$\log_{10}$ ',ylab];
+                    pltname = [pltname,'_loglogplt'];
+                case 'log'
+                    set(gca,'ColorScale','log')
+                    ttle = ['$\log_{10}$ ',ttle];
+                    pltname = [pltname,'_logplt'];
+                case 'linear'
+                    %Default so do nothing new                    
+            end
+            clim(CLims)
+            xlim(HLims)
+            ylim(VLims)
+            xlabel(xlab,'Interpreter','latex')
+            ylabel(ylab,'Interpreter','latex')
+            title(ttle,'Interpreter','latex')
+            if Plt_mode == 1
+                fname = fullfile(SaveDirectory, [pltname,'_scp.fig']); %_scp means it is a scatter plot
+                savefig(fname)
+                if PNG_flag == 1
+	                exportgraphics(gcf, fullfile(SaveDirectory, [pltname,'_scp.png']), 'Resolution', 300);  % High-quality PNG
+                end
+            end
+        end
 
         %% Time Series Plotting Function
         function TS = TSPlot(flag,name,xlab,ylab,xdat,ydat,SaveDir,PNG_flag,DS)

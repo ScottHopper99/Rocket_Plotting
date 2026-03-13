@@ -87,19 +87,15 @@ if isempty(fileNames)
 else
     if Config.AllSnaps == true
         SnapNumbers = str2double(regexp(fileNames, '(?<=T16_)\d+', 'match', 'once'));
+        SnapNumbers = sort(SnapNumbers,2,"ascend");
         SnapsVecFull = zeros(1,length(SnapNumbers));
-        i = 1;
         dN = Config.SnapSpacing;
-        if i + dN > SnapNumbers
-            disp('Not enough snapshots for the assigned snap spacing.')
-            disp('Defaulting to a snap spacing of 1')
-            dN = 1;
+        if 1 + dN > length(SnapNumbers)
+             disp('Not enough snapshots for the assigned snap spacing.')
+             disp('Defaulting to a snap spacing of 1')
+             dN = 1;            
         end
-        while i < length(SnapNumbers)
-            SnapsVecFull(i) = SnapNumbers(i);
-            i = i + dN; %Increment by the amount defined by SnapSpacing.
-        end
-        SnapsVec = SnapsVecFull(SnapsVecFull>0); %Filter out any unfilled cells
+        SnapsVec = SnapNumbers(1:dN:end);
     else
         SnapsVec = Config.SnapsArray;
     end
@@ -174,8 +170,10 @@ end
 SnapTime_Flag = Config.SnapTime_Flag; %Flag for turning snapshot--time converter on (1) or off (0). Useful in locating the correct snapshot number to use for EF extraction.
 
 
-Plot_Type = Config.Plot_Type; %Type of plot [surface (1), contour (2) or image (3)]
-Cont_No = Config.ContNo; %Number of contours for when Plot_Type = 2 (contour plots).
+Plot_Type = Config.Plot_Type; %Type of plot [surface (1), contour (2), image (3), scatter (4)]
+
+
+Cont_No = Config.ContNo; %Number of contours for when Plot_Type = 2 (contour plots). Size of markers for when Plot_Type = 4 (scatter plots).
 
 FPS = Config.FPS; %Frames per second (FPS) of animated plots. Default value is 30.
 
@@ -640,6 +638,11 @@ elseif Plt_mode == 1
             VLims = [pdat.Vdat(1),pdat.Vdat(end)];
         end
 
+        if pdat.PSFlag == 1
+            Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
+            Plot_Type = Config.PSPlot_Type;
+        end
+
         if Plot_Type == 1
             %Surface plot
             if zlim_min < 0
@@ -661,6 +664,11 @@ elseif Plt_mode == 1
             %Image plot
             figure
             h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+        elseif Plot_Type == 4
+            %Scatter plot (power spectrum only)
+            figure
+            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+            Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
         end
 
     
@@ -682,6 +690,10 @@ elseif Plt_mode == 1
 elseif Plt_mode == 2
     i = Min_snapno; %Assuming we start at first snapshot.
     pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
+    if pdat.PSFlag == 1
+        Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
+        Plot_Type = Config.PSPlot_Type;
+    end
     if pdat.AbFlag == 1
         quitprotocol()
         %If aborted, then skip over this step.
@@ -736,6 +748,10 @@ elseif Plt_mode == 2
         %Image plot
         figure;
         h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+    elseif Plot_Type == 4
+        %Scatter plot (power spectrum only)
+        figure
+        h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
     end
 
     drawnow                 % Update plot
@@ -780,6 +796,12 @@ elseif Plt_mode == 2
                 zlim_min = min(D(:));
             end
             h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+        elseif Plot_Type == 4
+            if Lim_Adaptive == true
+                zlim_max = max(D(:));
+                zlim_min = min(D(:));
+            end
+          h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);          
         end
     
         drawnow                 % Update plot
@@ -789,6 +811,10 @@ elseif Plt_mode == 2
     end
     
     close(v)
+
+    if Plot_Type == 4
+        Plot_Type = Plot_TypeBackup; %Revert
+    end
 
     % Write Note.txt in SaveDirectory
     noteFile = fullfile(SaveDirectory, 'Note.txt');
@@ -851,7 +877,7 @@ if EF_Flag == 1
 elseif EF_Flag == 2
     disp('Beginning dispersion relation extraction.')
     EFGen = true; %Manually Change! Generate all EFs too so we may use them in NRK
-    PSAmp = 5e-3; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
+    PSAmp = 0.01; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
     DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,CM,Parameters,EFGen,BGFT,PSAmp)
 end
 

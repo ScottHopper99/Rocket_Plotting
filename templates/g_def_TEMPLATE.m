@@ -94,6 +94,7 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
                 funcname = '|\bar{u_{z}}|^{2}';
                 pltname0 = 'PowerSpec';
             end
+            
         case 'sa' %Specific angular momentum   
             nx = length(x); ny = length(y); nz = length(z);
             L = zeros(nx,ny,nz);

@@ -22,6 +22,7 @@ function Config = Configfile()
     %Snapshot Plotting Configuration:
         Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
         Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
+        PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
         
         Limit_Adaptation = true;   %Set whether vertical and colourbar limits adapt with time or not.
         Custom_Limits = false;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
@@ -34,7 +35,7 @@ function Config = Configfile()
         Plot_View = [40,10];   %View of surface plots. [Options: 2 = 2D top-down view, 3 = 3D angled view from default position, [azimuth, elevation] -- gives specific 3D viewing angles]
             
         %For Plot_Type = 2 (Contour plotting):
-        Cont_No = 20;  %Number of contours in contour plot.
+        Cont_No = 20;  %Number of contours in contour plot. (Also plays the role of the size of scatter points in a scatter plot if PSPlot_Type = 4 and a power spectrum is being produced).
         
         %For Plot_Mode = 1 (Single snapshot plotting):
         Snap_No = 1;    %Number of snapshot to plot
@@ -170,6 +171,8 @@ Config.TSDS = TS_DataScale;
 Config.CTSDS = CTS_DataScale;
 
 Config.CM = CM;
+
+Config.PSPlot_Type = PSPlot_Type;
 end
 
 
