@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 11/03/2026 16:45
+%Last Updated: 13/03/2026 16:47
 
 
 %SETUP---------------------------------------------------------------------
@@ -667,7 +667,7 @@ elseif Plt_mode == 1
         elseif Plot_Type == 4
             %Scatter plot (power spectrum only)
             figure
-            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
             Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
         end
 
@@ -751,7 +751,7 @@ elseif Plt_mode == 2
     elseif Plot_Type == 4
         %Scatter plot (power spectrum only)
         figure
-        h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+        h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
     end
 
     drawnow                 % Update plot
@@ -801,7 +801,7 @@ elseif Plt_mode == 2
                 zlim_max = max(D(:));
                 zlim_min = min(D(:));
             end
-          h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);          
+            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);          
         end
     
         drawnow                 % Update plot
