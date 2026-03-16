@@ -196,7 +196,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         elseif isinteger(F_coor_Ind) == true
             %An integer for the index has been entered so use that
             FCInd = F_coor_Ind;
-        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_ind) == true
+        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_Ind) == true
             %Find the index of the number in the array that is closest to
             %the desired value
             diff = abs(F_coor_Ind - FCVec); %Find differences between the desired value and each value in the array
@@ -261,7 +261,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         elseif isinteger(F_coor_Ind) == true
             %An integer for the index has been entered so use that
             FCInd = F_coor_Ind;
-        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_ind) == true
+        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_Ind) == true
             %Find the index of the number in the array that is closest to
             %the desired value
             diff = abs(F_coor_Ind - FCVec); %Find differences between the desired value and each value in the array
@@ -312,7 +312,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         elseif isinteger(F_coor_Ind) == true
             %An integer for the index has been entered so use that
             FCInd = F_coor_Ind;
-        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_ind) == true
+        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_Ind) == true
             %Find the index of the number in the array that is closest to
             %the desired value
             diff = abs(F_coor_Ind - FCVec); %Find differences between the desired value and each value in the array
@@ -363,7 +363,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         elseif isinteger(F_coor_Ind) == true
             %An integer for the index has been entered so use that
             FCInd = F_coor_Ind;
-        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_ind) == true
+        elseif ischar(F_coor_Ind) == false && isinteger(F_coor_Ind) == false && isreal(F_coor_Ind) == true
             %Find the index of the number in the array that is closest to
             %the desired value
             diff = abs(F_coor_Ind - FCVec); %Find differences between the desired value and each value in the array
