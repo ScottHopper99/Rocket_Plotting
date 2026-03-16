@@ -46,6 +46,15 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     Ly = max(y) + dy;
     Lz = max(z);
 
+    Variables = struct('ux', ux, 'uy', uy, 'uz', uz, 'Bx', Bx, 'By', By, 'Bz', Bz, 'rho', rho, 'T', T);
+    Parameters = struct('kappa',kappa,'F',F,'m',m,'gamma',gamma,'Pr',Pr,'zeta',zeta,'Ta0',Ta0,'theta',theta,'phi',phi,'S',S,'Ra',Ra,'Q',Q,'b',b);
+
+    %Background State
+    [U0,A0,C0,rho0,T0] = BG(Parameters,BGFT,x,y,z,ncread(Dat,'time'),Variables);
+    
+    
+    PSFlag = 0; %Power spectrum flag (used to distinguish if power spectrum is being used as it is a special case in this code).
+
     switch Plt_quantity
         case 'u'
             func = ux;
@@ -80,6 +89,66 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
             func = T;
             funcname = 'T';
             pltname0 = 'T';
+        case 'du'
+            func = ux - U0;
+            funcname = '\delta u_x';
+            pltname0 = 'uxPert';
+        case 'da'
+            func = Bx - A0;
+            funcname = '\delta B_x';
+            pltname0 = 'BxPert';
+        case 'dc'
+            func = Bz - C0;
+            funcname = '\delta B_z';
+            pltname0 = 'BzPert';
+        case 'dr'
+            func = rho - rho0;
+            funcname = '\delta \rho';
+            pltname0 = 'rhoPert';
+        case 'dt'
+            func = T - T0;
+            funcname = '\delta T';
+            pltname0 = 'TPert';
+        case 'ps'
+            PSFlag = 1;
+
+            PS = zeros(length(x),length(y),length(z));
+            if AvFlag == 1 %Averaging for power spectrum is actually carried out here (unlike everything else)
+                f_xy = zeros(nx,ny);
+                for ix = 1:nx
+                    for iy = 1:ny
+                        f_xy(ix,iy) = ZInt(squeeze(uz(ix,iy,:)),z);
+                    end
+                end
+            elseif AvFlag == 0 %Original (un-avergaed) power spectrum
+
+            else
+                disp('Incorrect value specified for AvFlag. Must be either 1 or 0.')
+                disp('Defaulting to 0.')
+                AvFlag = 0;
+            end
+
+            for i = 1:nz
+                if AvFlag == 0
+                    f_xy = squeeze(uz(:,:,i));
+                end
+                PS(:,:,i) = (abs(fftshift(fft2(f_xy(:,:)))).^2);  %Power spectrum
+            end
+            func = PS;
+            
+
+            if AvFlag == 1
+                funcname = '|\bar{\langle u_{z} \rangle_{z}}|^{2}';
+                pltname0 = 'Avz_PowerSpec';
+            else
+                funcname = '|\bar{u_{z}}|^{2}';
+                pltname0 = 'PowerSpec';
+            end
+
+            %Automatically set the horizontal and vertical coordinates to
+            %be kx and ky
+            H_coor = 'K'; V_coor = 'L';
+
         case 'g'
             %Custom function to be defined manually in 'g_def.m' file!
             Variables = struct('ux', ux, 'uy', uy, 'uz', uz, 'Bx', Bx, 'By', By, 'Bz', Bz, 'rho', rho, 'T', T);
@@ -88,21 +157,56 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     end
     
     AbFlag = 0; %Abort flag (used to skip code that would rely on an output from this function when one cannot be provided due to an error).
-    PSFlag = 0; %Power spectrum flag (used to distinguish if power spectrum is being used as it is a special case in this code).
-    
+       
     if strcmp(H_coor,'K') && strcmp(V_coor,'L')
         %Working in Fourier space
         %This should usually mean that we are working with the power
         %spectrum, and hence the averaging protocol is taken care of in
         %g_def instead of here.
         Fixed_coor = 'z';
+
+        %Determine fixed coordinate value
+        FCVec = z;
+        if ischar(F_coor_Ind)
+            if strcmp(F_coor_Ind,'mp')
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            elseif strcmp(F_coor_Ind,'end')
+                %Use length of array to get the value at the end of the
+                %array
+                FCInd = length(FCVec);
+            else 
+                %Incorrect value entered, but just resorts to using mp by
+                %default in this case.
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            end
+        else
+            %A number has been entered so just use that
+            FCInd = F_coor_Ind;
+        end
+
+        
+
         dx = (x(2) - x(1));
         dy = (y(2) - y(1));
         Hdat = ([-length(x)/2:-1,0:length(x)/2-1]).*(2*pi/(max(x) + dx));
         Vdat = ([-length(y)/2:-1,0:length(y)/2-1]).*(2*pi/(max(y) + dy));
        
-        Fixed_coor_val = z(F_coor_Ind);
-        f = squeeze(func(:,:,F_coor_Ind))';
+        Fixed_coor_val = z(FCInd);
+        f = squeeze(func(:,:,FCInd))';
     
         pltname = char(pltname0 + "_" + 'k_x' + 'k_y');
         if AvFlag == 0
@@ -117,43 +221,144 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         xlab = '$k_x$';
         ylab = '$k_y$';  
 
-        PSFlag = 1;
     
     elseif strcmp(H_coor,'x') && strcmp(V_coor,'y')
         Fixed_coor = 'z';
+
+        %Determine fixed coordinate value
+        FCVec = z;
+        if ischar(F_coor_Ind)
+            if strcmp(F_coor_Ind,'mp')
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            elseif strcmp(F_coor_Ind,'end')
+                %Use length of array to get the value at the end of the
+                %array
+                FCInd = length(FCVec);
+            else 
+                %Incorrect value entered, but just resorts to using mp by
+                %default in this case.
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            end
+        else
+            %A number has been entered so just use that
+            FCInd = F_coor_Ind;
+        end
+
         Hdat = x;
         Vdat = y;
-        Fixed_coor_val = z(F_coor_Ind);
+        Fixed_coor_val = z(FCInd);
         if AvFlag == 0
-            f = squeeze(func(:,:,F_coor_Ind))';
+            f = squeeze(func(:,:,FCInd))';
         else
             %Average over z
             Avf = DimCon2_3(Avz(func,x,y,z),nx,ny,nz,Fixed_coor);
-            f = squeeze(Avf(:,:,F_coor_Ind))';
+            f = squeeze(Avf(:,:,FCInd))';
         end
     elseif strcmp(H_coor,'x') && strcmp(V_coor,'z')
         Fixed_coor = 'y';
+
+        %Determine fixed coordinate value
+        FCVec = y;
+        if ischar(F_coor_Ind)
+            if strcmp(F_coor_Ind,'mp')
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            elseif strcmp(F_coor_Ind,'end')
+                %Use length of array to get the value at the end of the
+                %array
+                FCInd = length(FCVec);
+            else 
+                %Incorrect value entered, but just resorts to using mp by
+                %default in this case.
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            end
+        else
+            %A number has been entered so just use that
+            FCInd = F_coor_Ind;
+        end
+
         Hdat = x;
         Vdat = z;
-        Fixed_coor_val = y(F_coor_Ind);
+        Fixed_coor_val = y(FCInd);
         if AvFlag == 0
-            f = squeeze(func(:,F_coor_Ind,:))';
+            f = squeeze(func(:,FCInd,:))';
         else
             %Average over y
             Avf = DimCon2_3(Avy(func,x,y,z),nx,ny,nz,Fixed_coor);
-            f = squeeze(Avf(:,F_coor_Ind,:))';
+            f = squeeze(Avf(:,FCInd,:))';
         end
     elseif strcmp(H_coor,'y') && strcmp(V_coor,'z')
         Fixed_coor = 'x';
+
+        %Determine fixed coordinate value
+        FCVec = x;
+        if ischar(F_coor_Ind)
+            if strcmp(F_coor_Ind,'mp')
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            elseif strcmp(F_coor_Ind,'end')
+                %Use length of array to get the value at the end of the
+                %array
+                FCInd = length(FCVec);
+            else 
+                %Incorrect value entered, but just resorts to using mp by
+                %default in this case.
+                %Use mid-plane
+                if mod(length(FCVec),2) == 0
+                    %Even so just use N/2
+                    FCInd = length(FCVec)/2;
+                else
+                    %Odd so find mid-point
+                    FCInd = (length(FCVec) + 1)/2;
+                end
+            end
+        else
+            %A number has been entered so just use that
+            FCInd = F_coor_Ind;
+        end
+
         Hdat = y;
         Vdat = z;
-        Fixed_coor_val = x(F_coor_Ind);     
+        Fixed_coor_val = x(FCInd);     
         if AvFlag == 0
-            f = squeeze(func(F_coor_Ind,:,:))';
+            f = squeeze(func(FCInd,:,:))';
         else
             %Average over x
             Avf = DimCon2_3(Avx(func,x,y,z),nx,ny,nz,Fixed_coor);
-            f = squeeze(Avf(F_coor_Ind,:,:))';
+            f = squeeze(Avf(FCInd,:,:))';
         end
     else
         %Incorrect configuration of coordinates
@@ -186,4 +391,5 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     pdat.pltname = pltname;
     pdat.AbFlag = AbFlag;
     pdat.PSFlag = PSFlag;
+    
 end

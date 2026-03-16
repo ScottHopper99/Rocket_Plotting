@@ -17,7 +17,8 @@ function Config = Configfile()
         AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
-
+            PresetFlag = 0; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
+                            %Common values are 0 -- custom (change in TSfunc.m), 3 -- volume average of uz^2 over time, and 4 -- xy average of sqrt(F)Bx as a function of z and t
 
     %Snapshot Plotting Configuration:
         Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
@@ -48,10 +49,10 @@ function Config = Configfile()
 
 
         %Plotted Quantity:
-        Quant = 'w';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'g' (Custom function -- see g_def.m)]
+        Quant = 'w';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
         HC = 'x';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
         VC = 'y';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
-        Fixed_Coord_Index = 96; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i)
+        Fixed_Coord_Index = 'mp'; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
         AvFixedCoord = 0; %1D averaging on (1)/ off (0). (Especially recommended if plotting power spectrum). If on, then the fixed coordinate will be averaged over, producing a 3D matrix composed of a 2D matrix replicated to each entry for the fixed coordinate. The resultant plots will then choose the entry in this 3D matrix corresponding to Fixed_Coord_Index (though all other indices will be the same).
         Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
         CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
@@ -173,51 +174,6 @@ Config.CTSDS = CTS_DataScale;
 Config.CM = CM;
 
 Config.PSPlot_Type = PSPlot_Type;
+
+Config.CTSPreset = PresetFlag;
 end
-
-
-% % NOTE ABOUT EF EXTRACTION SNAPSHOTS:
-% % 00:
-% % t0 = 286.4095 (snapshot 110)
-% % t1 = t0 + T = 598.8566 (snapshot 230)
-% % 	    => T = 312.4471
-% % 
-% % gr_P3D = 9.07e-3
-% % gr_NRK = 9.130e-3
-% % 
-% % fq_P3D = -3.945e-3
-% % fq_NRK = -3.958e-3
-% % 
-% % psi0 = 4.41964
-% % 
-% % ---------------------------------------
-% % 
-% % 30:
-% % t0 = 481.689 (snapshot 185)
-% % t1 = t0 + T = 799.3392 (snapshot 307)
-% % 	    => T = 317.6502
-% % 
-% % gr_P3D = 7.776e-3
-% % gr_NRK = 7.843e-3
-% % 
-% % fq_P3D = -3.821e-3
-% % fq_NRK = -3.837e-3
-% % 
-% % psi0 = 3.09752
-% % 
-% % ---------------------------------------
-% % 
-% % 60:
-% % t0 = 721.2313 (snapshot 277)
-% % t1 = t0 + T = 1397.1669 (snapshot 537)
-% % 	    => T = 676.9386
-% % 
-% % gr_P3D = 4.918e-3
-% % gr_NRK = 4.947e-3
-% % 
-% % fq_P3D = -3.222e-3
-% % fq_NRK = -3.252e-3
-% % 
-% % psi0 = 3.33676
-% % 
-% % ---------------------------------------

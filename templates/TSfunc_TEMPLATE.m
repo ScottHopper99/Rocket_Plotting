@@ -1,4 +1,4 @@
-function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,DataDirectory,P,x,y,z)
+function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,SnapsVec,DataDirectory,P,x,y,z)
     %THIS IS THE FUNCTION WHICH WE PRODUCE A TIME SERIES FROM. IT IS A 3D
     %FUNCTION DEFINED AT EACH SNAPSHOT, AND INTEGRALS IN THE MAIN TIME
     %STEPPING SEQUENCE WILL TAKE CARE OF THE SPATIAL DEPENDENCE AS
@@ -43,21 +43,19 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(BGFT,ind,SnapsVec,Data
     Lz = max(z);    %Length of x domain
 
     
-    %*********[MANUALLY CHANGE]*********
-    PresetFlag = 0; %Flag for preset choices (change manually; default value 0). [0 -- Use custom quantity (i.e. no preset). All numbers above 0 correspond to the preset numbers defined below]
-    %***********************************
-                %Preset List:
-                %0 -- Custom (typical choice)
-                %1 -- Volume average of magnetic tension (magnitude squared) over time
-                %2 -- Volume average of magnetic pressure (magnitude squared) over time
-                %3 -- Volume average of uz^2 over time
-                %4 -- xy average of sqrt(F)Bx as a function of z and t
-                %5 -- xy average of sqrt(F)By as a function of z and t
-                %6 -- xy average of specific angular momentum as a function of z and t
-                %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
-                %8 -- Volume average of Maxwell stress tensor zx component
-                %9 -- xy average of F(Bx - A0)^2 as a function of z and t
-                %10 -- xy average of (uz)^2 as a function of z and t
+    
+    %Preset List:
+    %0 -- Custom (typical choice)
+    %1 -- Volume average of magnetic tension (magnitude squared) over time
+    %2 -- Volume average of magnetic pressure (magnitude squared) over time
+    %3 -- Volume average of uz^2 over time
+    %4 -- xy average of sqrt(F)Bx as a function of z and t
+    %5 -- xy average of sqrt(F)By as a function of z and t
+    %6 -- xy average of specific angular momentum as a function of z and t
+    %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
+    %8 -- Volume average of Maxwell stress tensor zx component
+    %9 -- xy average of F(Bx - A0)^2 as a function of z and t
+    %10 -- xy average of (uz)^2 as a function of z and t
 
 
 

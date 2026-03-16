@@ -161,7 +161,7 @@ classdef Plt
             [H,V] = ndgrid(Hdat,Vdat);
             %Assume 1e-10 to be lower bound value below which we
             %will mask out data points.
-            idx = abs(f(:))>1e-10;
+            idx = abs(f(:))>min(CLims);
             sz = Cont_No; %Use the value assigned in Cont_No as the size of the points rather than the number of contours here
             ScP = scatter(H(idx),V(idx),sz,f(idx),'filled');
             colorbar

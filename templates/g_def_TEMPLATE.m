@@ -33,84 +33,12 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
     
     %% Defining Function:
 
-    Quantity = 'cu';    %Quantity to be plotted (change manually). [Options: 'cu' -- Custom quantity (manually defined), 'du' -- ux perturbation, 'da' -- Bx perturbation, 'dc' -- Bz perturbation, 'dr' -- rho perturbation, 'dt' -- T perturbation, 'ps' -- Power spectrum, 'sa' -- Specific angular momentum]
     
     %Define Function g:
-    switch Quantity
-        case 'cu'
-            %Custom quantity. (Manually defined here).    
-            g = Bx - A0;
-            funcname = '\delta B_x';
-            pltname0 = 'BxPert';
-        case 'du'
-            g = ux - U0;
-            funcname = '\delta u_x';
-            pltname0 = 'uxPert';
-        case 'da'
-            g = Bx - A0;
-            funcname = '\delta B_x';
-            pltname0 = 'BxPert';
-        case 'dc'
-            g = Bz - C0;
-            funcname = '\delta B_z';
-            pltname0 = 'BzPert';
-        case 'dr'
-            g = rho - rho0;
-            funcname = '\delta \rho';
-            pltname0 = 'rhoPert';
-        case 'dt'
-            g = T - T0;
-            funcname = '\delta T';
-            pltname0 = 'TPert';
-        case 'ps'   %Power spectrum (only use when using K and L coordinates)            
-            PS = zeros(length(x),length(y),length(z));
-            if Av_Flag == 1 %Averaging for power spectrum is actually carried out here (unlike everything else)
-                f_xy = zeros(nx,ny);
-                for ix = 1:nx
-                    for iy = 1:ny
-                        f_xy(ix,iy) = ZInt(squeeze(uz(ix,iy,:)),z);
-                    end
-                end
-            elseif Av_Flag == 0 %Original (un-avergaed) power spectrum
-
-            else
-                disp('Incorrect value specified for Av_Flag. Must be either 1 or 0.')
-                disp('Defaulting to 0.')
-                Av_Flag = 0;
-            end
-
-            for i = 1:nz
-                if Av_Flag == 0
-                    f_xy = squeeze(uz(:,:,i));
-                end
-                PS(:,:,i) = (abs(fftshift(fft2(f_xy(:,:)))).^2);  %Power spectrum
-            end
-            g = PS;
-
-            if Av_Flag == 1
-                funcname = '|\bar{\langle u_{z} \rangle_{z}}|^{2}';
-                pltname0 = 'Avz_PowerSpec';
-            else
-                funcname = '|\bar{u_{z}}|^{2}';
-                pltname0 = 'PowerSpec';
-            end
-            
-        case 'sa' %Specific angular momentum   
-            nx = length(x); ny = length(y); nz = length(z);
-            L = zeros(nx,ny,nz);
-            for i = 1:nx
-                for j = 1:ny
-                    for k = 1:nz
-                        lx = y(j)*uz(i,j,k) - z(k)*uy(i,j,k);
-                        ly = z(k)*ux(i,j,k) - x(j)*uz(i,j,k);
-                        lz = x(i)*uy(i,j,k) - y(j)*ux(i,j,k);
-                        L(i,j,k) = sqrt(lx^2 + ly^2 + lz^2);
-                    end
-                end
-            end
-            g = L; %Specific angular momentum
-            funcname = '\ell';
-            pltname0 = 'SAM';            
+    g = rho.*T;
+    funcname = 'P';
+    pltname0 = 'Pressure';
+              
 
     end
    

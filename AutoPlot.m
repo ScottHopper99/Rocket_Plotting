@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 13/03/2026 16:47
+%Last Updated: 16/03/2026 14:35
 
 
 %SETUP---------------------------------------------------------------------
@@ -469,7 +469,7 @@ end
 %Define function in TSfunc.m
 if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
     disp('Beginning custom time series calculation.')
-    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT);
+    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT,Config.CTSPreset);
     if size(CustTS,1) == 1
         %Function of time only
         TSPlot(1,cust_plt_name,'$t$',cust_plt_title,tvec,CustTS,SaveDirectory,PNG_flag,CTSDatScale);
@@ -539,7 +539,7 @@ end
 if Cust_TS_Flag == 3
     disp('Beginning custom time series calculation.')
     %Plot individual lines for various t on a single 1D plot
-    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT);
+    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT,Config.CTSPreset);
     if size(CustTS,1) > 1
 		if strcmp(SC,'x')
 			VD = x;
@@ -610,9 +610,9 @@ elseif Plt_mode == 1
     %%%%%%%QUANTSTEPPINGIMPLEMENTATION
     QLoop = false;  %Controls whether multiple quantities are looped over or whether just one is plotted at a time. (Does not work for looping quantities under g; false by default). 
     if QLoop == false
-        Plt_quantityvec = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T, 'g' -- Custom function g (see g_def.m)]
+        Plt_quantityvec = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T, du -- ux pert., da = Bx pert., dc = Bz pert., dr = rho pert., dt = T pert., 'g' -- Custom function g (see g_def.m)]
     else
-        Plt_quantityvec = ['u','v','w','a','b','c','r','t','g'];
+        Plt_quantityvec = ['u','v','w','a','b','c','r','t','du','da','dc','dr','dt','g'];
     end
     for Plt_quantity = Plt_quantityvec
     %%%%%%%QUANTSTEPPINGIMPLEMENTATION
@@ -667,7 +667,7 @@ elseif Plt_mode == 1
         elseif Plot_Type == 4
             %Scatter plot (power spectrum only)
             figure
-            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
+            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
             Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
         end
 
