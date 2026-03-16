@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 16/03/2026 14:35
+%Last Updated: 16/03/2026 15:05
 
 
 %SETUP---------------------------------------------------------------------
@@ -121,6 +121,11 @@ Plt_quantity = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a 
 H_coor = Config.H_coor;         % Horizontal Coordinate [x or y]
 V_coor = Config.V_coor;          % Vertical Coordinate [y or z]
 F_coor_Ind = Config.F_coor_Ind; %Index at which third coordinate is fixed
+if Config.IFlag == 1 && ischar(F_coor_Ind) == false
+    %Ensure the value is an integer if it is a number and we want to read
+    %in an integer.
+    F_coor_Ind = int16(F_coor_Ind);
+end
 View_index = Config.View_index; %Either 2 (2d view) or 3 (3d view)
 AvFixedCoord = Config.AvFixedCoord; %Flag for whether to average over fixed coordinate
 
