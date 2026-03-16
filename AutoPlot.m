@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 16/03/2026 15:05
+%Last Updated: 16/03/2026 15:13
 
 
 %SETUP---------------------------------------------------------------------
@@ -125,6 +125,11 @@ if Config.IFlag == 1 && ischar(F_coor_Ind) == false
     %Ensure the value is an integer if it is a number and we want to read
     %in an integer.
     F_coor_Ind = int16(F_coor_Ind);
+    if F_coor_Ind == 0 %Tends to happen if IFlag was mistakenly on with a decimal less than 1, but instead of assuming this is the case, we continue to work with integers, but we set the value to be 1.
+        disp('Fixed coordinate index cannot be 0. Setting it to 1.')
+        disp('Be sure to check that you did not intend to use a decimal less than 1. If this is so, then cancel the calculation, set IntFlag to 0 in Configfile.m, and restart the calculation.')
+        F_coor_Ind = 1;
+    end
 end
 View_index = Config.View_index; %Either 2 (2d view) or 3 (3d view)
 AvFixedCoord = Config.AvFixedCoord; %Flag for whether to average over fixed coordinate
