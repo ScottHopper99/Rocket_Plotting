@@ -16,13 +16,13 @@ function Config = Configfile()
 
         AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
-        CustTS = 1; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
-            PresetFlag = [3,4]; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
+        CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
+            PresetFlag = 0; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
                             %Common values are 0 -- custom (change in TSfunc.m), 3 -- volume average of uz^2 over time, and 4 -- xy average of sqrt(F)Bx as a function of z and t
                             %If a vector such as [0, 1] is provided, the code will produce multiple time series plots.
 
     %Snapshot Plotting Configuration:
-        Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
+        Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
         Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
         PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
         
@@ -50,10 +50,10 @@ function Config = Configfile()
 
 
         %Plotted Quantity:
-        Quant = 'da';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
-        HC = 'y';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
-        VC = 'z';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
-        Fixed_Coord_Index = 1; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
+        Quant = 'w';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
+        HC = 'x';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
+        VC = 'y';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
+        Fixed_Coord_Index = 'mp'; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
                 IntFlag = 1; %Read any number in Fixed_Coord_Index as an integer (1 -- default) or decimal (0).
         AvFixedCoord = 0; %1D averaging on (1)/ off (0). (Especially recommended if plotting power spectrum). If on, then the fixed coordinate will be averaged over, producing a 3D matrix composed of a 2D matrix replicated to each entry for the fixed coordinate. The resultant plots will then choose the entry in this 3D matrix corresponding to Fixed_Coord_Index (though all other indices will be the same).
         Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
@@ -65,7 +65,7 @@ function Config = Configfile()
     % This controls the scales of the data being plotted. (Note that all log scales are base-10).
     SS_DataScale = 'linear'; %Snapshot plots [Also has the option of 'log3' for a 'log-log-log' plot as 'log' plots log of vertical axis only but 'log-log' plots log of horizontal axes only]
     TS_DataScale = 'linear'; %Time series plots
-    CTS_DataScale = {'log', 'linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
+    CTS_DataScale = 'linear'; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
 
     %File Options:
     Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
