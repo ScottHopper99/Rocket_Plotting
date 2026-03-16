@@ -53,6 +53,7 @@ function Config = Configfile()
         HC = 'x';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
         VC = 'y';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
         Fixed_Coord_Index = 'mp'; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
+                IntFlag = 1; %Read any number in Fixed_Coord_Index as an integer (1 -- default) or decimal (0).
         AvFixedCoord = 0; %1D averaging on (1)/ off (0). (Especially recommended if plotting power spectrum). If on, then the fixed coordinate will be averaged over, producing a 3D matrix composed of a 2D matrix replicated to each entry for the fixed coordinate. The resultant plots will then choose the entry in this 3D matrix corresponding to Fixed_Coord_Index (though all other indices will be the same).
         Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
         CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
@@ -176,4 +177,6 @@ Config.CM = CM;
 Config.PSPlot_Type = PSPlot_Type;
 
 Config.CTSPreset = PresetFlag;
+
+Config.IFlag = IntFlag;
 end
