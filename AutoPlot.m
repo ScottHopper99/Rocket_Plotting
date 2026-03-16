@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 16/03/2026 15:22
+%Last Updated: 16/03/2026 18:10
 
 
 %SETUP---------------------------------------------------------------------
@@ -59,13 +59,13 @@ if strcmp(TSDatScale,'linear') == false && strcmp(TSDatScale,'log') == false && 
 end
 
 Cust_TS_Flag = Config.CustTS;
-CTSDatScale = Config.CTSDS; %Data scale for CustTS plot
-if Cust_TS_Flag > 0
-    if strcmp(CTSDatScale,'linear') == false && strcmp(CTSDatScale,'log') == false && strcmp(CTSDatScale,'log-log') == false 
-        disp('Incorrect value entered for custom time series data scale. Defaulting to linear')
-        CTSDatScale = 'linear';
-    end
-end
+% CTSDatScale = Config.CTSDS; %Data scale for CustTS plot
+% if Cust_TS_Flag > 0
+%     if strcmp(CTSDatScale,'linear') == false && strcmp(CTSDatScale,'log') == false && strcmp(CTSDatScale,'log-log') == false 
+%         disp('Incorrect value entered for custom time series data scale. Defaulting to linear')
+%         CTSDatScale = 'linear';
+%     end
+% end
 
 SSDatScale = Config.SSDS; %Data scale for main snapshot plot/ movie
 if strcmp(SSDatScale,'linear') == false && strcmp(SSDatScale,'log') == false && strcmp(SSDatScale,'log-log') == false && strcmp(SSDatScale,'log3') == false 
@@ -476,133 +476,154 @@ else
 end    
 
 %% Custom Time Series:
-%Define function in TSfunc.m
-if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
-    disp('Beginning custom time series calculation.')
-    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT,Config.CTSPreset);
-    if size(CustTS,1) == 1
-        %Function of time only
-        TSPlot(1,cust_plt_name,'$t$',cust_plt_title,tvec,CustTS,SaveDirectory,PNG_flag,CTSDatScale);
-        if Cust_TS_Flag == 2
-            %Find time derivative:
-            dTdt = dt(CustTS,tvec,0);
-            figure
-            plot(tvec(1:end-1),dTdt(1:end-1))   %Only plots up to last point as time derivative is unknown for last point since a forward finite difference scheme is used to calculate d/dt.
-            xlabel('$t$','Interpreter','latex')
-            ylabel(['$\frac{d}{dt}$ ',cust_plt_title],'Interpreter','latex')
-            fname = fullfile(SaveDirectory,[cust_plt_name,'_TimeDerivative.fig']);
-            savefig(fname)
-            if PNG_flag == 1
-	            exportgraphics(gcf, fullfile(SaveDirectory, [cust_plt_name,'_TimeDerivative.png']), 'Resolution', 300);  % High-quality PNG
-            end  
-        end
-
-        %Time Average:
-        if length(tvec) - 1 > 0
-         TAv = TimeAv(CustTS,tvec,tvec(1),tvec(end-1));
-            disp('Time Average:')
-            disp(TAv)
+if Cust_TS_Flag > 0
+    for ip = 1:size(Config.CTSPreset,2)
+        %Establish data scale
+        TSPresetFlag = Config.CTSPreset(1,ip);
+        if iscell(Config.CTSDS) == true 
+            if size(Config.CTSPreset,2) == size(Config.CTSDS,2)
+                CTSDatScale = Config.CTSDS{1,ip};
+            else
+                disp('Custom TS data scale array does not match the number of desired time series plots. Defaulting to first entry in array for all plots.')
+                CTSDatScale = Config.CTSDS{1,1};
+            end
         else
-            %Can't do time averaging as last time point is inaccurate so we
-            %always skip it.
-            disp('Not enough points for time averaging.')
+            %Only one value has been provided (and it is not a cell) so use that for all plots
+            CTSDatScale = Config.CTSDS;
         end
-
-    else
-        %Determine vertical (i.e. spatial) coordinate data
-        if strcmp(SC,'x')
-            VD = x;
-            vlab = '$x$';
-        elseif strcmp(SC,'y')
-            VD = y;
-            vlab = '$y$';
-        elseif strcmp(SC,'z')
-            VD = z;
-            vlab = '$z$';
-        else
-            disp('Cannot produce a 2D plot with 1D time series data. Aborting.')
-            quitprotocol()
+        if strcmp(CTSDatScale,'linear') == false && strcmp(CTSDatScale,'log') == false && strcmp(CTSDatScale,'log-log') == false 
+            disp('Incorrect value entered for custom time series data scale. Defaulting to linear')
+            CTSDatScale = 'linear';
         end
-
-        if size(CustTS,2) == 1  %This occurs when SnapsVec is set to be something like [N:1:N], such that we only plot snapshot N
-            %1D function of space only, at a fixed time determined by
-            %whatever N is
-            TSPlot(1,cust_plt_name,vlab,cust_plt_title,VD,CustTS,SaveDirectory,PNG_flag,CTSDatScale);
-        else
-
-            %Function of one spatial coordinate and time
-            %Snapshot plotting type applies here too.
-            if Plot_Type == 1
-                %Surface plot
-                ctsplt = SPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:)),CTSDatScale]);
-            elseif Plot_Type == 2
-                %Contour plot
-                ctsplt = CPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
-            elseif Plot_Type == 3
-                %Image plot
-                ctsplt = IPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
+        
+    
+        if Cust_TS_Flag == 1 || Cust_TS_Flag == 2
+            disp('Beginning custom time series calculation.')
+            [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT,TSPresetFlag);
+            if size(CustTS,1) == 1
+                %Function of time only
+                TSPlot(1,cust_plt_name,'$t$',cust_plt_title,tvec,CustTS,SaveDirectory,PNG_flag,CTSDatScale);
+                if Cust_TS_Flag == 2
+                    %Find time derivative:
+                    dTdt = dt(CustTS,tvec,0);
+                    figure
+                    plot(tvec(1:end-1),dTdt(1:end-1))   %Only plots up to last point as time derivative is unknown for last point since a forward finite difference scheme is used to calculate d/dt.
+                    xlabel('$t$','Interpreter','latex')
+                    ylabel(['$\frac{d}{dt}$ ',cust_plt_title],'Interpreter','latex')
+                    fname = fullfile(SaveDirectory,[cust_plt_name,'_TimeDerivative.fig']);
+                    savefig(fname)
+                    if PNG_flag == 1
+	                    exportgraphics(gcf, fullfile(SaveDirectory, [cust_plt_name,'_TimeDerivative.png']), 'Resolution', 300);  % High-quality PNG
+                    end  
+                end
+        
+                %Time Average:
+                if length(tvec) - 1 > 0
+                 TAv = TimeAv(CustTS,tvec,tvec(1),tvec(end-1));
+                    disp('Time Average:')
+                    disp(TAv)
+                else
+                    %Can't do time averaging as last time point is inaccurate so we
+                    %always skip it.
+                    disp('Not enough points for time averaging.')
+                end
+        
+            else
+                %Determine vertical (i.e. spatial) coordinate data
+                if strcmp(SC,'x')
+                    VD = x;
+                    vlab = '$x$';
+                elseif strcmp(SC,'y')
+                    VD = y;
+                    vlab = '$y$';
+                elseif strcmp(SC,'z')
+                    VD = z;
+                    vlab = '$z$';
+                else
+                    disp('Cannot produce a 2D plot with 1D time series data. Aborting.')
+                    quitprotocol()
+                end
+        
+                if size(CustTS,2) == 1  %This occurs when SnapsVec is set to be something like [N:1:N], such that we only plot snapshot N
+                    %1D function of space only, at a fixed time determined by
+                    %whatever N is
+                    TSPlot(1,cust_plt_name,vlab,cust_plt_title,VD,CustTS,SaveDirectory,PNG_flag,CTSDatScale);
+                else
+        
+                    %Function of one spatial coordinate and time
+                    %Snapshot plotting type applies here too.
+                    if Plot_Type == 1
+                        %Surface plot
+                        ctsplt = SPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:)),CTSDatScale]);
+                    elseif Plot_Type == 2
+                        %Contour plot
+                        ctsplt = CPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
+                    elseif Plot_Type == 3
+                        %Image plot
+                        ctsplt = IPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
+                    end
+                end
+            end
+        end
+        
+        if Cust_TS_Flag == 3
+            disp('Beginning custom time series calculation.')
+            %Plot individual lines for various t on a single 1D plot
+            [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT,TSPresetFlag);
+            if size(CustTS,1) > 1
+		        if strcmp(SC,'x')
+			        VD = x;
+			        vlab = '$x$';
+		        elseif strcmp(SC,'y')
+			        VD = y;
+			        vlab = '$y$';
+		        elseif strcmp(SC,'z')
+			        VD = z;
+			        vlab = '$z$';
+		        end
+		        figure
+		        hold on
+		        if length(tvec) > 50 %50 is the upper limit for a legend
+			        intvl = ceil((length(tvec))/50);
+		        else
+			        intvl = 1;
+		        end
+                for i = 1:intvl:length(tvec)
+			        dn = ['$t = $ ',num2str(tvec(i))];
+			        plot(VD,CustTS(:,i),'DisplayName',dn)
+                end
+                switch CTSDatScale
+                    case 'log-log'
+                        set(gca,'YScale','log','XScale','log')
+        		        xlabel(['$\log$ ',vlab],"Interpreter","latex")
+            	        ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
+		                legend('Interpreter','latex')
+		                fname = [cust_plt_name,'_loglogplt'];
+                    case 'log'
+                        set(gca,'YScale','log')
+        		        xlabel(vlab,"Interpreter","latex")
+            	        ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
+		                legend('Interpreter','latex')
+		                fname = [cust_plt_name,'_logplt'];            
+                    case 'linear'
+                        %Default so do nothing new                    
+                        set(gca,'YScale','linear')
+        		        xlabel(vlab,"Interpreter","latex")
+            	        ylabel(cust_plt_title,"Interpreter","latex")
+		                legend('Interpreter','latex')
+		                fname = cust_plt_name;
+                end
+		        hold off
+		        savefig(fullfile(SaveDirectory,[fname,'.fig']));
+		        if PNG_flag == 1
+			        exportgraphics(gcf, fullfile(SaveDirectory,[fname,'.png']), 'Resolution', 300);  % High-quality PNG
+		        end        
+            else
+                disp('Cust_TS_Flag = 3 cannot be used for 1D plots of a variable against time only.')
             end
         end
     end
 end
-
-if Cust_TS_Flag == 3
-    disp('Beginning custom time series calculation.')
-    %Plot individual lines for various t on a single 1D plot
-    [tvec,CustTS,cust_plt_name,cust_plt_title,SC] = CustTS_Calc(DataDirectory,SnapsVec,@TSfunc,Parameters,x,y,z,BGFT,Config.CTSPreset);
-    if size(CustTS,1) > 1
-		if strcmp(SC,'x')
-			VD = x;
-			vlab = '$x$';
-		elseif strcmp(SC,'y')
-			VD = y;
-			vlab = '$y$';
-		elseif strcmp(SC,'z')
-			VD = z;
-			vlab = '$z$';
-		end
-		figure
-		hold on
-		if length(tvec) > 50 %50 is the upper limit for a legend
-			intvl = ceil((length(tvec))/50);
-		else
-			intvl = 1;
-		end
-        for i = 1:intvl:length(tvec)
-			dn = ['$t = $ ',num2str(tvec(i))];
-			plot(VD,CustTS(:,i),'DisplayName',dn)
-        end
-        switch CTSDatScale
-            case 'log-log'
-                set(gca,'YScale','log','XScale','log')
-        		xlabel(['$\log$ ',vlab],"Interpreter","latex")
-            	ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
-		        legend('Interpreter','latex')
-		        fname = [cust_plt_name,'_loglogplt'];
-            case 'log'
-                set(gca,'YScale','log')
-        		xlabel(vlab,"Interpreter","latex")
-            	ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
-		        legend('Interpreter','latex')
-		        fname = [cust_plt_name,'_logplt'];            
-            case 'linear'
-                %Default so do nothing new                    
-                set(gca,'YScale','linear')
-        		xlabel(vlab,"Interpreter","latex")
-            	ylabel(cust_plt_title,"Interpreter","latex")
-		        legend('Interpreter','latex')
-		        fname = cust_plt_name;
-        end
-		hold off
-		savefig(fullfile(SaveDirectory,[fname,'.fig']));
-		if PNG_flag == 1
-			exportgraphics(gcf, fullfile(SaveDirectory,[fname,'.png']), 'Resolution', 300);  % High-quality PNG
-		end        
-    else
-        disp('Cust_TS_Flag = 3 cannot be used for 1D plots of a variable against time only.')
-    end
-end
-
 
 %% Snapshot Plotting:
 

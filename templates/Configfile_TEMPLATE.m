@@ -19,6 +19,7 @@ function Config = Configfile()
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
             PresetFlag = 0; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
                             %Common values are 0 -- custom (change in TSfunc.m), 3 -- volume average of uz^2 over time, and 4 -- xy average of sqrt(F)Bx as a function of z and t
+                            %If a vector such as [0, 1] is provided, the code will produce multiple time series plots.
 
     %Snapshot Plotting Configuration:
         Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
@@ -64,7 +65,7 @@ function Config = Configfile()
     % This controls the scales of the data being plotted. (Note that all log scales are base-10).
     SS_DataScale = 'linear'; %Snapshot plots [Also has the option of 'log3' for a 'log-log-log' plot as 'log' plots log of vertical axis only but 'log-log' plots log of horizontal axes only]
     TS_DataScale = 'linear'; %Time series plots
-    CTS_DataScale = 'linear'; %Custom time series plots
+    CTS_DataScale = 'linear'; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
 
     %File Options:
     Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
