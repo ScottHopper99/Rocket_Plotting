@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 16/03/2026 18:10
+%Last Updated: 20/03/2026 18:05
 
 
 %SETUP---------------------------------------------------------------------
@@ -244,12 +244,13 @@ m = ncreadatt(Summ,'/','cm'); %Polytropic index
 gamma = ncreadatt(Summ,'/','gamma'); %Adiabatic index
 Pr = ncreadatt(Summ,'/','sigma'); %Prandtl number
 zeta = ncreadatt(Summ,'/','zeta'); %Inverse Roberts number
-Ta0 = ncreadatt(Summ,'/','tayl'); %Taylor number
+Ta = ncreadatt(Summ,'/','tayl'); %Taylor number (mid-plane)
 theta = ncreadatt(Summ,'/','theta'); %Temperature difference
 phi = ncreadatt(Summ,'/','psi'); %Latitude
 S = ncreadatt(Summ,'/','S'); %Shear strength
 Ra = ((m+1)*(theta^2)/(Pr*kappa*kappa*gamma))*(m + 1 - (m*gamma))*((1 + (0.5*theta))^((2*m) - 1)); %Calculating Rayleigh number from kappa
 Q = F/(zeta*Pr*kappa*kappa); %Calculating Chandrasekhar number from F
+Ta0 = Ta/(1 + theta/2)^(2*m); %Taylor number (at top)
 
 %Other physical parameters defined in Confgifile.m
 b = Config.Shear_b;
@@ -645,10 +646,10 @@ elseif Plt_mode == 1
     else
         Plt_quantityvec = ['u','v','w','a','b','c','r','t','du','da','dc','dr','dt','g'];
     end
-    for Plt_quantity = Plt_quantityvec
+    for Plt_quantity = {Plt_quantityvec}
     %%%%%%%QUANTSTEPPINGIMPLEMENTATION
         i = Mode1_snapno;
-        pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
+        pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
         if pdat.AbFlag == 1
             quitprotocol()
             break;
@@ -918,7 +919,7 @@ if EMF_Flag == 0
     %Do nothing
 else
     disp('Beginning EMF calculation.')
-    EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag,BGFT);
+    EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag,Parameters,BGFT);
 end
 
 

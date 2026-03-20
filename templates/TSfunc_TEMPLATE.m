@@ -46,20 +46,34 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     
     %Preset List:
     %0 -- Custom (typical choice)
-    %1 -- Volume average of magnetic tension (magnitude squared) over time
-    %2 -- Volume average of magnetic pressure (magnitude squared) over time
-    %3 -- Volume average of uz^2 over time
-    %4 -- xy average of sqrt(F)Bx as a function of z and t
-    %5 -- xy average of sqrt(F)By as a function of z and t
-    %6 -- xy average of specific angular momentum as a function of z and t
-    %7 -- Volume average of Reynolds - Maxwell stress tensor zx component
-    %8 -- Volume average of Maxwell stress tensor zx component
-    %9 -- xy average of F(Bx - A0)^2 as a function of z and t
-    %10 -- xy average of (uz)^2 as a function of z and t
+    %1.0 -- xy average of |u| over time
+    %1.1 -- xy average of ux over time
+    %1.2 -- xy average of uy over time
+    %1.3 -- xy average of uz over time
+    %2.0 -- xy average of sqrt(F)|B| over time
+    %2.1 -- xy average of sqrt(F)Bx over time
+    %2.2 -- xy average of sqrt(F)By over time
+    %2.3 -- xy average of sqrt(F)Bz over time
+    %3.0 -- Volume average of |u|^2 over time
+    %3.1 -- Volume average of ux^2 over time
+    %3.2 -- Volume average of uy^2 over time
+    %3.3 -- Volume average of uz^2 over time
+    %4.0 -- RHS 1D (custom equation)
+    %4.1 -- RHS 1D momentum equation for wound up field: x component
+    %4.2 -- RHS 1D momentum equation for wound up field: y component
+    %4.3 -- RHS 1D momentum equation for wound up field: z component
+    %5 -- xy average of specific angular momentum as a function of z and t
+    %6 -- Volume average of Reynolds - Maxwell stress tensor zx component
+    %7 -- Volume average of Maxwell stress tensor zx component
+    %8 -- xy average of F(Bx - A0)^2 as a function of z and t
 
 
-
-    PF = PresetFlag;
+    PF = floor(PresetFlag); PFVar = int16((PresetFlag - PF)*10);
+    if ismember(PFVar,[0,1,2,3]) == false
+        disp('Incorrect value for preset flag enetered.')
+        disp('Defaulting to PresetFlag = 0 (custom function).')
+        PF = 0; PFVar = 0;
+    end
     if (PF == 0)
         %Custom Function:
         %This is what is used when PresetFlag is 0 and hence no preset is being
@@ -87,67 +101,184 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
         %Presets:
         switch PF
             case 1
-        	    %Magnetic Tension (time)
-                ft = zeros(length(x),length(y),length(z),3);
-                B = zeros(length(x),length(y),length(z),3);
-                B(:,:,:,1) = Bx;
-                B(:,:,:,2) = By;
-                B(:,:,:,3) = Bz;
-                for i = 1:3
-		            f = squeeze(B(:,:,:,i));
-		            ft(:,:,:,i) = F.*(Bx.*Par_x4(f,x,y,z) + By.*Par_y4(f,x,y,z) + Bz.*Par_z4(f,x,y,z));
+                %Horizontally-averaged flow
+                if PFVar == 0
+                    %Magnitude of flow
+                    g = sqrt(ux.^2 + uy.^2 + uz.^2);
+                    plt_name1 = 'Abs_u';
+                    plt_label1 = '$|\mathbf{u}|$';                    
+                elseif PFVar == 1
+                    %x component
+                    g = ux;
+                    plt_name1 = 'ux';
+                    plt_label1 = '$u_{x}$';
+                elseif PFVar == 2
+                    %y component
+                    g = uy;
+                    plt_name1 = 'uy';
+                    plt_label1 = '$u_{y}$';            
+                elseif PFVar == 3
+                    %z component
+                    g = uz;
+                    plt_name1 = 'uz';
+                    plt_label1 = '$u_{z}$';
                 end
-	            mod_ft2 = squeeze((ft(:,:,:,1).^2 + ft(:,:,:,2).^2 + ft(:,:,:,3).^2));
-                g = mod_ft2;
-                Intx = 1;
-                Inty = 1;
-                Intz = 1;
-                plt_name = 'Av_MagTen_t';
-                plt_label = '$\langle |F \left(\mathbf{B}\cdot\nabla\right)\mathbf{B}|^{2} \rangle (t)$'; 
-            
-            case 2
-                %Magnetic Pressure (time)
-                fp = zeros(length(x),length(y),length(z),3);
-                f = F.*(Bx.^2 + By.^2 + Bz.^2);
-                fp(:,:,:,1) = Par_x4(f,x,y,z);
-                fp(:,:,:,2) = Par_y4(f,x,y,z);
-                fp(:,:,:,3) = Par_z4(f,x,y,z);
-                mod_fp2 = squeeze((fp(:,:,:,1).^2 + fp(:,:,:,2).^2 + fp(:,:,:,3).^2));
-                g = mod_fp2;
-                Intx = 1;
-                Inty = 1;
-                Intz = 1;
-                plt_name = 'Av_MagPress_t';
-                plt_label = '$\langle |\nabla \left(F B^{2}\right)|^{2} \rangle (t)$';
-
-            case 3
-                %uz^2 (time)
-                g = uz.^2;
-                Intx = 1;
-                Inty = 1;
-                Intz = 1;
-                plt_name = 'Av_uzsqrd_t';
-                plt_label = '$\langle u_{z}^{2} \rangle (t)$';
-
-            case 4
-                %sqrt(F)Bx (space-time)
-                g = sqrt(F).*Bx;
                 Intx = 1;
                 Inty = 1;
                 Intz = 0;
-                plt_name = 'Av_rtFBx_zt';
-                plt_label = '$\sqrt{F}\langle B_{x} \rangle_{xy} (z,t)$';
+                plt_name = ['HAv_',plt_name1,'_zt'];
+                plt_label = ['$\langle$ ',plt_label1,' $\rangle_{xy} (z,t)$'];
+
+            case 2
+                %Horizontally-averaged field
+                if PFVar == 0
+                    %Magnitude of flow
+                    g = sqrt(Bx.^2 + By.^2 + Bz.^2);
+                    plt_name1 = 'Abs_B';
+                    plt_label1 = '$|\mathbf{B}|$';                    
+                elseif PFVar == 1
+                    %x component
+                    g = Bx;
+                    plt_name1 = 'Bx';
+                    plt_label1 = '$B_{x}$';
+                elseif PFVar == 2
+                    %y component
+                    g = By;
+                    plt_name1 = 'By';
+                    plt_label1 = '$B_{y}$';            
+                elseif PFVar == 3
+                    %z component
+                    g = Bz;
+                    plt_name1 = 'Bz';
+                    plt_label1 = '$B_{z}$';
+                end
+                g = sqrt(F).*g;
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;
+                plt_name = ['HAv_rtF',plt_name1,'_zt'];
+                plt_label = ['$\langle \sqrt{F}$ ',plt_label1,' $\rangle_{xy} (z,t)$'];
+            case 3
+                %Volume-averaged flow squared
+                if PFVar == 0
+                    %Magnitude of flow squared
+                    g = (ux.^2 + uy.^2 + uz.^2);
+                    plt_name1 = 'u';
+                    plt_label1 = '$|\mathbf{u}|^2$';                    
+                elseif PFVar == 1
+                    %x component
+                    g = ux.^2;
+                    plt_name1 = 'ux';
+                    plt_label1 = '$u^{2}_{x}$';
+                elseif PFVar == 2
+                    %y component
+                    g = uy.^2;
+                    plt_name1 = 'uy';
+                    plt_label1 = '$u^{2}_{y}$';            
+                elseif PFVar == 3
+                    %z component
+                    g = uz.^2;
+                    plt_name1 = 'uz';
+                    plt_label1 = '$u^{2}_{z}$';
+                end
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+                plt_name = ['Av_',plt_name1,'sqrd_t'];
+                plt_label = ['$\langle$ ',plt_label1,' $\rangle (t)$'];
+            
+            case 4
+                %Evolution Equations (For Flow or Custom) RHS
+                %Note that we must not use Av as out BGFT here so we import
+                %background states again assuming St growth profile (though
+                %it doesn't actually matter as it is only the horizontal
+                %flow and potentially thermodynamic variables that will be
+                %used, not the field unless doing something custom).
+                
+                [U0,A0,C0,rho0,T0] = BG(P,'St',x,y,z,t,Dat);
+                
+                if PFVar == 0
+                    VN = 'cu';
+                elseif PFVar == 1
+                    VN = 'ux';
+                elseif PFVar == 3
+                    VN = 'uz';
+                end
+        
+                %Tags for name of plot and figure title
+                if strcmp(VN,'ux'); Tag = 'dux_dt'; TTag = '$\frac{\partial u_{x}}{\partial t}(z,t)$';
+                elseif strcmp(VN,'uy'); Tag = 'duy_dt'; TTag = '$\frac{\partial u_{y}}{\partial t}(z,t)$';
+                elseif strcmp(VN,'uz'); Tag = 'duz_dt'; TTag = '$\frac{\partial u_{z}}{\partial t}(z,t)$';
+                end
+                
+                %Flags (Manually change between 1 and 0 to turn individual terms on/ off)
+                LF = 1; %Lorentz flag
+				        if LF == 0; Tag = [Tag, '_NoLor']; TTag = [TTag, ' $- L$ ']; OnTag = [Tag,'LorOnly']; end 
+                DF = 1; %Diffusion flag
+				        if DF == 0; Tag = [Tag, '_NoDiff']; TTag = [TTag, ' $- D$ ']; OnTag = [Tag,'DiffOnly']; end
+                AF = 1; %Advection flag
+				        if AF == 0; Tag = [Tag, '_NoAdv']; TTag = [TTag, ' $- A$ ']; OnTag = [Tag,'AdvOnly']; end
+                CF = 1; %Coriolis flag
+                        if CF == 0; Tag = [Tag, '_NoCor']; TTag = [TTag, ' $- C$ ']; else; OnTag = [Tag,'CorOnly']; end
+                SF = 1; %Stratification flag
+				        if SF == 0 && strcmp(VN,'uz') == true; Tag = [Tag, '_NoStrat']; TTag = [TTag, ' $- S$ ']; end
+                PF = 1; %Pressure flag
+				        if PF == 0 && strcmp(VN,'uz') == true; Tag = [Tag, '_NoPress']; TTag = [TTag, ' $- P$ ']; end
+                        if strcmp(VN,'uz') == false; PF = 0; SF = 0; end
+                if (LF + DF + AF + CF + SF + PF) == 1
+                    Tag = OnTag;
+                end
+		        % Lorentz terms
+		        Lox = (F./rho).*Bz.*Par_z4(Bx, x, y, z);
+		        Loy = (F./rho).*Bz.*Par_z4(By, x, y, z);
+		        Loz = -(0.5 * F./rho).*Par_z4(Bx.^2 + By.^2, x, y, z);
+        
+		        % Diffusive terms
+		        Dx = (Pr*kappa./rho) .* (Par_zz(ux, x, y, z) - (rho./rho0) .* Par_zz(U0, x, y, z));
+		        Dy = (Pr*kappa./rho) .* Par_zz(uy, x, y, z);
+		        Dz = (4/3) * (Pr*kappa./rho) .* Par_zz(uz, x, y, z);
+        
+		        % Advection terms
+		        Ax = -uz .* Par_z4(ux, x, y, z);
+		        Ay = -uz .* Par_z4(uy, x, y, z);
+		        Az = -uz .* Par_z4(uz, x, y, z);
+        
+		        % Coriolis terms
+		        Cx = -sqrt(Ta0) * Pr * kappa .* (sin(phi).*uy - cos(phi).*uz);
+		        Cy =  sqrt(Ta0) * Pr * kappa .* sin(phi) .* (ux - U0);
+		        Cz = -sqrt(Ta0) * Pr * kappa .* cos(phi) .* (ux - U0);
+                
+                      
+                %Stratification and pressure terms
+                Sz = theta*(m+1); Pz = -(1./rho).*Par_z4(rho.*T,x,y,z);
+        
+                %Full equations
+                dtux = LF.*Lox + DF.*Dx + AF.*Ax + CF.*Cx;
+		        dtuy = LF.*Loy + DF.*Dy + AF.*Ay + CF.*Cy;
+		        dtuz = LF.*Loz + DF.*Dz + AF.*Az + CF.*Cz + SF.*Sz + PF.*Pz; %Still need to work out how best to avoid numerical noise for this
+        
+		        if strcmp(VN,'ux')
+			        g = dtux;
+		        elseif strcmp(VN,'uy')
+			        g = dtuy;
+		        elseif strcmp(VN,'uz')
+			        g = dtuz;
+                else
+			        g = (F./rho).*Bz.*Par_z4(Bx,x,y,z);
+			        Tag = 'Lorentz_x';
+			        TTag = '$\frac{F}{\rho} B_z \frac{\partial B_x}{\partial z} (z,t)$';
+		        end
+            
+        
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;
+            
+            
+                plt_name = Tag;
+                plt_label = TTag;
 
             case 5
-                %sqrt(F)By (space-time)
-                g = sqrt(F).*By;
-                Intx = 1;
-                Inty = 1;
-                Intz = 0;
-                plt_name = 'Av_rtFBy_zt';
-                plt_label = '$\sqrt{F}\langle B_{y} \rangle_{xy} (z,t)$';
-            
-            case 6
                 %Specific angular momentum (space-time)
                 nx = length(x); ny = length(y); nz = length(z);
                 L = zeros(nx,ny,nz);
@@ -175,7 +306,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 plt_name = 'Av_SAM_z_t'; %Used for naming figure file
                 plt_label = '$\langle \ell \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
 
-            case 7
+            case 6
                 %Reynolds - Maxwell Stress Tensor zx component
                 g = (rho.*uz.*(ux-U0)) - (F.*(Bz - C0).*(Bx-A0)); %<T_zx> = <R_zx> - <M_zx> < 0 for outward transport of angular momentum in our system.
                 Intx = 1;
@@ -183,7 +314,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Intz = 1;
                 plt_name = 'Av_Tzx_t';
                 plt_label = '$\langle T_{zx} \rangle (t)$';
-            case 8
+            case 7
                 %Maxwell Stress Tensor zx component
                 g = (F.*(Bz - C0).*(Bx-A0)); 
                 Intx = 1;
@@ -191,7 +322,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Intz = 1;
                 plt_name = 'Av_Mzx_t';
                 plt_label = '$\langle M_{zx} \rangle (t)$';
-            case 9
+            case 8
                 %F(BxPert^2) (space-time)
                 g = F.*(Bx - A0).^2;
                 Intx = 1;
@@ -199,14 +330,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Intz = 0;
                 plt_name = 'Av_F_BxPertsqrd_zt';
                 plt_label = '$F\langle \left[B_{x} - \langle B_{x} \rangle_{xy}\right]^{2} \rangle_{xy} (z,t)$';
-            case 10
-                %(uz^2) (space-time)
-                g = uz.^2;
-                Intx = 1;
-                Inty = 1;
-                Intz = 0;
-                plt_name = 'Av_uzsqrd_zt';
-                plt_label = '$\langle u^{2}_{z} \rangle_{xy} (z,t)$';
+
         end
     end
 

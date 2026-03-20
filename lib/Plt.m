@@ -15,7 +15,6 @@ classdef Plt
             figure;
             SP = surf(Hdat,Vdat,f,'EdgeColor','none');
             view(View_index);
-            colorbar
             colormap(CM)
             switch DS
                 case 'log3'
@@ -36,8 +35,18 @@ classdef Plt
                 case 'linear'
                     %Default so do nothing new                    
             end
-            zlim(ZLims)
-            clim(CLims)
+            if abs(ZLims(end) - ZLims(1)) > 0
+                zlim(ZLims)
+            else
+                %Constant so no need for vertical or colour limits
+            end
+            
+            if abs(CLims(end) - CLims(1)) > 0
+                colorbar
+                clim(CLims)
+            else
+                %Constant so no need for vertical or colour limits
+            end
             xlim(HLims)
             ylim(VLims)
             xlabel(xlab,'Interpreter','latex')
@@ -64,7 +73,7 @@ classdef Plt
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
             CP = contourf(Hdat,Vdat,f,Cont_No);
-            colorbar
+            
             colormap(CM)
             switch DS
                 case 'log3'
@@ -85,7 +94,12 @@ classdef Plt
                 case 'linear'
                     %Default so do nothing new                    
             end
-            clim(CLims)
+            if abs(CLims(end) - CLims(1)) > 0
+                colorbar
+                clim(CLims)
+            else
+                %Constant so no need for vertical or colour limits
+            end
             xlim(HLims)
             ylim(VLims)
             xlabel(xlab,'Interpreter','latex')
@@ -112,7 +126,7 @@ classdef Plt
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
             IP = imagesc(Hdat,Vdat,f);
-            colorbar
+
             colormap(CM)
             switch DS
                 case 'log3'
@@ -133,7 +147,12 @@ classdef Plt
                 case 'linear'
                     %Default so do nothing new                    
             end
-            clim(CLims)
+            if abs(CLims(end) - CLims(1)) > 0
+                colorbar
+                clim(CLims)
+            else
+                %Constant so no need for vertical or colour limits
+            end
             xlim(HLims)
             ylim(VLims)
             xlabel(xlab,'Interpreter','latex')
@@ -164,7 +183,7 @@ classdef Plt
             idx = abs(f(:))>min(CLims);
             sz = Cont_No; %Use the value assigned in Cont_No as the size of the points rather than the number of contours here
             ScP = scatter(H(idx),V(idx),sz,f(idx),'filled');
-            colorbar
+
             colormap(CM)
             switch DS
                 case 'log3'
@@ -185,7 +204,12 @@ classdef Plt
                 case 'linear'
                     %Default so do nothing new                    
             end
-            clim(CLims)
+            if abs(CLims(end) - CLims(1)) > 0
+                colorbar
+                clim(CLims)
+            else
+                %Constant so no need for vertical or colour limits
+            end
             xlim(HLims)
             ylim(VLims)
             xlabel(xlab,'Interpreter','latex')

@@ -1,0 +1,91 @@
+Updated TSFunc Presets (As of 20/03/2026):
+    %0 -- Custom (typical choice)
+    %1.0 -- xy average of |u| over time
+    %1.1 -- xy average of ux over time
+    %1.2 -- xy average of uy over time
+    %1.3 -- xy average of uz over time
+    %2.0 -- xy average of sqrt(F)|B| over time
+    %2.1 -- xy average of sqrt(F)Bx over time
+    %2.2 -- xy average of sqrt(F)By over time
+    %2.3 -- xy average of sqrt(F)Bz over time
+    %3.0 -- Volume average of |u|^2 over time
+    %3.1 -- Volume average of ux^2 over time
+    %3.2 -- Volume average of uy^2 over time
+    %3.3 -- Volume average of uz^2 over time
+    %4.0 -- RHS 1D (custom equation)
+    %4.1 -- RHS 1D momentum equation for wound up field: x component
+    %4.2 -- RHS 1D momentum equation for wound up field: y component
+    %4.3 -- RHS 1D momentum equation for wound up field: z component
+    %5 -- xy average of specific angular momentum as a function of z and t
+    %6 -- Volume average of Reynolds - Maxwell stress tensor zx component
+    %7 -- Volume average of Maxwell stress tensor zx component
+    %8 -- xy average of F(Bx - A0)^2 as a function of z and t
+
+
+
+
+TSFunc Presets (As of 16/03/2026):
+%0 -- Custom (typical choice)
+%1 -- Volume average of magnetic tension (magnitude squared) over time
+%2 -- Volume average of magnetic pressure (magnitude squared) over time
+%3 -- Volume average of uz^2 over time
+%4 -- xy average of sqrt(F)Bx as a function of z and t
+%5 -- xy average of sqrt(F)By as a function of z and t
+%6 -- xy average of specific angular momentum as a function of z and t
+%7 -- Volume average of Reynolds - Maxwell stress tensor zx component
+%8 -- Volume average of Maxwell stress tensor zx component
+%9 -- xy average of F(Bx - A0)^2 as a function of z and t
+%10 -- xy average of (uz)^2 as a function of z and t
+
+
+
+
+
+
+------------------------------
+Old useful notes for EF extraction for old MRI results (used to be at the very bottom of Configfile.m)
+% % NOTE ABOUT EF EXTRACTION SNAPSHOTS:
+% % 00:
+% % t0 = 286.4095 (snapshot 110)
+% % t1 = t0 + T = 598.8566 (snapshot 230)
+% % 	    => T = 312.4471
+% % 
+% % gr_P3D = 9.07e-3
+% % gr_NRK = 9.130e-3
+% % 
+% % fq_P3D = -3.945e-3
+% % fq_NRK = -3.958e-3
+% % 
+% % psi0 = 4.41964
+% % 
+% % ---------------------------------------
+% % 
+% % 30:
+% % t0 = 481.689 (snapshot 185)
+% % t1 = t0 + T = 799.3392 (snapshot 307)
+% % 	    => T = 317.6502
+% % 
+% % gr_P3D = 7.776e-3
+% % gr_NRK = 7.843e-3
+% % 
+% % fq_P3D = -3.821e-3
+% % fq_NRK = -3.837e-3
+% % 
+% % psi0 = 3.09752
+% % 
+% % ---------------------------------------
+% % 
+% % 60:
+% % t0 = 721.2313 (snapshot 277)
+% % t1 = t0 + T = 1397.1669 (snapshot 537)
+% % 	    => T = 676.9386
+% % 
+% % gr_P3D = 4.918e-3
+% % gr_NRK = 4.947e-3
+% % 
+% % fq_P3D = -3.222e-3
+% % fq_NRK = -3.252e-3
+% % 
+% % psi0 = 3.33676
+% % 
+% % ---------------------------------------

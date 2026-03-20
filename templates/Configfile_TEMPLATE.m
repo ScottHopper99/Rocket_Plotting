@@ -18,8 +18,12 @@ function Config = Configfile()
         
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
             PresetFlag = 0; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
-                            %Common values are 0 -- custom (change in TSfunc.m), 3 -- volume average of uz^2 over time, and 4 -- xy average of sqrt(F)Bx as a function of z and t
                             %If a vector such as [0, 1] is provided, the code will produce multiple time series plots.
+                                %Commonly Used Values for PresetFlag:
+                                %0 -- Custom function
+                                %1.1 -- xy average of ux over time
+                                %2.1 -- xy average of sqrt(F)Bx over time
+                                %3.3 -- Volume average of uz^2 over time
 
     %Snapshot Plotting Configuration:
         Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
