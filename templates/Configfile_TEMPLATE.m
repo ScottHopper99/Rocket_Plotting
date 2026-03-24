@@ -94,6 +94,8 @@ function Config = Configfile()
     NS = 4; %Number of streamline seeds per dimension (4 is default)
     StreamView = 3; %View orientation. [Options: 3 -- Normal 3D view, Custom (see note about Plot_View above as it is the same thing but exclusive to the streamline plots)]
     StreamDims = [1,1,1]; %Flags for turning on (1)/ off (0) individual dimensions of the flow/ field in the plot. Takes the form [xFlag,yFlag,zFlag]. If xFlag = 0.5, then only the perturbation to ux/ Bx is plotted (i.e. background flow is removed). If StreamFlag is 2 (i.e. using field) then same applies to z component as we can have a background Bz in some simulations.
+    %If Custom_HVLims used above, then they will also be applied here too.
+    %They must therefore be for x and y only if they are being used.
  
     
 %% Data Directories

@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/03/2026 17:27
+%Last Updated: 24/03/2026 18:11
 
 
 %SETUP---------------------------------------------------------------------
@@ -928,6 +928,13 @@ end
 StreamFlag = Config.StreamFlag;
 
 if StreamFlag == 1 || StreamFlag == 2
+    disp('Beginning 3D streamline plotting.')
+    if StreamFlag == 1
+        disp('Plotting flow.')
+    elseif StreamFlag == 2
+        disp('Plotting field.')
+    end
+        
     fxFlag = Config.StreamDims(1); fyFlag = Config.StreamDims(2); fzFlag = Config.StreamDims(3);
     Tagx = '';Tagy = '';Tagz='';
     if fxFlag == 0
@@ -971,7 +978,12 @@ if StreamFlag == 1 || StreamFlag == 2
     % Plot Setup
     fig = figure; hold on; grid on; %view([-36,15]);
     view(Config.StreamView);
-    axis([0 xmax 0 ymax 0 zmax]);
+    if Custom_HVLimits == true
+        axis([CustomHLims CustomVLims 0 zmax]);
+    else
+        axis([0 xmax 0 ymax 0 zmax]);
+    end
+
     xlabel('$x$', 'Interpreter', 'latex');
     ylabel('$y$', 'Interpreter', 'latex');
     zlabel('$z$', 'Interpreter', 'latex');
