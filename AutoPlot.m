@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/03/2026 16:33
+%Last Updated: 24/03/2026 17:27
 
 
 %SETUP---------------------------------------------------------------------
@@ -997,7 +997,7 @@ if StreamFlag == 1 || StreamFlag == 2
     for i = SnapsVec
 
         Dat = fullfile(DataDirectory, sprintf('T16_%03d.nc', i));
-        if Flow3D_Flag == 1
+        if StreamFlag == 1
             fx  = ncread(Dat,'U');
             fy  = ncread(Dat,'V');
             fz  = ncread(Dat,'W');
@@ -1009,7 +1009,7 @@ if StreamFlag == 1 || StreamFlag == 2
             end
             fy = fyFlag.*fy;
             fz = fxFlag.*fz;
-        elseif Flow3D_Flag == 2
+        elseif StreamFlag == 2
             fx  = ncread(Dat,'Bx');
             fy  = ncread(Dat,'By');
             fz  = ncread(Dat,'Bz');
@@ -1038,7 +1038,11 @@ if StreamFlag == 1 || StreamFlag == 2
         cla;
         verts = stream3(x, y, z, permute(fx,[2,1,3]), permute(fy,[2,1,3]), permute(fz,[2,1,3]), sx, sy, sz);
         sl    = streamline(verts);
-        set(sl, 'Color', 'b', 'LineWidth', 0.8);
+        if StreamFlag == 1
+            set(sl, 'Color', 'b', 'LineWidth', 0.8);
+        elseif StreamFlag == 2
+            set(sl, 'Color', 'r', 'LineWidth', 0.8);
+        end
 
         t_handle.String = [pttl,': ',sprintf('$t = $ %.4f', t)];
         drawnow;
