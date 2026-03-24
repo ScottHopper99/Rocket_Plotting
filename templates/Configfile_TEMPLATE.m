@@ -41,7 +41,7 @@ function Config = Configfile()
         Plot_View = [40,10];   %View of surface plots. [Options: 2 = 2D top-down view, 3 = 3D angled view from default position, [azimuth, elevation] -- gives specific 3D viewing angles]
             
         %For Plot_Type = 2 (Contour plotting):
-        Cont_No = 20;  %Number of contours in contour plot. (Also plays the role of the size of scatter points in a scatter plot if PSPlot_Type = 4 and a power spectrum is being produced).
+        Cont_No = 24;  %Number of contours in contour plot. (Also plays the role of the size of scatter points in a scatter plot if PSPlot_Type = 4 and a power spectrum is being produced).
         
         %For Plot_Mode = 1 (Single snapshot plotting):
         Snap_No = 1;    %Number of snapshot to plot
@@ -49,7 +49,7 @@ function Config = Configfile()
         %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
         Snap_Array = 1:1:2;   %Array of snapshots used. Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
         AllSnaps = true; SnapSpacing = 1; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
-        FPS = 20;   %Frames per second (FPS) of animation (default value is 30)
+        FPS = 10;   %Frames per second (FPS) of animation (default value is 30)
         CM = 'jet'; %Colourmap [Options: 'jet', 'parula', 'turbo', etc (there are others too, so see the options MATLAB offers)]
 
 
@@ -86,6 +86,15 @@ function Config = Configfile()
 
     %EMF Flag:
     EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
+
+    %3D Flow/ Field Streamlines Plotting Configuration:
+    %Uses the same SnapsVec array as normal snapshot plotting. Also uses
+    %the same FPS for animation.
+    StreamFlag = 0; %Flag to control 3D streamline plotting. [Options: 0 -- Off, 1 -- plot flow, 2 -- plot field].
+    NS = 4; %Number of streamline seeds per dimension (4 is default)
+    StreamView = 3; %View orientation. [Options: 3 -- Normal 3D view, Custom (see note about Plot_View above as it is the same thing but exclusive to the streamline plots)]
+    StreamDims = [1,1,1]; %Flags for turning on (1)/ off (0) individual dimensions of the flow/ field in the plot. Takes the form [xFlag,yFlag,zFlag]. If xFlag = 0.5, then only the perturbation to ux/ Bx is plotted (i.e. background flow is removed). If StreamFlag is 2 (i.e. using field) then same applies to z component as we can have a background Bz in some simulations.
+ 
     
 %% Data Directories
     Data_Directory = '..';    %Main data directory
@@ -184,4 +193,10 @@ Config.PSPlot_Type = PSPlot_Type;
 Config.CTSPreset = PresetFlag;
 
 Config.IFlag = IntFlag;
+
+
+Config.StreamFlag = StreamFlag;
+Config.NS = NS;
+Config.StreamView = StreamView;
+Config.StreamDims = StreamDims;
 end

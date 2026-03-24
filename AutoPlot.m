@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 20/03/2026 18:05
+%Last Updated: 24/03/2026 16:33
 
 
 %SETUP---------------------------------------------------------------------
@@ -920,6 +920,132 @@ if EMF_Flag == 0
 else
     disp('Beginning EMF calculation.')
     EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag,Parameters,BGFT);
+end
+
+
+%% 3D Flow Tracer Particle Animation
+
+StreamFlag = Config.StreamFlag;
+
+if StreamFlag == 1 || StreamFlag == 2
+    fxFlag = Config.StreamDims(1); fyFlag = Config.StreamDims(2); fzFlag = Config.StreamDims(3);
+    Tagx = '';Tagy = '';Tagz='';
+    if fxFlag == 0
+        Tagx = 'No_x_Component_';
+    elseif fxFlag == 0.5
+        Tagx = '_x_Perturbation_';
+    end
+    if fyFlag == 0
+        Tagy = '_No_y_Component_';
+    else
+        fyFlag = 1; %Safety measure to ensure that it can never actually be 0.5 or any other number
+    end
+    if fzFlag == 0
+        Tagz = '_No_z_Component_';
+    elseif fzFlag == 0.5 && StreamFlag == 2
+        Tagz = '_z_Perturbation_';
+    end
+    
+    if fxFlag + fyFlag + fzFlag ~= 3
+        Tag = [Tagx,Tagy,Tagz];
+    else
+        Tag = '';
+    end
+    
+
+    % Video Setup
+    if StreamFlag == 1; fn0 = 'Flow'; elseif StreamFlag == 2; fn0 = 'Field'; end
+    if VM == 1
+        fname = fullfile(SaveDirectory,[fn0,Tag,'3DStream.mp4']);
+        v = VideoWriter(fname, 'MPEG-4');    
+    elseif VM == 2
+        fname = fullfile(SaveDirectory,[fn0,Tag,'3DStream.avi']);
+        v = VideoWriter(fname, 'Motion JPEG AVI');
+    end
+    v.FrameRate = FPS; open(v);
+
+    nS = Config.NS;   % seeds per dimension
+    [sx, sy, sz] = ndgrid(linspace(0,max(x),nS), linspace(0,max(y),nS), linspace(0,max(z),nS));
+    sx = sx(:); sy = sy(:); sz = sz(:);
+
+    % Plot Setup
+    fig = figure; hold on; grid on; %view([-36,15]);
+    view(Config.StreamView);
+    axis([0 xmax 0 ymax 0 zmax]);
+    xlabel('$x$', 'Interpreter', 'latex');
+    ylabel('$y$', 'Interpreter', 'latex');
+    zlabel('$z$', 'Interpreter', 'latex');
+    
+    if StreamFlag == 1
+        if fxFlag == 1; fxName = 'u_x'; elseif fxFlag == 0.5; fxName = '\delta u_x'; else; fxName = '0';end
+        if fyFlag == 1; fyName = 'u_y'; else; fyName = '0';end
+        if fzFlag == 0.5; fzFlag = 1; end %Safety measure as we cannot have fzFlag = 0.5 for the flow. A safety measure of fyFlag is imposed earlier
+        if fzFlag == 1; fzName = 'u_z'; else; fzName = '0';end       
+        pttl = ['$\mathbf{u} = (',fxName,',',fyName,',',fzName,')$ 3D Streamlines'];
+    elseif StreamFlag == 2
+        if fxFlag == 1; fxName = 'B_x'; elseif fxFlag == 0.5; fxName = '\delta B_x'; else; fxName = '0';end
+        if fyFlag == 1; fyName = 'B_y'; else; fyName = '0';end
+        if fzFlag == 1; fzName = 'B_z'; elseif fzFlag == 0.5; fzName = '\delta B_z'; else; fzName = '0';end     
+        pttl = ['$\mathbf{B} = (',fxName,',',fyName,',',fzName,')$ 3D Streamlines'];
+    end
+
+
+    t_handle = title([pttl,': $t = 0$'], 'Interpreter', 'latex');
+    [X, Y, Z] = ndgrid(x, y, z);
+
+    % Loop over snapshots
+    for i = SnapsVec
+
+        Dat = fullfile(DataDirectory, sprintf('T16_%03d.nc', i));
+        if Flow3D_Flag == 1
+            fx  = ncread(Dat,'U');
+            fy  = ncread(Dat,'V');
+            fz  = ncread(Dat,'W');
+            if fxFlag == 0.5
+                [U0,A0,C0,rho0,T0] = BG(Parameters,BGFT,x,y,z,ncread(Dat,'time'),Dat);
+                fx = fx - U0;
+            else
+                fx = fxFlag.*fx;
+            end
+            fy = fyFlag.*fy;
+            fz = fxFlag.*fz;
+        elseif Flow3D_Flag == 2
+            fx  = ncread(Dat,'Bx');
+            fy  = ncread(Dat,'By');
+            fz  = ncread(Dat,'Bz');
+            if fxFlag == 0.5
+                [U0,A0,C0,rho0,T0] = BG(Parameters,BGFT,x,y,z,ncread(Dat,'time'),Dat);
+                fx = fx - A0;
+            else
+                fx = fxFlag.*fx;
+            end
+            fy = fyFlag.*fy;
+            if fzFlag == 0.5
+                [U0,A0,C0,rho0,T0] = BG(Parameters,BGFT,x,y,z,ncread(Dat,'time'),Dat);
+                fz = fz - C0;
+            else
+                fz = fzFlag.*fz;
+            end
+        end
+
+        if i == SnapsVec(1)
+            Dt = 0;
+        else
+            Dt = ncread(Dat,'time') - t;
+        end
+        t = ncread(Dat,'time');
+
+        cla;
+        verts = stream3(x, y, z, permute(fx,[2,1,3]), permute(fy,[2,1,3]), permute(fz,[2,1,3]), sx, sy, sz);
+        sl    = streamline(verts);
+        set(sl, 'Color', 'b', 'LineWidth', 0.8);
+
+        t_handle.String = [pttl,': ',sprintf('$t = $ %.4f', t)];
+        drawnow;
+        writeVideo(v, getframe(fig));
+    end
+
+    close(v);
 end
 
 
