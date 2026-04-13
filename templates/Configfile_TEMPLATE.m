@@ -2,7 +2,7 @@ function Config = Configfile()
 %% Plotting Routine Configuration Settings
     %Time Series Plot Flags [Options: 0 = Off, 1 = On]:
         EK = 1; %Kinetic energy
-        EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
+        EM = 0; EM_Renormalised = 0;    %Magnetic energy, Renormalised magnetic energy
         Nu = 1; %Nusselt number
         E0Flag = 1; %Calculate and plot lines for equilibrium energies. [Options: 0 -- Off, 1 -- On (assuming static background), 2 -- On (assuming time-dependent background)]
 
@@ -10,14 +10,14 @@ function Config = Configfile()
         vmax = 1; vmin = 1; %Max(u_y), Min(u_y)
         wmax = 1; wmin = 1; %Max(u_z), Min(u_z)
     
-        bxmax = 1; bxmin = 1; %Max(B_x), Min(B_x)
-        bymax = 1; bymin = 1; %Max(B_y), Min(B_y)
-        bzmax = 1; bzmin = 1; %Max(B_z), Min(B_z)
+        bxmax = 0; bxmin = 0; %Max(B_x), Min(B_x)
+        bymax = 0; bymin = 0; %Max(B_y), Min(B_y)
+        bzmax = 0; bzmin = 0; %Max(B_z), Min(B_z)
 
         AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
         CustTS = 1; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
-            PresetFlag = [3.3,6]; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
+            PresetFlag = [1.1,3.3,6]; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
                             %If a vector such as [0, 1] is provided, the code will produce multiple time series plots.
                                 %Commonly Used Values for PresetFlag:
                                 %0 -- Custom function
@@ -56,7 +56,7 @@ function Config = Configfile()
 
 
         %Plotted Quantity:
-        Quant = 'da';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
+        Quant = 'w';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
         HC = 'y';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
         VC = 'z';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
         Fixed_Coord_Index = 1; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
@@ -71,7 +71,7 @@ function Config = Configfile()
     % This controls the scales of the data being plotted. (Note that all log scales are base-10).
     SS_DataScale = 'linear'; %Snapshot plots [Also has the option of 'log3' for a 'log-log-log' plot as 'log' plots log of vertical axis only but 'log-log' plots log of horizontal axes only]
     TS_DataScale = 'linear'; %Time series plots
-    CTS_DataScale = {'log','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
+    CTS_DataScale = {'linear','log','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
 
     %File Options:
     Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
