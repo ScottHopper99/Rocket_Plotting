@@ -4,7 +4,7 @@ function Config = Configfile()
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
         Nu = 1; %Nusselt number
-        E0Flag = 0; %Calculate and plot lines for equilibrium energies. [Options: 0 -- Off, 1 -- On (assuming static background), 2 -- On (assuming time-dependent background)]
+        E0Flag = 1; %Calculate and plot lines for equilibrium energies. [Options: 0 -- Off, 1 -- On (assuming static background), 2 -- On (assuming time-dependent background)]
 
         umax = 1; umin = 1; %Max(u_x), Min(u_x)
         vmax = 1; vmin = 1; %Max(u_y), Min(u_y)
@@ -17,7 +17,7 @@ function Config = Configfile()
         AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
         CustTS = 1; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
-            PresetFlag = [1.1,2.1,3.3,6,9]; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
+            PresetFlag = [3.3,6]; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
                             %If a vector such as [0, 1] is provided, the code will produce multiple time series plots.
                                 %Commonly Used Values for PresetFlag:
                                 %0 -- Custom function
@@ -71,7 +71,7 @@ function Config = Configfile()
     % This controls the scales of the data being plotted. (Note that all log scales are base-10).
     SS_DataScale = 'linear'; %Snapshot plots [Also has the option of 'log3' for a 'log-log-log' plot as 'log' plots log of vertical axis only but 'log-log' plots log of horizontal axes only]
     TS_DataScale = 'linear'; %Time series plots
-    CTS_DataScale = {'linear','linear','log','linear','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
+    CTS_DataScale = {'log','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
 
     %File Options:
     Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
