@@ -4,7 +4,7 @@ function Config = Configfile()
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
         Nu = 1; %Nusselt number
-        E0Flag = 0; %Calculate and plot lines for equilibrium energies. [Options: 0 -- Off, 1 -- On (assuming static background), 2 -- On (assuming time-dependent background)]
+        E0Flag = 1; %Calculate and plot lines for equilibrium energies. [Options: 0 -- Off, 1 -- On (assuming static background), 2 -- On (assuming time-dependent background)]
 
         umax = 1; umin = 1; %Max(u_x), Min(u_x)
         vmax = 1; vmin = 1; %Max(u_y), Min(u_y)
@@ -16,17 +16,19 @@ function Config = Configfile()
 
         AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
-        CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
-            PresetFlag = 0; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
+        CustTS = 1; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
+            PresetFlag = [1.1,2.1,3.3,6,9]; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
                             %If a vector such as [0, 1] is provided, the code will produce multiple time series plots.
                                 %Commonly Used Values for PresetFlag:
                                 %0 -- Custom function
                                 %1.1 -- xy average of ux over time
                                 %2.1 -- xy average of sqrt(F)Bx over time
                                 %3.3 -- Volume average of uz^2 over time
+                                %6 -- Volume average of Reynolds - Maxwell stress tensor zx component
+                                %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
 
     %Snapshot Plotting Configuration:
-        Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
+        Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
         Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
         PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
         
@@ -44,20 +46,20 @@ function Config = Configfile()
         Cont_No = 24;  %Number of contours in contour plot. (Also plays the role of the size of scatter points in a scatter plot if PSPlot_Type = 4 and a power spectrum is being produced).
         
         %For Plot_Mode = 1 (Single snapshot plotting):
-        Snap_No = 1;    %Number of snapshot to plot
+        Snap_No = 1;    %Number of snapshot to plot. Enter a time if ReadTimes = true.
     
         %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
-        Snap_Array = 1:1:2;   %Array of snapshots used. Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
-        AllSnaps = true; SnapSpacing = 1; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
+        Snap_Array = 1:1:2;   %Array of snapshots used. %If ReadTimes = true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]. Else, use the form Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
+        AllSnaps = true; SnapSpacing = 2; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
         FPS = 10;   %Frames per second (FPS) of animation (default value is 30)
         CM = 'jet'; %Colourmap [Options: 'jet', 'parula', 'turbo', etc (there are others too, so see the options MATLAB offers)]
 
 
         %Plotted Quantity:
-        Quant = 'w';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
-        HC = 'x';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
-        VC = 'y';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
-        Fixed_Coord_Index = 'mp'; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
+        Quant = 'da';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
+        HC = 'y';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
+        VC = 'z';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
+        Fixed_Coord_Index = 1; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
                 IntFlag = 1; %Read any number in Fixed_Coord_Index as an integer (1 -- default) or decimal (0).
         AvFixedCoord = 0; %1D averaging on (1)/ off (0). (Especially recommended if plotting power spectrum). If on, then the fixed coordinate will be averaged over, producing a 3D matrix composed of a 2D matrix replicated to each entry for the fixed coordinate. The resultant plots will then choose the entry in this 3D matrix corresponding to Fixed_Coord_Index (though all other indices will be the same).
         Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
@@ -69,7 +71,7 @@ function Config = Configfile()
     % This controls the scales of the data being plotted. (Note that all log scales are base-10).
     SS_DataScale = 'linear'; %Snapshot plots [Also has the option of 'log3' for a 'log-log-log' plot as 'log' plots log of vertical axis only but 'log-log' plots log of horizontal axes only]
     TS_DataScale = 'linear'; %Time series plots
-    CTS_DataScale = 'linear'; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
+    CTS_DataScale = {'linear','linear','log','linear','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
 
     %File Options:
     Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
@@ -78,8 +80,7 @@ function Config = Configfile()
 
     %EF & EV Extraction Settings:
     EF_EV_Flag = 0; %Flag for turning EF and EV extraction on/ off. [Options: 0 = Off, 1 = On, 2 = Dispersion relation extraction on]
-    EF_Snap_No = 1;   %Number of the snapshot used to extract eigenfunction. (Can be better determined by using the EF snapshot finding system turned on/ off by EF_Snap_Find_Flag below)
-    EF_Snap_Find_Flag = 0;  %Plots log(max(uz)) time series and writes the time of each snapshot to file so the times for which linear behaviour exists can be identified to inform the value of EF_Snap_No above. [Options: 0 = Off, 1 = On]
+    EF_Snap_No = 1;   %Number of the snapshot used to extract eigenfunction. Use a time if ReadTime = true.
     Linear_Departure_Time = 100;    %The value of t which we assign as the end of the linear phase. (Used in time-averaging integration for EV extraction).
     Wavenumber_Mode = 1;    %Method for obtaining wavenumbers for EF extraction. [Options: 0 -- Assume kx = 2pi/Lx, ky = 2pi/Ly, 1 -- Calculate wavenumbers via Fourier transforms (useful for boxes larger than 1 wavelength), 2 -- Manually define values for kx and ky)
     NRKData = 'NoNRK'; %Configuration of MRI NRK data (for NRK directory). [Options: '00Deg', '30Deg', '60Deg', 'NoNRK' (turns NRK data off), 'Autom' (automatically chooses the correct data based on phi)]
@@ -110,6 +111,11 @@ Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed i
 BackgroundFieldType = 'Av'; %Type of background state/ field. [Options: 'Av' -- xy average of everything. Other options only affect how background field is defined, with everything defined analytically. These options are: 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
                       
 
+%% Other Settings:
+SnapTimes = 1;  %If on (1), then the code will check to see if SnapTimesList.txt exists in SaveDirectory. If it doesn't, then it will create it by extracting the time of every snapshot in the DataDirectory. If it does exist, then it will check if the latest snapshots are accounted for in it. If not, then it will add their times. If off (0), then it won't do anything.
+ReadTimes = false; %If true, then all snapshots are read as time values instead of snapshot numbers, and the snapshot number nearest to the time will be found.
+                   %If true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]
+                   %Note that this doesn't work for the snap array when AllSnaps = true or when SnapTimes = 0.
 %% Collating all quantities here for parsing into main plotting code:
 %(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
 
@@ -157,7 +163,7 @@ Config.PNG_flag = Figure_Mode;
 Config.EF_Extraction_Setting = EF_EV_Flag;
 Config.NRKDirectoryLat = NRKData;
 Config.EFSnapNo = EF_Snap_No;
-Config.SnapTime_Flag = EF_Snap_Find_Flag;
+Config.SnapTime_Flag = SnapTimes;
 
 Config.AllSnaps = AllSnaps;
 Config.SnapSpacing = SnapSpacing;
@@ -201,4 +207,6 @@ Config.StreamFlag = StreamFlag;
 Config.NS = NS;
 Config.StreamView = StreamView;
 Config.StreamDims = StreamDims;
+
+Config.ReadTimes = ReadTimes;
 end

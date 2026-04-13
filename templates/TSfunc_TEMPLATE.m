@@ -66,6 +66,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     %6 -- Volume average of Reynolds - Maxwell stress tensor zx component
     %7 -- Volume average of Maxwell stress tensor zx component
     %8 -- xy average of F(Bx - A0)^2 as a function of z and t
+    %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
 
 
     PF = floor(PresetFlag); PFVar = int16((PresetFlag - PF)*10);
@@ -330,6 +331,14 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Intz = 0;
                 plt_name = 'Av_F_BxPertsqrd_zt';
                 plt_label = '$F\langle \left[B_{x} - \langle B_{x} \rangle_{xy}\right]^{2} \rangle_{xy} (z,t)$';
+            case 9
+                %Amplified Fx (time)
+                g = (max(F.*Bx(:).^2).*ones(size(Bx)));
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+                plt_name = 'Amplified_Fx';
+                plt_label = '$F_{x} = \max(F B^{2}_{x}) (t)$';
 
         end
     end

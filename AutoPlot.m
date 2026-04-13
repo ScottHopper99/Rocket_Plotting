@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/03/2026 18:11
+%Last Updated: 13/04/2026 18:17
 
 
 %SETUP---------------------------------------------------------------------
@@ -52,6 +52,13 @@ bzmin_flag = Config.bzmin_flag;
 
 AllTSOff = Config.AllTSOff;
 
+RTFlag = Config.ReadTimes;
+SnapTime_Flag = Config.SnapTime_Flag; %Flag for turning snapshot--time converter on (1) or off (0)
+if RTFlag == true
+    SnapTime_Flag = 1; %This must be on in order for RTFlag to be true.
+    disp('Reading all snapshot values as time values.')
+end
+
 TSDatScale = Config.TSDS; %Data scale for normal TS plots
 if strcmp(TSDatScale,'linear') == false && strcmp(TSDatScale,'log') == false && strcmp(TSDatScale,'log-log') == false 
     disp('Incorrect value entered for time series data scale. Defaulting to linear')
@@ -85,10 +92,61 @@ if isempty(fileNames)
     quitprotocol()
     return;
 else
+    SnapNumbers = str2double(regexp(fileNames, '(?<=T16_)\d+', 'match', 'once'));
+    SnapNumbers = sort(SnapNumbers,2,"ascend");
+    %Find Snapshot Times:
+    if SnapTime_Flag == 1
+        disp('Checking SnapTimesList.txt...')
+        if isfile(fullfile(SaveDirectory,'SnapTimesList.txt'))
+            %File exists
+            STAImport = table2array(readtable(fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab','NumHeaderLines',1))';
+            if STAImport(1,end) == SnapNumbers(end)
+                %Do nothing as SnapTimesList.txt is up to date
+                STArray = STAImport;
+            else
+                %Update SnapTimesList.txt with the values it is missing
+                disp('SnapTimesList.txt outdated. Updating now...')
+                STArray = zeros(2,length(SnapNumbers)); %Snapshot Times Array
+                if RTFlag == false
+                    STArray(1,1:length(STAImport)) = STAImport(1,:); STArray(2,1:length(STAImport)) = STAImport(2,:);
+                    for i = SnapNumbers(length(STAImport):end)
+                        STArray(1,i) = i; %Snapshot number
+                        STArray(2,i) = ncread(fullfile(DataDirectory, sprintf('T16_%03d.nc', i)),'time'); %Time of snapshot
+                    end
+                else
+                    %Needs to be exact so we overwrite the entire thing
+                    %just to be safe
+                    for i = 1:length(SnapNumbers)
+                        j = SnapNumbers(i);
+                        STArray(1,i) = j; %Snapshot number
+                        STArray(2,i) = ncread(fullfile(DataDirectory, sprintf('T16_%03d.nc', j)),'time'); %Time of snapshot
+                    end
+                end
+                STC = [{'Snap#' 'Time'}; num2cell(STArray')];
+                writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab');
+                disp('Snapshot Times List:')
+                disp(STC)
+            end
+        else
+            %File doesn't exist. Make it from scratch.
+            disp('SnapTimesList.txt does not exist. Creating it...')
+            STArray = zeros(2,length(SnapNumbers)); %Snapshot Times Array
+            for i = 1:length(SnapNumbers)
+                j = SnapNumbers(i);
+                STArray(1,i) = j; %Snapshot number
+                STArray(2,i) = ncread(fullfile(DataDirectory, sprintf('T16_%03d.nc', j)),'time'); %Time of snapshot
+            end
+            STC =[{'Snap#' 'Time'}; num2cell(STArray')];
+            writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab')
+            disp('Snapshot Times List:')
+            disp(STC)
+        end
+        disp('SnapTimesList.txt up to date.')
+        disp('DO NOT MANUALLY EDIT THIS FILE!')
+    end
+
+
     if Config.AllSnaps == true
-        SnapNumbers = str2double(regexp(fileNames, '(?<=T16_)\d+', 'match', 'once'));
-        SnapNumbers = sort(SnapNumbers,2,"ascend");
-        SnapsVecFull = zeros(1,length(SnapNumbers));
         dN = Config.SnapSpacing;
         if 1 + dN > length(SnapNumbers)
              disp('Not enough snapshots for the assigned snap spacing.')
@@ -97,11 +155,40 @@ else
         end
         SnapsVec = SnapNumbers(1:dN:end);
     else
-        SnapsVec = Config.SnapsArray;
+        if RTFlag == false
+            SnapsVec = Config.SnapsArray;
+        else
+            if length(Config.SnapsArray) ~= 3
+                disp('Incorrect format for ReadTimes = true. Defaulting to false.')
+                RTFlag = false;
+                SnapsVec = Config.SnapsArray;
+            else
+                SnapsVecTimes = Config.SnapsArray; %Reads in a lower and upper time and the spacing between snapshots
+                T_lower = SnapsVecTimes(1); T_upper = SnapsVecTimes(2); dN = int16(SnapsVecTimes(3));
+                [T_lower_actual, T_lower_i] = min(abs(ones(size(SnapNumbers)).*T_lower - STArray(2,:)));
+                [T_upper_actual, T_upper_i] = min(abs(ones(size(SnapNumbers)).*T_upper - STArray(2,:)));
+                S_lower = STArray(1,T_lower_i); S_upper = STArray(1,T_upper_i);
+                if 1 + dN > length(SnapNumbers)
+                    disp('Not enough snapshots for the assigned snap spacing.')
+                    disp('Defaulting to a snap spacing of 1')
+                    dN = 1;            
+                end
+                SnapsVec = SnapNumbers(T_lower_i:dN:T_upper_i);
+            end
+        end
     end
-    Mode1_snapno = Config.Mode1_snapno; %Snapshot number to plot if Plt_mode = 1
+
+    if RTFlag == false
+        Mode1_snapno = Config.Mode1_snapno; %Snapshot number to plot if Plt_mode = 1
+    else
+        Mode1_snapnoTime = Config.Mode1_snapno;
+        [Mode1_snapnoTime_actual, Mode1_snapno_i] = min(abs(ones(size(SnapNumbers)).*Mode1_snapnoTime - STArray(2,:)));
+        Mode1_snapno = STArray(1,Mode1_snapno_i);
+    end
+
     Min_snapno = SnapsVec(1); %Minimum number of all snapshots (e.g. 1 would imply T16_001.nc is the earliest file).
     Mode2_nosnaps = length(SnapsVec); %Total number of snapshots to plot if Plt_mode = 2. Note that it is assumed that all snapshots are consecutive and there are no breaks in the numbering.
+
     %%%INTERVAL = SnapsVec(2)-SnapsVec(1);
     % if Min_snapno > Mode1_snapno && Plt_mode == 1 %NOT SURE WHAT THIS WAS FOR. COMMENTED OUT FOR NOW. (3.3.26)
     %     disp('Minimum snap number higher than current snap number. Aborting')
@@ -177,8 +264,6 @@ if PNG_flag ~= 0 && PNG_flag ~= 1
 end
 
 
-SnapTime_Flag = Config.SnapTime_Flag; %Flag for turning snapshot--time converter on (1) or off (0). Useful in locating the correct snapshot number to use for EF extraction.
-
 
 Plot_Type = Config.Plot_Type; %Type of plot [surface (1), contour (2), image (3), scatter (4)]
 
@@ -218,6 +303,7 @@ end
 
 %Setup Time Vector:
 t = ncread(Summ,'time'); %All times from summary data (every 10th step (NDU06) usually)
+
 
 %Setup Space Vectors:
 xmax = ncreadatt(Summ,'/','xmax');
@@ -297,8 +383,13 @@ end
 
 
 
-
-EFSnapNo = Config.EFSnapNo; %Snapshot number for EF extraction
+if RTFlag == true
+    EFSnapTime = Config.EFSnapNo; %Snapshot time for EF extraction
+    [EFSnapTime_Actual, EFSnapNo_i] = min(abs(ones(size(SnapNumbers)).*EFSnapTime - STArray(2,:)));
+    EFSnapNo = STArray(1,EFSnapNo_i);
+else
+    EFSnapNo = Config.EFSnapNo; %Snapshot number for EF extraction
+end
 
 if EF_Extraction_Setting == 1
     if ~exist(NRKDirectory, 'dir')
@@ -865,42 +956,42 @@ end
 
 
 
-
-%% Check Snapshots For Linear Behaviour:
-if SnapTime_Flag == 1
-    %This code plots a log plot of max(uz) to show the point at which linear
-    %behaviour sets in. When it does, the plot should be a straight line. We
-    %then choose a time value for which the line is straight and then check the
-    %SnapTimes.txt file to convert the value of t (or the nearest value to it)
-    %to the corresponding snapshot number which we can then use for the EF
-    %extraction.
-    disp('Producing snapshot list and log(wmax) plot to help determine linear regime.')
-
-    NSNAPS = length(SnapsVec);
-    STArray = zeros(2,NSNAPS); %Snapshot Times Array
-    
-    j = 1;
-    for i = SnapsVec
-        if i < 10
-            Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
-        elseif i < 100
-            Dat = fullfile(DataDirectory,['T16_0',num2str(i),'.nc']);
-        else
-            Dat = fullfile(DataDirectory,['T16_',num2str(i),'.nc']);
-        end
-    
-        STArray(1,j) = i; %Snapshot number
-        STArray(2,j) = ncread(Dat,'time'); %Time of snapshot
-        j = j + 1;
-    end
-    
-    %disp(STArray) %Displays the array. Off by default but can be turned on by uncommenting.
-    
-    writematrix(STArray',fullfile(SaveDirectory,'SnapTimes.txt'),'Delimiter',';');  
-    
-    % Plot time series to check where linear phase lies
-    TSPlot(1,'log_max_uz','$t$','$log(max(u_z))$',ncread(Summ,'time'),log(ncread(Summ,'wmax')),SaveDirectory,PNG_flag,'linear');
-end
+%OLD SNAPTIME CODE. NOT NEEEDED ANYMORE.
+% %% Check Snapshots For Linear Behaviour:
+% if SnapTime_Flag == 1
+%     %This code plots a log plot of max(uz) to show the point at which linear
+%     %behaviour sets in. When it does, the plot should be a straight line. We
+%     %then choose a time value for which the line is straight and then check the
+%     %SnapTimes.txt file to convert the value of t (or the nearest value to it)
+%     %to the corresponding snapshot number which we can then use for the EF
+%     %extraction.
+%     disp('Producing snapshot list and log(wmax) plot to help determine linear regime.')
+% 
+%     NSNAPS = length(SnapsVec);
+%     STArray = zeros(2,NSNAPS); %Snapshot Times Array
+%     
+%     j = 1;
+%     for i = SnapsVec
+%         if i < 10
+%             Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
+%         elseif i < 100
+%             Dat = fullfile(DataDirectory,['T16_0',num2str(i),'.nc']);
+%         else
+%             Dat = fullfile(DataDirectory,['T16_',num2str(i),'.nc']);
+%         end
+%     
+%         STArray(1,j) = i; %Snapshot number
+%         STArray(2,j) = ncread(Dat,'time'); %Time of snapshot
+%         j = j + 1;
+%     end
+%     
+%     %disp(STArray) %Displays the array. Off by default but can be turned on by uncommenting.
+%     
+%     writematrix(STArray',fullfile(SaveDirectory,'SnapTimes.txt'),'Delimiter',';');  
+%     
+%     % Plot time series to check where linear phase lies
+%     TSPlot(1,'log_max_uz','$t$','$log(max(u_z))$',ncread(Summ,'time'),log(ncread(Summ,'wmax')),SaveDirectory,PNG_flag,'linear');
+% end
 
 %% EF Extraction
 if EF_Flag == 1
