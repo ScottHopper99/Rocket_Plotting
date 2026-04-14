@@ -35,23 +35,11 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
 
     
     %Define Function g:
-    g = rho.*T;
-    funcname = 'P';
-    pltname0 = 'Pressure';
+    g = rho.*T; %Function
+    funcname = 'P'; %Name of function (used for plot title)
+    pltname0 = 'Pressure'; %Name of plot (used for plot filename)
               
 
-    end
+end
    
     
-    %g is the actual function g (which is a 3D array) defined manually in
-    %terms of the other quantities defined above. E.g. ux - U0 will give
-    %the perturbation to u_x.
-    
-    %funcname is the name of the function itself and is used in the title of the
-    %plot. E.g. \delta u_x will lead to a plot with the title $\delta u_x$
-    %(which refers to the perturbation to u_x in mathematical [Latex]
-    %notation).
-    
-    %pltname0 is the name of the function which preceeds the variables in the
-    %filename of the plot. E.g. uxPert_xz is a plot of the perturbation to u_x(x,z) and so the corresponding
-    %pltname0 would be uxPert (with_xz added in later).
