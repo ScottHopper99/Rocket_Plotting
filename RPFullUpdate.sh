@@ -35,6 +35,8 @@ for f in "${PROTECTED_FILES[@]}"; do
     fi
 done
 
+git stash push --include-untracked #Stash files in case any changes were made (the stash will be dropped at the end)
+
 # 3. Pull the latest code
 echo "Pulling latest code from GitHub ($BRANCH)..."
 git pull origin "$BRANCH"
@@ -63,5 +65,7 @@ for f in "${PROTECTED_FILES[@]}"; do
         rm "$f.bak"
     fi
 done
+
+git stash drop
 
 echo "Update complete."
