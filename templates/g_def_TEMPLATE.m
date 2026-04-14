@@ -55,4 +55,3 @@ function [g,funcname,pltname0] = g_def(BGFT,V,P,Av_Flag,x,y,z,t)
     %pltname0 is the name of the function which preceeds the variables in the
     %filename of the plot. E.g. uxPert_xz is a plot of the perturbation to u_x(x,z) and so the corresponding
     %pltname0 would be uxPert (with_xz added in later).
-end

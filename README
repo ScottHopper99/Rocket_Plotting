@@ -22,7 +22,9 @@ To remove unwanted slurm output files, run bash Clearout.sh.
 To execute the code, either submit a job to slurm with sbatch Plot.bat, or run it locally in the terminal with 
 bash locplt.sh. 
 
-
+Note that as of 14th April 2026, config file presets can be established within ConfigPresets.m. They were originally 
+set up for the 60Deg MRI, MBI and HD simulations I was running at that time. More presets may be added with time, and they may be changed at will in 
+each instance of the code.
 
 Primary Capabilities:
 1. Plot time series data (and custom time series data).
@@ -34,6 +36,6 @@ Primary Capabilities:
 (See comments in files for further guidance on code's capabilities and how to use it).
 
 
-[README LAST EDITED: 17:43, 9TH MARCH 2026]
+[README LAST EDITED: 112:45, 14TH APRIL 2026]
 ---------
 Rocket_Plotting was written by Scott J. Hopper for use with the P3D simulation code.

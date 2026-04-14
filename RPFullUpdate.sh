@@ -1,7 +1,7 @@
 #!/bin/bash
 # RPFullUpdate.sh
 # Updates the Rocket_Plotting instance with latest shared code from GitHub
-# Also updates local Configfile.m, g_def.m, or TSfunc.m files
+# Also updates local Configfile.m, g_def.m, TSfunc.m and ConfigPresets.m files
 
 # ----------- Configuration ----------- #
 # Path to the Git repository
@@ -53,6 +53,7 @@ fi
 cp ./templates/Configfile_TEMPLATE.m ./Configfile.m
 cp ./templates/g_def_TEMPLATE.m ./g_def.m
 cp ./templates/TSfunc_TEMPLATE.m ./TSfunc.m
+cp ./templates/ConfigPresets_TEMPLATE.m ./ConfigPresets.m
 
 
 # 4. Clean up backups

@@ -1,7 +1,7 @@
 #!/bin/bash
 # RPUpdate.sh
 # Updates the Rocket_Plotting instance with latest shared code from GitHub
-# Does not overwrite local Configfile.m, g_def.m, or TSfunc.m
+# Does not overwrite local Configfile.m, g_def.m, TSfunc.m or ConfigPresets.m
 
 # ----------- Configuration ----------- #
 # Path to the Git repository
@@ -14,7 +14,7 @@ REPO_DIR="$(pwd)"
 BRANCH="main"
 
 # List of local files to protect
-PROTECTED_FILES=("Configfile.m" "g_def.m" "TSfunc.m")
+PROTECTED_FILES=("Configfile.m" "g_def.m" "TSfunc.m" "ConfigPresets.m")
 # ------------------------------------ #
 
 echo "Updating Rocket_Plotting instance in $REPO_DIR ..."

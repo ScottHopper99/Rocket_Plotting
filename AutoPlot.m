@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 13/04/2026 18:17
+%Last Updated: 14/04/2026 12:44
 
 
 %SETUP---------------------------------------------------------------------
@@ -14,7 +14,28 @@ disp(datetime) %States date and time at which the algorithm begins.
 
 
 % Import Plotting Instructions
-Config = Configfile();
+Configmain = Configfile();
+ConfPreset = Configmain.Preset; %Configfile preset setting
+switch ConfPreset
+    case 1
+        %Use Preset 1
+        disp('Using Configfile Preset 1')
+        Config = ConfigPresets.ConfigPreset1();
+    case 2
+        %Use Preset 2
+        disp('Using Configfile Preset 2')
+        Config = ConfigPresets.ConfigPreset2();
+    case 3
+        %Use Preset 3
+        disp('Using Configfile Preset 3')
+        Config = ConfigPresets.ConfigPreset3();
+    otherwise
+        %Use default Configfile (typically denoted by case 0, but will
+        %apply to any other erroneously entered number)
+        Config = Configmain;
+end
+        
+
      
 %Directories:
 DataDirectory = Config.DataDirectory;

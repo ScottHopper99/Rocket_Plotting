@@ -2,6 +2,7 @@
 Configfile.m
 g_def.m
 TSfunc.m
+ConfigPresets.m
 
 # MATLAB autosave / temp files
 *.asv
