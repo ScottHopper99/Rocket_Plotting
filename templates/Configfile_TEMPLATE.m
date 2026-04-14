@@ -1,6 +1,6 @@
 function Config = Configfile()
 %% Plotting Routine Configuration Settings
-    ConfigfilePreset = 0; %Determines whether to use a preset Configfile or continue to use the settings of this one. [Options: 0 -- Use this file (i.e. no preset), 1 -- Preset 1 (typically setup for MRI), 2 -- Preset 2 (typically set up for MBI), 3 -- Preset 3 (typically set up for HD) {More numbers may be added with time, and these presets may change. They may also be changed manually by the user.}]
+    ConfigfilePreset = 'Auto'; %Determines whether to use a preset Configfile or continue to use the settings of this one. [Options: 0 -- Use this file (i.e. no preset), 1 -- Preset 1 (typically setup for MRI), 2 -- Preset 2 (typically set up for MBI), 3 -- Preset 3 (typically set up for HD) {More numbers may be added with time, and these presets may change. They may also be changed manually by the user.}, 'Auto' -- Checks path of code and determines type of simulation based on file name (risky and not generalised)]
     %Time Series Plot Flags [Options: 0 = Off, 1 = On]:
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy

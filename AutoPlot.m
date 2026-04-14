@@ -8,32 +8,58 @@ addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
 import Plt.* %Import plotting package
 
-
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
 
 
 % Import Plotting Instructions
 Configmain = Configfile();
-ConfPreset = Configmain.Preset; %Configfile preset setting
-switch ConfPreset
-    case 1
-        %Use Preset 1
-        disp('Using Configfile Preset 1')
-        Config = ConfigPresets.ConfigPreset1();
-    case 2
-        %Use Preset 2
-        disp('Using Configfile Preset 2')
-        Config = ConfigPresets.ConfigPreset2();
-    case 3
-        %Use Preset 3
-        disp('Using Configfile Preset 3')
-        Config = ConfigPresets.ConfigPreset3();
-    otherwise
-        %Use default Configfile (typically denoted by case 0, but will
-        %apply to any other erroneously entered number)
-        Config = Configmain;
+if ischar(Configmain.Preset)
+    if strcmp(Configmain.Preset,'Auto')
+        %Automatically determine which preset to use (risky and unreliable)
+        pth = pwd;
+        disp('Warning: Using Auto for Configfile Preset is not reliable and only applicable in specific cases.')
+        if contains(pth,'MBI') == false && contains(pth,'MRI') == true
+            disp('Assuming simulation is MRI (and that Configfile Preset 1 is setup for MRI).')
+            ConfPreset = 1;
+        elseif contains(pth,'MBI') == true && contains(pth,'MRI') == false
+            disp('Assuming simulation is MBI (and that Configfile Preset 2 is setup for MBI).')
+            ConfPreset = 2;
+        elseif contains(pth,'HD') == true
+            disp('Assuming simulation is HD (and that Configfile Preset 3 is setup for HD).')
+            ConfPreset = 3;
+        else
+            disp('Unable to determine simulation type from file path. Defaulting to no preset.')
+            ConfPreset = 0;
+        end
+    else
+        %Default to being 0
+        disp('Invalid entry for Configfile Preset. Defaulting to 0.')
+        ConfPreset = 0;
+    end
+else
+    ConfPreset = Configmain.Preset;
 end
+
+switch ConfPreset
+case 1
+    %Use Preset 1
+    disp('Using Configfile Preset 1')
+    Config = ConfigPresets.ConfigPreset1();
+case 2
+    %Use Preset 2
+    disp('Using Configfile Preset 2')
+    Config = ConfigPresets.ConfigPreset2();
+case 3
+    %Use Preset 3
+    disp('Using Configfile Preset 3')
+    Config = ConfigPresets.ConfigPreset3();
+otherwise
+    %Use default Configfile (typically denoted by case 0, but will
+    %apply to any other erroneously entered number)
+    Config = Configmain;
+end
+
         
 
      
