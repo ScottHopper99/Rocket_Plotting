@@ -1,4 +1,5 @@
-Updated TSFunc Presets (As of 13/04/2026):
+Updated TSFunc Presets (As of 16/04/2026):
+    %Preset List:
     %0 -- Custom (typical choice)
     %1.0 -- xy average of |u| over time
     %1.1 -- xy average of ux over time
@@ -21,6 +22,10 @@ Updated TSFunc Presets (As of 13/04/2026):
     %7 -- Volume average of Maxwell stress tensor zx component
     %8 -- xy average of F(Bx - A0)^2 as a function of z and t
     %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
+    %10.0 -- xy average of |EMF| over time
+    %10.1 -- xy average of EMF_x over time
+    %10.2 -- xy average of EMF_y over time
+    %10.3 -- xy average of EMF_x over time
 
 
 

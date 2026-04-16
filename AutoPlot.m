@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 14/04/2026 13:27
+%Last Updated: 16/04/2026 17:01
 
 
 %SETUP---------------------------------------------------------------------
@@ -242,7 +242,7 @@ else
     %     quitprotocol()
     % end
     
-    if Min_snapno == SnapsVec(end) && Plt_mode == 2 
+    if Min_snapno == SnapsVec(end) && (Plt_mode == 2 || Plt_mode == 3)
         %Revert to mode 1 when snaps vector starts and ends at the same number
         Mode1_snapno = Min_snapno;
         Plt_mode = 1;
@@ -319,7 +319,7 @@ Cont_No = Config.ContNo; %Number of contours for when Plot_Type = 2 (contour plo
 
 FPS = Config.FPS; %Frames per second (FPS) of animated plots. Default value is 30.
 
-EMF_Flag = Config.EMF_Flag;
+%EMF_Flag = Config.EMF_Flag; %Obsolete now
 
 WN_Mode = Config.WN_Mode;
 
@@ -765,280 +765,234 @@ if Cust_TS_Flag > 0
 end
 
 %% Snapshot Plotting:
-
-Limit_Tol = 0.01;   %Extra tolerance on zlim bounds to add a little more space around boundaries. [Change manually; cannot be bigger than 1.]
-
+Limit_Tol = Config.Limit_Tol;   %Extra tolerance on zlim bounds to add a little more space around boundaries. 
 if Plt_mode > 0
     %Snapshot plotting is turned on in some form.
     disp('Beginning snapshot plotting.')
-end
-
-if Plt_mode == 0
-    %Plotting off. Do nothing.
-elseif Plt_mode == 1
-    %Single snapshot mode
-    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
-    QLoop = false;  %Controls whether multiple quantities are looped over or whether just one is plotted at a time. (Does not work for looping quantities under g; false by default). 
-    if QLoop == false
-        Plt_quantityvec = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T, du -- ux pert., da = Bx pert., dc = Bz pert., dr = rho pert., dt = T pert., 'g' -- Custom function g (see g_def.m)]
+    if iscell(Config.Plt_quantity)
+        Pq = Config.Plt_quantity;
     else
-        Plt_quantityvec = ['u','v','w','a','b','c','r','t','du','da','dc','dr','dt','g'];
+        Pq = {Config.Plt_quantity};
     end
-    for Plt_quantity = {Plt_quantityvec}
-    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
-        i = Mode1_snapno;
-        pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
-        if pdat.AbFlag == 1
-            quitprotocol()
-            break;
-        end
-        if Cust_Lim == true
-            zlim_max = Upper_Lim;
-            zlim_min = Lower_Lim;
-        else
-            zlim_max = max(pdat.f(:));
-            zlim_min = min(pdat.f(:));
-        end
+    for ip = 1:size(Pq,2)
+        Plt_quantity = Pq{ip};
+        if Plt_mode == 1 || Plt_mode == 3
+            %Single snapshot mode
+                disp('Plotting single snapshot')
+                i = Mode1_snapno;
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
+                if pdat.AbFlag == 1
+                    quitprotocol()
+                    break;
+                end
+                if Cust_Lim == true
+                    zlim_max = Upper_Lim;
+                    zlim_min = Lower_Lim;
+                else
+                    zlim_max = max(pdat.f(:));
+                    zlim_min = min(pdat.f(:));
+                end
+                
+                if Custom_HVLimits == true
+                    HLims = CustomHLims;
+                    VLims = CustomVLims;
+                else
+                    HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+                    VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+                end
         
-        if Custom_HVLimits == true
-            HLims = CustomHLims;
-            VLims = CustomVLims;
-        else
-            HLims = [pdat.Hdat(1),pdat.Hdat(end)];
-            VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+                if pdat.PSFlag == 1
+                    Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
+                    Plot_Type = Config.PSPlot_Type;
+                end
+        
+                if Plot_Type == 1
+                    %Surface plot
+                    if zlim_min < 0
+                        zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
+                    elseif zlim_min >= 0
+                        zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+                    end
+                    if zlim_max > 0
+                        zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
+                    elseif zlim_max <= 0
+                        zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+                    end
+                    h = SPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max],SSDatScale);
+                elseif Plot_Type == 2
+                    %Contour plot
+                    figure;
+                    h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+                elseif Plot_Type == 3
+                    %Image plot
+                    figure
+                    h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+                elseif Plot_Type == 4
+                    %Scatter plot (power spectrum only)
+                    figure
+                    h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+                    Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
+                end
+        
+            
+                % Write Note.txt in SaveDirectory
+                noteFile = fullfile(SaveDirectory, 'Note.txt');
+                t_max = max(t);
+                timestamp = datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss');
+            
+                fid = fopen(noteFile, 'w');
+                fprintf(fid, 'Plots created with data up to t = %.3f at %s\n', t_max, char(timestamp));
+                fclose(fid);
         end
 
-        if pdat.PSFlag == 1
-            Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
-            Plot_Type = Config.PSPlot_Type;
-        end
-
-        if Plot_Type == 1
-            %Surface plot
-            if zlim_min < 0
-                zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
-            elseif zlim_min >= 0
-                zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+        if Plt_mode == 2 || Plt_mode == 3
+            disp('Composing snapshot movie')
+            i = Min_snapno; %Assuming we start at first snapshot.
+            pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
+            if pdat.PSFlag == 1
+                Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
+                Plot_Type = Config.PSPlot_Type;
             end
-            if zlim_max > 0
-                zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
-            elseif zlim_max <= 0
-                zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+            if pdat.AbFlag == 1
+                quitprotocol()
+                %If aborted, then skip over this step.
+                return;
             end
-            h = SPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max],SSDatScale);
-        elseif Plot_Type == 2
-            %Contour plot
-            figure;
-            h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
-        elseif Plot_Type == 3
-            %Image plot
-            figure
-            h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
-        elseif Plot_Type == 4
-            %Scatter plot (power spectrum only)
-            figure
-            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
-            Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
+            if Cust_Lim == true
+                zlim_max = Upper_Lim;
+                zlim_min = Lower_Lim;
+            else
+                zlim_max = max(pdat.f(:));
+                zlim_min = min(pdat.f(:));
+            end
+            
+            if Custom_HVLimits == true
+                HLims = CustomHLims;
+                VLims = CustomVLims;
+            else
+                HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+                VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+            end
+        
+            %Multi-snapshot animation mode
+            if VM == 1
+                fname = fullfile(SaveDirectory,[pdat.pltname,'.mp4']);
+                v = VideoWriter(fname, 'MPEG-4');    
+            elseif VM == 2
+                fname = fullfile(SaveDirectory,[pdat.pltname,'.avi']);
+                v = VideoWriter(fname, 'Motion JPEG AVI');
+            end
+            v.FrameRate = FPS;
+            open(v)
+        
+        
+            if Plot_Type == 1
+                %Surface plot
+                if zlim_min < 0
+                    zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
+                elseif zlim_min >= 0
+                    zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+                end
+                if zlim_max > 0
+                    zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
+                elseif zlim_max <= 0
+                    zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+                end
+                h = SPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max],SSDatScale);
+            elseif Plot_Type == 2
+                %Contour plot
+                figure;
+                h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+            elseif Plot_Type == 3
+                %Image plot
+                figure;
+                h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+            elseif Plot_Type == 4
+                %Scatter plot (power spectrum only)
+                figure
+                h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
+            end
+        
+            drawnow                 % Update plot
+            frame = getframe(gcf);
+            writeVideo(v, frame);
+        
+            for i = SnapsVec(2:end)
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
+                if pdat.AbFlag == 1
+                    quitprotocol()
+                    break;
+                end
+                D = pdat.f;
+                if Plot_Type == 1
+                    set(h, 'ZData', D);  % Update surface data0    
+                    title(pdat.ttle,'Interpreter','latex')
+                    if Lim_Adaptive == true
+                        zlim_max = max(D(:));
+                        zlim_min = min(D(:));
+                    end
+                    if zlim_min < 0
+                        zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
+                    elseif zlim_min > 0
+                        zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
+                    end
+                    if zlim_max > 0
+                        zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
+                    elseif zlim_max < 0
+                        zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
+                    end
+                    zlim([zlim_min_buffer,zlim_max_buffer])
+                    clim([zlim_min,zlim_max])
+                elseif Plot_Type == 2
+                    if Lim_Adaptive == true
+                        zlim_max = max(D(:));
+                        zlim_min = min(D(:));
+                    end
+                    h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+                elseif Plot_Type == 3
+                    if Lim_Adaptive == true
+                        zlim_max = max(D(:));
+                        zlim_min = min(D(:));
+                    end
+                    h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
+                elseif Plot_Type == 4
+                    if Lim_Adaptive == true
+                        zlim_max = max(D(:));
+                        zlim_min = min(D(:));
+                    end
+                    h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);          
+                end
+            
+                drawnow                 % Update plot
+                frame = getframe(gcf);
+                writeVideo(v, frame);
+        
+            end
+            
+            close(v)
+        
+            if Plot_Type == 4
+                Plot_Type = Plot_TypeBackup; %Revert
+            end
+        
+            % Write Note.txt in SaveDirectory
+            noteFile = fullfile(SaveDirectory, 'Note.txt');
+            t_max = max(t);
+            timestamp = datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss');
+        
+            fid = fopen(noteFile, 'w');
+            fprintf(fid, 'Plots created with data up to t = %.3f at %s\n', t_max, char(timestamp));
+            fclose(fid);
+            
         end
-
-    
-        % Write Note.txt in SaveDirectory
-        noteFile = fullfile(SaveDirectory, 'Note.txt');
-        t_max = max(t);
-        timestamp = datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss');
-    
-        fid = fopen(noteFile, 'w');
-        fprintf(fid, 'Plots created with data up to t = %.3f at %s\n', t_max, char(timestamp));
-        fclose(fid);
-    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
-        if QLoop == true
-            close
-        end
-    end
-    %%%%%%%QUANTSTEPPINGIMPLEMENTATION
-
-elseif Plt_mode == 2
-    i = Min_snapno; %Assuming we start at first snapshot.
-    pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
-    if pdat.PSFlag == 1
-        Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
-        Plot_Type = Config.PSPlot_Type;
-    end
-    if pdat.AbFlag == 1
-        quitprotocol()
-        %If aborted, then skip over this step.
-        return;
-    end
-    if Cust_Lim == true
-        zlim_max = Upper_Lim;
-        zlim_min = Lower_Lim;
-    else
-        zlim_max = max(pdat.f(:));
-        zlim_min = min(pdat.f(:));
-    end
-    
-    if Custom_HVLimits == true
-        HLims = CustomHLims;
-        VLims = CustomVLims;
-    else
-        HLims = [pdat.Hdat(1),pdat.Hdat(end)];
-        VLims = [pdat.Vdat(1),pdat.Vdat(end)];
-    end
-
-    %Multi-snapshot animation mode
-    if VM == 1
-        fname = fullfile(SaveDirectory,[pdat.pltname,'.mp4']);
-        v = VideoWriter(fname, 'MPEG-4');    
-    elseif VM == 2
-        fname = fullfile(SaveDirectory,[pdat.pltname,'.avi']);
-        v = VideoWriter(fname, 'Motion JPEG AVI');
-    end
-    v.FrameRate = FPS;
-    open(v)
-
-
-    if Plot_Type == 1
-        %Surface plot
-        if zlim_min < 0
-            zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
-        elseif zlim_min >= 0
-            zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
-        end
-        if zlim_max > 0
-            zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
-        elseif zlim_max <= 0
-            zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
-        end
-        h = SPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,[zlim_min_buffer,zlim_max_buffer],[zlim_min,zlim_max],SSDatScale);
-    elseif Plot_Type == 2
-        %Contour plot
-        figure;
-        h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
-    elseif Plot_Type == 3
-        %Image plot
-        figure;
-        h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
-    elseif Plot_Type == 4
-        %Scatter plot (power spectrum only)
-        figure
-        h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
-    end
-
-    drawnow                 % Update plot
-    frame = getframe(gcf);
-    writeVideo(v, frame);
-
-    for i = SnapsVec(2:end)
-        pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
-        if pdat.AbFlag == 1
+        if ismember(Plt_mode,[0,1,2,3]) == false
+            disp('Incorrect input for plot mode. Aborting.')
             quitprotocol()
-            break;
         end
-        D = pdat.f;
-        if Plot_Type == 1
-            set(h, 'ZData', D);  % Update surface data0    
-            title(pdat.ttle,'Interpreter','latex')
-            if Lim_Adaptive == true
-                zlim_max = max(D(:));
-                zlim_min = min(D(:));
-            end
-            if zlim_min < 0
-                zlim_min_buffer = (1 + Limit_Tol)*zlim_min;
-            elseif zlim_min > 0
-                zlim_min_buffer = (1 - Limit_Tol)*zlim_min;
-            end
-            if zlim_max > 0
-                zlim_max_buffer = (1 + Limit_Tol)*zlim_max;
-            elseif zlim_max < 0
-                zlim_max_buffer = (1 - Limit_Tol)*zlim_max;
-            end
-            zlim([zlim_min_buffer,zlim_max_buffer])
-            clim([zlim_min,zlim_max])
-        elseif Plot_Type == 2
-            if Lim_Adaptive == true
-                zlim_max = max(D(:));
-                zlim_min = min(D(:));
-            end
-            h = CPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
-        elseif Plot_Type == 3
-            if Lim_Adaptive == true
-                zlim_max = max(D(:));
-                zlim_min = min(D(:));
-            end
-            h = IPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
-        elseif Plot_Type == 4
-            if Lim_Adaptive == true
-                zlim_max = max(D(:));
-                zlim_min = min(D(:));
-            end
-            h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);          
-        end
-    
-        drawnow                 % Update plot
-        frame = getframe(gcf);
-        writeVideo(v, frame);
-
     end
-    
-    close(v)
-
-    if Plot_Type == 4
-        Plot_Type = Plot_TypeBackup; %Revert
-    end
-
-    % Write Note.txt in SaveDirectory
-    noteFile = fullfile(SaveDirectory, 'Note.txt');
-    t_max = max(t);
-    timestamp = datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss');
-
-    fid = fopen(noteFile, 'w');
-    fprintf(fid, 'Plots created with data up to t = %.3f at %s\n', t_max, char(timestamp));
-    fclose(fid);
-
-else
-    disp('Incorrect input for plot mode. Aborting.')
-    quitprotocol()
 end
 
 
-
-
-%OLD SNAPTIME CODE. NOT NEEEDED ANYMORE.
-% %% Check Snapshots For Linear Behaviour:
-% if SnapTime_Flag == 1
-%     %This code plots a log plot of max(uz) to show the point at which linear
-%     %behaviour sets in. When it does, the plot should be a straight line. We
-%     %then choose a time value for which the line is straight and then check the
-%     %SnapTimes.txt file to convert the value of t (or the nearest value to it)
-%     %to the corresponding snapshot number which we can then use for the EF
-%     %extraction.
-%     disp('Producing snapshot list and log(wmax) plot to help determine linear regime.')
-% 
-%     NSNAPS = length(SnapsVec);
-%     STArray = zeros(2,NSNAPS); %Snapshot Times Array
-%     
-%     j = 1;
-%     for i = SnapsVec
-%         if i < 10
-%             Dat = fullfile(DataDirectory,['T16_00',num2str(i),'.nc']);
-%         elseif i < 100
-%             Dat = fullfile(DataDirectory,['T16_0',num2str(i),'.nc']);
-%         else
-%             Dat = fullfile(DataDirectory,['T16_',num2str(i),'.nc']);
-%         end
-%     
-%         STArray(1,j) = i; %Snapshot number
-%         STArray(2,j) = ncread(Dat,'time'); %Time of snapshot
-%         j = j + 1;
-%     end
-%     
-%     %disp(STArray) %Displays the array. Off by default but can be turned on by uncommenting.
-%     
-%     writematrix(STArray',fullfile(SaveDirectory,'SnapTimes.txt'),'Delimiter',';');  
-%     
-%     % Plot time series to check where linear phase lies
-%     TSPlot(1,'log_max_uz','$t$','$log(max(u_z))$',ncread(Summ,'time'),log(ncread(Summ,'wmax')),SaveDirectory,PNG_flag,'linear');
-% end
 
 %% EF Extraction
 if EF_Flag == 1
@@ -1046,19 +1000,20 @@ if EF_Flag == 1
     EF_Ex(DataDirectory,SaveDirectory,NRKDirectory,EFSnapNo,SnapsVec,1,WN_Mode,Lin_Dep_Time,EFMod_Flag);
 elseif EF_Flag == 2
     disp('Beginning dispersion relation extraction.')
-    EFGen = true; %Manually Change! Generate all EFs too so we may use them in NRK
-    PSAmp = 0.01; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
+    EFGen = Config.EFGen;
+    PSAmp = Config.PSAmp;
     DRCalc(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Lin_Dep_Time,CM,Parameters,EFGen,BGFT,PSAmp)
 end
 
 
-%% EMF Extraction
-if EMF_Flag == 0
-    %Do nothing
-else
-    disp('Beginning EMF calculation.')
-    EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag,Parameters,BGFT);
-end
+% %% EMF Extraction
+%Obsolete now!!! (As of 16th April 2026)
+% if EMF_Flag == 0
+%     %Do nothing
+% else
+%     disp('Beginning EMF calculation.')
+%     EMF_Ex(DataDirectory,SaveDirectory,EFSnapNo,SnapsVec,1,Cont_No,EMF_Flag,Parameters,BGFT);
+% end
 
 
 %% 3D Flow Tracer Particle Animation

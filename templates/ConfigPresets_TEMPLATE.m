@@ -30,7 +30,7 @@ classdef ConfigPresets
                                         %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
         
             %Snapshot Plotting Configuration:
-                Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
+                Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
                 Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
                 PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
                 
@@ -40,6 +40,7 @@ classdef ConfigPresets
                 %too):
                 Upper_Limit = 1;  %Upper custom limit in z
                 Lower_Limit = 0; %Lower custom limit in z
+                Limit_Tol = 0.01;   %Extra tolerance on zlim bounds to add a little more space around boundaries. (Cannot be bigger than 1!)
         
                 %For Plot_Type = 1 (Surface plotting):
                 Plot_View = [40,10];   %View of surface plots. [Options: 2 = 2D top-down view, 3 = 3D angled view from default position, [azimuth, elevation] -- gives specific 3D viewing angles]
@@ -50,7 +51,7 @@ classdef ConfigPresets
                 %For Plot_Mode = 1 (Single snapshot plotting):
                 Snap_No = 1;    %Number of snapshot to plot. Enter a time if ReadTimes = true.
             
-                %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
+                %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, etc (i.e. anything that needs a series of snapshots):
                 Snap_Array = 1:1:2;   %Array of snapshots used. %If ReadTimes = true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]. Else, use the form Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
                 AllSnaps = true; SnapSpacing = 10; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
                 FPS = 10;   %Frames per second (FPS) of animation (default value is 30)
@@ -58,7 +59,7 @@ classdef ConfigPresets
         
         
                 %Plotted Quantity:
-                Quant = 'da';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
+                Quant = 'da';    %Quantity to plot. [Options: (Can provide as vector in the form {'Q1', 'Q2', ...}, or just use single quantities. Names defined as: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]. Note that if a vector is supplied, then all other settings pertaining to snapshot plotting will be the same for all plots.
                 HC = 'y';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
                 VC = 'z';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
                 Fixed_Coord_Index = 1; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
@@ -86,9 +87,10 @@ classdef ConfigPresets
             Linear_Departure_Time = 100;    %The value of t which we assign as the end of the linear phase. (Used in time-averaging integration for EV extraction).
             Wavenumber_Mode = 1;    %Method for obtaining wavenumbers for EF extraction. [Options: 0 -- Assume kx = 2pi/Lx, ky = 2pi/Ly, 1 -- Calculate wavenumbers via Fourier transforms (useful for boxes larger than 1 wavelength), 2 -- Manually define values for kx and ky)
             NRKData = 'NoNRK'; %Configuration of MRI NRK data (for NRK directory). [Options: '00Deg', '30Deg', '60Deg', 'NoNRK' (turns NRK data off), 'Autom' (automatically chooses the correct data based on phi)]
+                %For EF_EV_Flag = 2:
+                EFGen = true; %Generate all EFs too so we may use them in NRK
+                PSAmp = 0.01; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
         
-            %EMF Flag:
-            EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
         
             %3D Flow/ Field Streamlines Plotting Configuration:
             %Uses the same SnapsVec array as normal snapshot plotting. Also uses
@@ -170,7 +172,9 @@ classdef ConfigPresets
         Config.AllSnaps = AllSnaps;
         Config.SnapSpacing = SnapSpacing;
         
-        Config.EMF_Flag = EMF_Flag;
+        %%EMF Flag: (EMF obsolete now as custom time series can take care of it)
+        %EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
+        Config.EMF_Flag = 0;
         
         Config.Lin_Dep_Time = Linear_Departure_Time;
         
@@ -211,6 +215,10 @@ classdef ConfigPresets
         Config.StreamDims = StreamDims;
         
         Config.ReadTimes = ReadTimes;
+        
+        Config.EFGen = EFGen;
+        Config.PSAmp = PSAmp;
+        Config.Limit_Tol = Limit_Tol;
         end
         
         function Config = ConfigPreset2()
@@ -243,7 +251,7 @@ classdef ConfigPresets
                                         %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
         
             %Snapshot Plotting Configuration:
-                Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
+                Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
                 Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
                 PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
                 
@@ -253,6 +261,7 @@ classdef ConfigPresets
                 %too):
                 Upper_Limit = 1;  %Upper custom limit in z
                 Lower_Limit = 0; %Lower custom limit in z
+                Limit_Tol = 0.01;   %Extra tolerance on zlim bounds to add a little more space around boundaries. (Cannot be bigger than 1!)
         
                 %For Plot_Type = 1 (Surface plotting):
                 Plot_View = [40,10];   %View of surface plots. [Options: 2 = 2D top-down view, 3 = 3D angled view from default position, [azimuth, elevation] -- gives specific 3D viewing angles]
@@ -263,7 +272,7 @@ classdef ConfigPresets
                 %For Plot_Mode = 1 (Single snapshot plotting):
                 Snap_No = 1;    %Number of snapshot to plot. Enter a time if ReadTimes = true.
             
-                %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
+                %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, etc (i.e. anything that needs a series of snapshots):
                 Snap_Array = 1:1:2;   %Array of snapshots used. %If ReadTimes = true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]. Else, use the form Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
                 AllSnaps = true; SnapSpacing = 10; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
                 FPS = 10;   %Frames per second (FPS) of animation (default value is 30)
@@ -271,7 +280,7 @@ classdef ConfigPresets
         
         
                 %Plotted Quantity:
-                Quant = 'da';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
+                Quant = 'da';    %Quantity to plot. [Options: (Can provide as vector in the form {'Q1', 'Q2', ...}, or just use single quantities. Names defined as: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]. Note that if a vector is supplied, then all other settings pertaining to snapshot plotting will be the same for all plots.
                 HC = 'y';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
                 VC = 'z';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
                 Fixed_Coord_Index = 1; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
@@ -299,9 +308,10 @@ classdef ConfigPresets
             Linear_Departure_Time = 100;    %The value of t which we assign as the end of the linear phase. (Used in time-averaging integration for EV extraction).
             Wavenumber_Mode = 1;    %Method for obtaining wavenumbers for EF extraction. [Options: 0 -- Assume kx = 2pi/Lx, ky = 2pi/Ly, 1 -- Calculate wavenumbers via Fourier transforms (useful for boxes larger than 1 wavelength), 2 -- Manually define values for kx and ky)
             NRKData = 'NoNRK'; %Configuration of MRI NRK data (for NRK directory). [Options: '00Deg', '30Deg', '60Deg', 'NoNRK' (turns NRK data off), 'Autom' (automatically chooses the correct data based on phi)]
+                %For EF_EV_Flag = 2:
+                EFGen = true; %Generate all EFs too so we may use them in NRK
+                PSAmp = 0.01; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
         
-            %EMF Flag:
-            EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
         
             %3D Flow/ Field Streamlines Plotting Configuration:
             %Uses the same SnapsVec array as normal snapshot plotting. Also uses
@@ -383,7 +393,9 @@ classdef ConfigPresets
         Config.AllSnaps = AllSnaps;
         Config.SnapSpacing = SnapSpacing;
         
-        Config.EMF_Flag = EMF_Flag;
+        %%EMF Flag: (EMF obsolete now as custom time series can take care of it)
+        %EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
+        Config.EMF_Flag = 0;
         
         Config.Lin_Dep_Time = Linear_Departure_Time;
         
@@ -424,6 +436,10 @@ classdef ConfigPresets
         Config.StreamDims = StreamDims;
         
         Config.ReadTimes = ReadTimes;
+        
+        Config.EFGen = EFGen;
+        Config.PSAmp = PSAmp;
+        Config.Limit_Tol = Limit_Tol;
         end
         
         function Config = ConfigPreset3()
@@ -456,7 +472,7 @@ classdef ConfigPresets
                                         %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
         
             %Snapshot Plotting Configuration:
-                Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots]
+                Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
                 Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
                 PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
                 
@@ -466,6 +482,7 @@ classdef ConfigPresets
                 %too):
                 Upper_Limit = 1;  %Upper custom limit in z
                 Lower_Limit = 0; %Lower custom limit in z
+                Limit_Tol = 0.01;   %Extra tolerance on zlim bounds to add a little more space around boundaries. (Cannot be bigger than 1!)
         
                 %For Plot_Type = 1 (Surface plotting):
                 Plot_View = [40,10];   %View of surface plots. [Options: 2 = 2D top-down view, 3 = 3D angled view from default position, [azimuth, elevation] -- gives specific 3D viewing angles]
@@ -476,7 +493,7 @@ classdef ConfigPresets
                 %For Plot_Mode = 1 (Single snapshot plotting):
                 Snap_No = 1;    %Number of snapshot to plot. Enter a time if ReadTimes = true.
             
-                %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, EMF Extraction and custom time series:
+                %For Plot_Mode = 2 [Animated snapshot plotting], EV Extraction, etc (i.e. anything that needs a series of snapshots):
                 Snap_Array = 1:1:2;   %Array of snapshots used. %If ReadTimes = true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]. Else, use the form Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
                 AllSnaps = true; SnapSpacing = 2; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
                 FPS = 10;   %Frames per second (FPS) of animation (default value is 30)
@@ -484,7 +501,7 @@ classdef ConfigPresets
         
         
                 %Plotted Quantity:
-                Quant = 'w';    %Quantity to plot. [Options: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]
+                Quant = 'w';    %Quantity to plot. [Options: (Can provide as vector in the form {'Q1', 'Q2', ...}, or just use single quantities. Names defined as: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]. Note that if a vector is supplied, then all other settings pertaining to snapshot plotting will be the same for all plots.
                 HC = 'y';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
                 VC = 'z';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
                 Fixed_Coord_Index = 1; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
@@ -512,9 +529,10 @@ classdef ConfigPresets
             Linear_Departure_Time = 100;    %The value of t which we assign as the end of the linear phase. (Used in time-averaging integration for EV extraction).
             Wavenumber_Mode = 1;    %Method for obtaining wavenumbers for EF extraction. [Options: 0 -- Assume kx = 2pi/Lx, ky = 2pi/Ly, 1 -- Calculate wavenumbers via Fourier transforms (useful for boxes larger than 1 wavelength), 2 -- Manually define values for kx and ky)
             NRKData = 'NoNRK'; %Configuration of MRI NRK data (for NRK directory). [Options: '00Deg', '30Deg', '60Deg', 'NoNRK' (turns NRK data off), 'Autom' (automatically chooses the correct data based on phi)]
+                %For EF_EV_Flag = 2:
+                EFGen = true; %Generate all EFs too so we may use them in NRK
+                PSAmp = 0.01; %Power spectrum threshold amplitude. Modes in the normalised power spectrum below this value will be ignroed and treated as noise.
         
-            %EMF Flag:
-            EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
         
             %3D Flow/ Field Streamlines Plotting Configuration:
             %Uses the same SnapsVec array as normal snapshot plotting. Also uses
@@ -596,7 +614,9 @@ classdef ConfigPresets
         Config.AllSnaps = AllSnaps;
         Config.SnapSpacing = SnapSpacing;
         
-        Config.EMF_Flag = EMF_Flag;
+        %%EMF Flag: (EMF obsolete now as custom time series can take care of it)
+        %EMF_Flag = 0;   %Flag for turning EMF extraction on/ off. [Options: 0 = Off, 1 = Function of z and t only on, 2 = Function of t only on]. (Uses the same start & end snaps and number of countours as defined for snapshot plotting).
+        Config.EMF_Flag = 0;
         
         Config.Lin_Dep_Time = Linear_Departure_Time;
         
@@ -637,6 +657,10 @@ classdef ConfigPresets
         Config.StreamDims = StreamDims;
         
         Config.ReadTimes = ReadTimes;
+        
+        Config.EFGen = EFGen;
+        Config.PSAmp = PSAmp;
+        Config.Limit_Tol = Limit_Tol;
         end
 
     end

@@ -41,6 +41,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     Lx = max(x)+dx;    %Length of x domain
     Ly = max(y)+dy;    %Length of y domain
     Lz = max(z);    %Length of x domain
+    nx = length(x); ny = length(y); nz = length(z); %Number of grid points in each dimension
 
     
     
@@ -67,6 +68,10 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     %7 -- Volume average of Maxwell stress tensor zx component
     %8 -- xy average of F(Bx - A0)^2 as a function of z and t
     %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
+    %10.0 -- xy average of |EMF| over time
+    %10.1 -- xy average of EMF_x over time
+    %10.2 -- xy average of EMF_y over time
+    %10.3 -- xy average of EMF_x over time
 
 
     PF = floor(PresetFlag); PFVar = int16((PresetFlag - PF)*10);
@@ -80,7 +85,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
         %This is what is used when PresetFlag is 0 and hence no preset is being
         %used.
     
-        g = sqrt(F).*Bx; %4D function for time series plotting
+        g = ((Bx-A0)).^2; %4D function for time series plotting
     
     
         %Define which averaging integrals to perform: [Set to 0 or 1. At least two of
@@ -91,8 +96,8 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     
     
         %Define name and title of plot:
-        plt_name = 'Av_rtFBx_zt'; %Used for naming figure file
-        plt_label = '$\sqrt{F}\langle B_{x} \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
+        plt_name = 'HAv_BxPertsqrd_zt'; %Used for naming figure file
+        plt_label = '$\langle \delta B_{x}^{2} \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
 
 
 
@@ -129,7 +134,6 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Intz = 0;
                 plt_name = ['HAv_',plt_name1,'_zt'];
                 plt_label = ['$\langle$ ',plt_label1,' $\rangle_{xy} (z,t)$'];
-
             case 2
                 %Horizontally-averaged field
                 if PFVar == 0
@@ -186,8 +190,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Inty = 1;
                 Intz = 1;
                 plt_name = ['Av_',plt_name1,'sqrd_t'];
-                plt_label = ['$\langle$ ',plt_label1,' $\rangle (t)$'];
-            
+                plt_label = ['$\langle$ ',plt_label1,' $\rangle (t)$'];            
             case 4
                 %Evolution Equations (For Flow or Custom) RHS
                 %Note that we must not use Av as out BGFT here so we import
@@ -268,17 +271,13 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
 			        g = (F./rho).*Bz.*Par_z4(Bx,x,y,z);
 			        Tag = 'Lorentz_x';
 			        TTag = '$\frac{F}{\rho} B_z \frac{\partial B_x}{\partial z} (z,t)$';
-		        end
-            
-        
+                end
+
                 Intx = 1;
                 Inty = 1;
                 Intz = 0;
-            
-            
                 plt_name = Tag;
                 plt_label = TTag;
-
             case 5
                 %Specific angular momentum (space-time)
                 nx = length(x); ny = length(y); nz = length(z);
@@ -293,20 +292,12 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                         end
                     end
                 end
-                g = L; %Specific angular momentum
-            
-            
-                %Define which averaging integrals to perform: [Set to 0 or 1. At least two of
-                %these flags must be on (1)]
-                Intx = 1; %Average over x (0/1)
-                Inty = 1; %Average over y (0/1)
-                Intz = 0; %Average over z (0/1)
-            
-            
-                %Define name and title of plot:
-                plt_name = 'Av_SAM_z_t'; %Used for naming figure file
-                plt_label = '$\langle \ell \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
-
+                g = L;
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;      
+                plt_name = 'Av_SAM_z_t';
+                plt_label = '$\langle \ell \rangle_{xy} (z,t)$';
             case 6
                 %Reynolds - Maxwell Stress Tensor zx component
                 g = (rho.*uz.*(ux-U0)) - (F.*(Bz - C0).*(Bx-A0)); %<T_zx> = <R_zx> - <M_zx> < 0 for outward transport of angular momentum in our system.
@@ -339,7 +330,36 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Intz = 1;
                 plt_name = 'Amplified_Fx';
                 plt_label = '$F_{x} = \max(F B^{2}_{x}) (t)$';
-
+            case 10
+                %Horizontally-averaged EMF
+                [Ex,Ey,Ez] = Calc.crss(ux-U0,uy,uz,Bx-A0,By,Bz-C0);
+                if PFVar == 0
+                    %Magnitude of EMF
+                    g = sqrt(Ex.^2 + Ey.^2 + Ez.^2);
+                    plt_name1 = 'Abs_EMF';
+                    plt_label1 = '$|\mathbf{B}|$';                    
+                elseif PFVar == 1
+                    %x component
+                    g = Ex;
+                    plt_name1 = 'EMFx';
+                    plt_label1 = '$\varepsilon_{x}$';
+                elseif PFVar == 2
+                    %y component
+                    g = Ey;
+                    plt_name1 = 'EMFy';
+                    plt_label1 = '$\varepsilon_{y}$';           
+                elseif PFVar == 3
+                    %z component
+                    g = Ez;
+                    plt_name1 = 'EMFz';
+                    plt_label1 = '$\varepsilon_{z}$';
+                end
+                g = sqrt(F).*g;
+                Intx = 1;
+                Inty = 1;
+                Intz = 0;
+                plt_name = ['HAv_',plt_name1,'_zt'];
+                plt_label = ['$\langle$ ',plt_label1,' $\rangle_{xy} (z,t)$'];
         end
     end
 
