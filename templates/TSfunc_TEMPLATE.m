@@ -337,7 +337,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                     %Magnitude of EMF
                     g = sqrt(Ex.^2 + Ey.^2 + Ez.^2);
                     plt_name1 = 'Abs_EMF';
-                    plt_label1 = '$|\mathbf{B}|$';                    
+                    plt_label1 = '$|\mathbf{\varepsilon}|$';                    
                 elseif PFVar == 1
                     %x component
                     g = Ex;
