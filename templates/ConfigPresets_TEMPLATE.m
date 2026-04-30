@@ -77,8 +77,8 @@ classdef ConfigPresets
             CTS_DataScale = {'log','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
         
             %File Options:
-            Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
-            Figure_Mode = 1;    %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG]
+            Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux), 3 = Save as individual snapshots (not recommended for large numbers of snapshots)]
+            Figure_Mode = 1;     %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG, 2 = Saves as fig and data]
         
         
             %EF & EV Extraction Settings:
@@ -298,8 +298,8 @@ classdef ConfigPresets
             CTS_DataScale = {'linear','linear','log','linear','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
         
             %File Options:
-            Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
-            Figure_Mode = 1;    %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG]
+            Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux), 3 = Save as individual snapshots (not recommended for large numbers of snapshots)]
+            Figure_Mode = 1;     %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG, 2 = Saves as fig and data]
         
         
             %EF & EV Extraction Settings:
@@ -519,8 +519,8 @@ classdef ConfigPresets
             CTS_DataScale = {'linear','log','linear'}; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
         
             %File Options:
-            Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
-            Figure_Mode = 1;    %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG]
+            Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux), 3 = Save as individual snapshots (not recommended for large numbers of snapshots)]
+            Figure_Mode = 1;     %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG, 2 = Saves as fig and data]
         
         
             %EF & EV Extraction Settings:

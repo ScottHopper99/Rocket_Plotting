@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 21/04/2026 16:26
+%Last Updated: 30/04/2026 20:52
 
 
 %SETUP---------------------------------------------------------------------
@@ -299,12 +299,12 @@ end
 
 VM = Config.VM; %Video mode (1 -- MP4, 2 -- AVI)
 PNG_flag = Config.PNG_flag; %Turn PNG saving on/ off
-if VM ~= 1 && VM ~= 2
+if VM ~= 1 && VM ~= 2 && VM ~= 3
     disp('Invalid video mode option. Aborting.')
     quitprotocol()
     return;
 end
-if PNG_flag ~= 0 && PNG_flag ~= 1
+if PNG_flag ~= 0 && PNG_flag ~= 1 && PNG_flag ~= 2 
     disp('Invalid PNG saving flag. Aborting.')
     quitprotocol()
     return;
@@ -518,22 +518,7 @@ else
             hold on
             plot(tv,EK0_t,'DisplayName','Equilibrium $E_{K}$','LineStyle','--');
             hold off
-            switch TSDatScale
-                case 'log-log'
-                    set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    name = [name,'_loglogplt'];
-                
-                case 'log'
-                    set(gca,'YScale','log')
-                    ylab = ['$\log_{10}$ ',ylab];
-                    name = [name,'_logplt'];
-                
-                case 'linear'
-                    %Default so do nothing new                    
-                    set(gca,'YScale','linear')
-            end
+            %TSDatScale doesn't apply here for now (30th April 2026).
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{K}$','Interpreter','latex');
             legend('Interpreter','latex');
@@ -541,7 +526,16 @@ else
             savefig(fname)
             if PNG_flag == 1
                 exportgraphics(gcf, fullfile(SaveDirectory, 'EK.png'), 'Resolution', 300);  % High-quality PNG
-            end      
+            elseif PNG_flag == 2
+                EKPD.t = t;
+                EKPD.tv = tv;
+                EKPD.EK = EK; EKPD.EK_DisplayName = '$E_{K}(t)$'; EKPD.EK_LineStyle = '-';
+                EKPD.EK0_t = EK0_t; EKPD.EK0_DisplayName = 'Equilibrium $E_{K}$'; EKPD.EK0_LineStyle = '--';
+                EKPD.ylabel = '$E_{K}$';
+                EKPD.ylabel = '$t$';
+                EKPD.Interpreter = 'latex';
+                save(fullfile(SaveDirectory, 'EK.mat'), '-struct', 'EKPD', '-v7.3');
+            end
         end
 
         if EM_flag == 1
@@ -550,22 +544,7 @@ else
             hold on
             plot(tv,EM0_t,'DisplayName','Equilibrium $E_{M}$','LineStyle','--');
             hold off
-            switch TSDatScale
-                case 'log-log'
-                    set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    name = [name,'_loglogplt'];
-                
-                case 'log'
-                    set(gca,'YScale','log')
-                    ylab = ['$\log_{10}$ ',ylab];
-                    name = [name,'_logplt'];
-                
-                case 'linear'
-                    %Default so do nothing new                    
-                    set(gca,'YScale','linear')
-            end
+            %TSDatScale doesn't apply here for now (30th April 2026).
             xlabel('$t$','Interpreter','latex');
             ylabel('$E_{M}$','Interpreter','latex');
             legend('Interpreter','latex');
@@ -573,7 +552,16 @@ else
             savefig(fname)
             if PNG_flag == 1
                 exportgraphics(gcf, fullfile(SaveDirectory, 'EM.png'), 'Resolution', 300);  % High-quality PNG
-            end      
+            elseif PNG_flag == 2
+                EMPD.t = t;
+                EMPD.tv = tv;
+                EMPD.EM = EM; EMPD.EM_DisplayName = '$E_{M}(t)$'; EMPD.EM_LineStyle = '-';
+                EMPD.EM0_t = EK0_t; EMPD.EM0_DisplayName = 'Equilibrium $E_{M}$'; EMPD.EM0_LineStyle = '--';
+                EMPD.ylabel = '$E_{M}$';
+                EMPD.ylabel = '$t$';
+                EMPD.Interpreter = 'latex';
+                save(fullfile(SaveDirectory, 'EM.mat'), '-struct', 'EMPD', '-v7.3');
+            end     
         end
     else
         TSPlot(EK_flag,'EK','$t$','$E_{K}$',t,EK,SaveDirectory,PNG_flag,TSDatScale);
@@ -653,7 +641,9 @@ if Cust_TS_Flag > 0
                     savefig(fname)
                     if PNG_flag == 1
 	                    exportgraphics(gcf, fullfile(SaveDirectory, [cust_plt_name,'_TimeDerivative.png']), 'Resolution', 300);  % High-quality PNG
-                    end  
+                    elseif PNG_flag == 2
+                        %Saving raw data unavailable for CustTS deriv plots (as of 30th April 2026).
+                    end
                 end
         
                 %Time Average:
@@ -754,9 +744,11 @@ if Cust_TS_Flag > 0
                 end
 		        hold off
 		        savefig(fullfile(SaveDirectory,[fname,'.fig']));
-		        if PNG_flag == 1
-			        exportgraphics(gcf, fullfile(SaveDirectory,[fname,'.png']), 'Resolution', 300);  % High-quality PNG
-		        end        
+                if PNG_flag == 1
+                    exportgraphics(gcf, fullfile(SaveDirectory,[fname,'.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    %Saving raw data unavailable for Cust_TS_Flag = 3 (as of 30th April 2026).
+                end
             else
                 disp('Cust_TS_Flag = 3 cannot be used for 1D plots of a variable against time only.')
             end
@@ -875,15 +867,28 @@ if Plt_mode > 0
             end
         
             %Multi-snapshot animation mode
-            if VM == 1
-                fname = fullfile(SaveDirectory,[pdat.pltname,'.mp4']);
-                v = VideoWriter(fname, 'MPEG-4');    
-            elseif VM == 2
-                fname = fullfile(SaveDirectory,[pdat.pltname,'.avi']);
-                v = VideoWriter(fname, 'Motion JPEG AVI');
+            if VM == 3
+                %Writing individual frames as images
+                disp('Writing individual movie frames as single images/ data files. Do not use for large numbers of snapshots.')
+                SnapFigDir = fullfile(SaveDirectory,[pdat.pltname,'_Frames']);
+                if exist(SnapFigDir,'dir')
+                    disp([SnapFigDir,' already exists. Deleting it and producing a new one.'])
+                    % Delete folder and all its contents
+                    rmdir(SnapFigDir, 's'); 
+                end
+                mkdir(fullfile(SaveDirectory,[pdat.pltname,'_Frames']));
+                Frm = 1;
+            else
+                if VM == 1
+                    fname = fullfile(SaveDirectory,[pdat.pltname,'.mp4']);
+                    v = VideoWriter(fname, 'MPEG-4');    
+                elseif VM == 2
+                    fname = fullfile(SaveDirectory,[pdat.pltname,'.avi']);
+                    v = VideoWriter(fname, 'Motion JPEG AVI');
+                end
+                v.FrameRate = FPS;
+                open(v)
             end
-            v.FrameRate = FPS;
-            open(v)
         
         
             if Plot_Type == 1
@@ -914,8 +919,10 @@ if Plt_mode > 0
             end
         
             drawnow                 % Update plot
-            frame = getframe(gcf);
-            writeVideo(v, frame);
+            if VM ~= 3
+                frame = getframe(gcf);
+                writeVideo(v, frame);
+            end
         
             for i = SnapsVec(2:end)
                 pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
@@ -964,12 +971,42 @@ if Plt_mode > 0
                 end
             
                 drawnow                 % Update plot
-                frame = getframe(gcf);
-                writeVideo(v, frame);
+
+                if VM == 3
+                    j = find(SnapsVec == i);
+                    if mod(j,FPS) == 0
+                        fname = fullfile(SnapFigDir,[string(pdat.pltname) + "_Fr" + Frm + '_Snap' + num2str(i) + ".fig"]);
+                        savefig(fname) %Save as .fig file
+                        if PNG_flag == 1
+	                        %Save as .png file too
+                            exportgraphics(gcf, fullfile(SnapFigDir,[string(pdat.pltname) + "_Fr" + Frm + '_Snap' + num2str(i) + ".png"]), 'Resolution', 300);  % High-quality PNG
+                        elseif PNG_flag == 2
+                            %Save as .mat file too
+                            MovPD.pdat = pdat;
+                            MovPD.Plt_mode = Plt_mode;
+                            MovPD.Cont_No = Cont_No;
+                            MovPD.HLims = HLims;
+                            MovPD.VLims = VLims;
+                            MovPD.zlim_min = zlim_min; PD.zlim_max = zlim_max;
+                            MovPD.SSDatScale = SSDatScale;
+                            MovPD.CLims = [zlim_min,zlim_max];
+                            MovPD.Limit_Tol = Limit_Tol;
+                            MovPD.View_index = View_index;
+                            MovPD.ReplotFunc = 'Mov';
+                            save(fullfile(SnapFigDir,[string(pdat.pltname) + "_Fr" + Frm + '_Snap' + num2str(i) + ".mat"]), '-struct', 'MovPD', '-v7.3'); 
+                        end
+                        Frm = Frm + 1; %Increment frame number
+                    end
+                else
+                    frame = getframe(gcf);
+                    writeVideo(v, frame);
+                end
         
             end
             
-            close(v)
+            if VM ~= 3
+                close(v)
+            end
         
             if Plot_Type == 4
                 Plot_Type = Plot_TypeBackup; %Revert
@@ -1055,14 +1092,22 @@ if StreamFlag == 1 || StreamFlag == 2
 
     % Video Setup
     if StreamFlag == 1; fn0 = 'Flow'; elseif StreamFlag == 2; fn0 = 'Field'; end
-    if VM == 1
-        fname = fullfile(SaveDirectory,[fn0,Tag,'3DStream.mp4']);
-        v = VideoWriter(fname, 'MPEG-4');    
-    elseif VM == 2
-        fname = fullfile(SaveDirectory,[fn0,Tag,'3DStream.avi']);
-        v = VideoWriter(fname, 'Motion JPEG AVI');
+    if VM == 3
+        %Writing individual frames as images
+        mkdir(fullfile(SaveDirectory,[fn0,Tag,'_Frames']));
+        SnapFigDir = fullfile(SaveDirectory,[fn0,Tag,'_Frames']);
+        Frm = 1;
+    else
+        if VM == 1
+            fname = fullfile(SaveDirectory,[fn0,Tag,'.mp4']);
+            v = VideoWriter(fname, 'MPEG-4');    
+        elseif VM == 2
+            fname = fullfile(SaveDirectory,[fn0,Tag,'.avi']);
+            v = VideoWriter(fname, 'Motion JPEG AVI');
+        end
+        v.FrameRate = FPS;
+        open(v)
     end
-    v.FrameRate = FPS; open(v);
 
     nS = Config.NS;   % seeds per dimension
     [sx, sy, sz] = ndgrid(linspace(0,max(x),nS), linspace(0,max(y),nS), linspace(0,max(z),nS));
@@ -1151,10 +1196,26 @@ if StreamFlag == 1 || StreamFlag == 2
 
         t_handle.String = [pttl,': ',sprintf('$t = $ %.4f', t)];
         drawnow;
-        writeVideo(v, getframe(fig));
+        
+        if VM ~= 3
+            writeVideo(v, getframe(fig));
+        else
+            j = find(SnapsVec == i);
+            if mod(j,FPS) == 0
+                fname = fullfile(SnapFigDir,[fn0,Tag,'_Fr',num2str(Frm),'_Snap',num2str(i).fig']);
+                savefig(fname) %Save as .fig file
+                if PNG_flag == 1
+                    %Save as .png file too
+                    exportgraphics(gcf, fullfile(SnapFigDir,[fn0,Tag,'_Fr',num2str(Frm),'_Snap',num2str(i),'.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    %Saving raw data unavailable for streamline plotting (as of 30th April 2026).
+                end
+                Frm = Frm + 1; %Increment frame number
+            end
+        end
     end
 
-    close(v);
+    if VM ~= 3; close(v); end
 end
 
 

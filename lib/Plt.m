@@ -3,7 +3,7 @@ classdef Plt
     methods (Static)
     %-----------------
         %% Surface Plotting Function
-        function SP = SPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,View_index,PNG_flag,HLims,VLims,ZLims,CLims,DS)
+        function SP = SPPlot(CM,f,Hdat,Vdat,xlab0,ylab0,ttle0,pltname0,SaveDir,Plt_mode,View_index,PNG_flag,HLims,VLims,ZLims,CLims,DS)
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
@@ -19,21 +19,24 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ZScale','log','YScale','log','XScale','log','ColorScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_log3plt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    pltname = [pltname,'_loglogplt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ZScale','log','ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_logplt'];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_logplt'];
                 case 'linear'
-                    %Default so do nothing new                    
+                    %Default so do nothing new     
+                    pltname = pltname0;
+                    xlab = xlab0; ylab = ylab0;
+                    ttle = ttle0;
             end
             if abs(ZLims(end) - ZLims(1)) > 0
                 zlim(ZLims)
@@ -53,17 +56,35 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             if Plt_mode == 1
-                fname = fullfile(SaveDirectory, [pltname,'_sp.fig']); %_sp means it is a surface plot
+                fname = fullfile(SaveDir, [pltname,'_sp.fig']); %_sp means it is a surface plot
                 savefig(fname)
                 if PNG_flag == 1
-	                exportgraphics(gcf, fullfile(SaveDirectory, [pltname,'_sp.png']), 'Resolution', 300);  % High-quality PNG
+	                exportgraphics(gcf, fullfile(SaveDir, [pltname,'_sp.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    PD.Hdat = Hdat;
+                    PD.Vdat = Vdat;
+                    PD.f = f;
+                    PD.xlab0 = xlab0;
+                    PD.ylab0 = ylab0;
+                    PD.CLims = CLims;
+                    PD.ZLims = ZLims;
+                    PD.HLims = HLims;
+                    PD.VLims = VLims;
+                    PD.ttle0 = ttle0;
+                    PD.DS = DS;
+                    PD.CM = CM;
+                    PD.pltname0 = pltname0;
+                    PD.Plt_mode = Plt_mode;
+                    PD.View_index = View_index;
+                    PD.ReplotFunc = 'SPPlot';
+                    save(fullfile(SaveDir, [pltname,'_sp.mat']), '-struct', 'PD', '-v7.3');
                 end
             end
         end
         
         
         %% Contour Plotting Function
-        function CP = CPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
+        function CP = CPPlot(CM,f,Hdat,Vdat,xlab0,ylab0,ttle0,pltname0,SaveDir,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
@@ -78,21 +99,24 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ColorScale','log','YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_log3plt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    pltname = [pltname,'_loglogplt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_logplt'];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_logplt'];
                 case 'linear'
-                    %Default so do nothing new                    
+                    %Default so do nothing new      
+                    pltname = pltname0;
+                    xlab = xlab0; ylab = ylab0;
+                    ttle = ttle0;
             end
             if abs(CLims(end) - CLims(1)) > 0
                 colorbar
@@ -106,17 +130,34 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             if Plt_mode == 1
-                fname = fullfile(SaveDirectory, [pltname,'_cp.fig']); %_cp means it is a contour plot
+                fname = fullfile(SaveDir, [pltname,'_cp.fig']); %_cp means it is a contour plot
                 savefig(fname)
                 if PNG_flag == 1
-	                exportgraphics(gcf, fullfile(SaveDirectory, [pltname,'_cp.png']), 'Resolution', 300);  % High-quality PNG
+	                exportgraphics(gcf, fullfile(SaveDir, [pltname,'_cp.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    PD.Hdat = Hdat;
+                    PD.Vdat = Vdat;
+                    PD.f = f;
+                    PD.xlab0 = xlab0;
+                    PD.ylab0 = ylab0;
+                    PD.CLims = CLims;
+                    PD.HLims = HLims;
+                    PD.VLims = VLims;
+                    PD.ttle0 = ttle0;
+                    PD.DS = DS;
+                    PD.CM = CM;
+                    PD.Cont_No = Cont_No;
+                    PD.pltname0 = pltname0;
+                    PD.Plt_mode = Plt_mode;
+                    PD.ReplotFunc = 'CPPlot';
+                    save(fullfile(SaveDir, [pltname,'_cp.mat']), '-struct', 'PD', '-v7.3');
                 end
             end
         end
         
         
         %% Image Plotting Function
-        function IP = IPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,PNG_flag,HLims,VLims,CLims,DS)
+        function IP = IPPlot(CM,f,Hdat,Vdat,xlab0,ylab0,ttle0,pltname0,SaveDir,Plt_mode,PNG_flag,HLims,VLims,CLims,DS)
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
@@ -131,21 +172,24 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ColorScale','log','YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_log3plt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    pltname = [pltname,'_loglogplt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_logplt'];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_logplt'];
                 case 'linear'
-                    %Default so do nothing new                    
+                    %Default so do nothing new  
+                    pltname = pltname0;
+                    xlab = xlab0; ylab = ylab0;
+                    ttle = ttle0;
             end
             if abs(CLims(end) - CLims(1)) > 0
                 colorbar
@@ -159,16 +203,33 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             if Plt_mode == 1
-                fname = fullfile(SaveDirectory, [pltname,'_ip.fig']); %_ip means it is an image plot
+                fname = fullfile(SaveDir, [pltname,'_ip.fig']); %_ip means it is an image plot
                 savefig(fname)
                 if PNG_flag == 1
-	                exportgraphics(gcf, fullfile(SaveDirectory, [pltname,'_ip.png']), 'Resolution', 300);  % High-quality PNG
+	                exportgraphics(gcf, fullfile(SaveDir, [pltname,'_ip.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    PD.Hdat = Hdat;
+                    PD.Vdat = Vdat;
+                    PD.f = f;
+                    PD.xlab0 = xlab0;
+                    PD.ylab0 = ylab0;
+                    PD.CLims = CLims;
+                    PD.HLims = HLims;
+                    PD.VLims = VLims;
+                    PD.ttle0 = ttle0;
+                    PD.DS = DS;
+                    PD.CM = CM;
+                    PD.pltname0 = pltname0;
+                    PD.Plt_mode = Plt_mode;
+                    PD.ReplotFunc = 'IPPlot';
+                    save(fullfile(SaveDir, [pltname,'_ip.mat']), '-struct', 'PD', '-v7.3');
                 end
+
             end
         end
 
         %% Scatter Plotting Function
-        function ScP = ScPPlot(CM,f,Hdat,Vdat,xlab,ylab,ttle,pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
+        function ScP = ScPPlot(CM,f,Hdat,Vdat,xlab0,ylab0,ttle0,pltname0,SaveDir,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
@@ -188,21 +249,24 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ColorScale','log','YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_log3plt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab];
-                    ylab = ['$\log_{10}$ ',ylab];
-                    pltname = [pltname,'_loglogplt'];
+                    xlab = ['$\log_{10}$ ',xlab0];
+                    ylab = ['$\log_{10}$ ',ylab0];
+                    pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle];
-                    pltname = [pltname,'_logplt'];
+                    ttle = ['$\log_{10}$ ',ttle0];
+                    pltname = [pltname0,'_logplt'];
                 case 'linear'
-                    %Default so do nothing new                    
+                    %Default so do nothing new   
+                    pltname = pltname0;
+                    xlab = xlab0; ylab = ylab0;
+                    ttle = ttle0;
             end
             if abs(CLims(end) - CLims(1)) > 0
                 colorbar
@@ -216,34 +280,53 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             if Plt_mode == 1
-                fname = fullfile(SaveDirectory, [pltname,'_scp.fig']); %_scp means it is a scatter plot
+                fname = fullfile(SaveDir, [pltname,'_scp.fig']); %_scp means it is a scatter plot
                 savefig(fname)
                 if PNG_flag == 1
-	                exportgraphics(gcf, fullfile(SaveDirectory, [pltname,'_scp.png']), 'Resolution', 300);  % High-quality PNG
+	                exportgraphics(gcf, fullfile(SaveDir, [pltname,'_scp.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    PD.Hdat = Hdat;
+                    PD.Vdat = Vdat;
+                    PD.f = f;
+                    PD.xlab0 = xlab0;
+                    PD.ylab0 = ylab0;
+                    PD.CLims = CLims;
+                    PD.HLims = HLims;
+                    PD.VLims = VLims;
+                    PD.ttle0 = ttle0;
+                    PD.DS = DS;
+                    PD.CM = CM;
+                    PD.Cont_No = Cont_No;
+                    PD.pltname0 = pltname0;
+                    PD.Plt_mode = Plt_mode;
+                    PD.ReplotFunc = 'ScPPlot';
+                    save(fullfile(SaveDir, [pltname,'_scp.mat']), '-struct', 'PD', '-v7.3');
                 end
             end
         end
 
         %% Time Series Plotting Function
-        function TS = TSPlot(flag,name,xlab,ylab,xdat,ydat,SaveDir,PNG_flag,DS)
+        function TS = TSPlot(flag,name0,xlab0,ylab0,xdat,ydat,SaveDir,PNG_flag,DS)
             if flag == 1
                 TS = figure;
                 plot(xdat,ydat)
                 switch DS
                     case 'log-log'
                         set(gca,'YScale','log','XScale','log')
-                        xlab = ['$\log_{10}$ ',xlab];
-                        ylab = ['$\log_{10}$ ',ylab];
-                        name = [name,'_loglogplt'];
+                        xlab = ['$\log_{10}$ ',xlab0];
+                        ylab = ['$\log_{10}$ ',ylab0];
+                        name = [name0,'_loglogplt'];
                     
                     case 'log'
                         set(gca,'YScale','log')
-                        ylab = ['$\log_{10}$ ',ylab];
-                        name = [name,'_logplt'];
+                        ylab = ['$\log_{10}$ ',ylab0];
+                        name = [name0,'_logplt'];
                     
                     case 'linear'
                         %Default so do nothing new                    
                         set(gca,'YScale','linear')
+                        name = name0;
+                        xlab = xlab0; ylab = ylab0;
                 end
                 xlabel(xlab,'Interpreter','latex')
                 ylabel(ylab,'Interpreter','latex')
@@ -251,6 +334,16 @@ classdef Plt
                 savefig(fname)
                 if PNG_flag == 1
 	                exportgraphics(gcf, fullfile(SaveDir, [name,'.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    PD.xdat = xdat;
+                    PD.ydat = ydat;
+                    PD.xlab0 = xlab0;
+                    PD.ylab0 = ylab0;
+                    PD.name0 = name0;
+                    PD.DS = DS;
+                    PD.flag = flag;
+                    PD.ReplotFunc = 'TSPlot';
+                    save(fullfile(SaveDir, [name,'.mat']), '-struct', 'PD', '-v7.3');
                 end        
             else
                 %Turned off. Do nothing.

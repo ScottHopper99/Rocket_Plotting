@@ -45,7 +45,7 @@ function Config = Configfile()
         Plot_View = [40,10];   %View of surface plots. [Options: 2 = 2D top-down view, 3 = 3D angled view from default position, [azimuth, elevation] -- gives specific 3D viewing angles]
             
         %For Plot_Type = 2 (Contour plotting):
-        Cont_No = 24;  %Number of contours in contour plot. (Also plays the role of the size of scatter points in a scatter plot if PSPlot_Type = 4 and a power spectrum is being produced).
+        Cont_No = 30;  %Number of contours in contour plot. (Also plays the role of the size of scatter points in a scatter plot if PSPlot_Type = 4 and a power spectrum is being produced).
         
         %For Plot_Mode = 1 (Single snapshot plotting):
         Snap_No = 1;    %Number of snapshot to plot. Enter a time if ReadTimes = true.
@@ -54,7 +54,7 @@ function Config = Configfile()
         Snap_Array = 1:1:2;   %Array of snapshots used. %If ReadTimes = true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]. Else, use the form Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
         AllSnaps = true; SnapSpacing = 1; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
         FPS = 10;   %Frames per second (FPS) of animation (default value is 30)
-        CM = 'jet'; %Colourmap [Options: 'jet', 'parula', 'turbo', etc (there are others too, so see the options MATLAB offers)]
+        CM = 'turbo'; %Colourmap [Options: 'jet', 'parula', 'turbo', etc (there are others too, so see the options MATLAB offers)]
 
 
         %Plotted Quantity:
@@ -76,8 +76,8 @@ function Config = Configfile()
     CTS_DataScale = 'linear'; %Custom time series plots. Provide a vector of the form {'scale', 'scale'} for multiple custom time series plots.
 
     %File Options:
-    Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux)]
-    Figure_Mode = 1;    %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG]
+    Video_Mode = 2; %Video file mode. [Options: 1 = Saves as MP4 (better for Windows), 2 = Saves as AVI (better for Linux), 3 = Save as individual snapshots (not recommended for large numbers of snapshots)]
+    Figure_Mode = 1;    %Figure file mode. [Options: 0 = Saves as fig, 1 = Saves as fig & PNG, 2 = Saves as fig and data]
 
 
     %EF & EV Extraction Settings:
