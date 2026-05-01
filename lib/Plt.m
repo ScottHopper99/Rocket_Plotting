@@ -327,7 +327,7 @@ classdef Plt
 
 
         %% Isosurface Plotting Function
-        function ISP = ISPPlot(CM,f,x,y,z,xlab,ylab,zlab,ttle,pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,CLims)
+        function ISP = ISPPlot(CM,f,x,y,z,xlab,ylab,zlab,ttle,pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,CLims,View_index)
             %No data scale or axis limits allowed for isosurface plots
             lb = min(CLims(:));
             ub = max(CLims(:));
@@ -342,6 +342,7 @@ classdef Plt
             end
             colorbar
             clim(CLims)
+            view(View_index);
 
             xlabel(ylab,'Interpreter','latex')
             ylabel(xlab,'Interpreter','latex')
