@@ -55,6 +55,10 @@ classdef Plt
             xlabel(xlab,'Interpreter','latex')
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
+            %Flip z if present
+            if strcmp(ylab0,'$z$')
+                set(gca,'YDir','reverse')
+            end
             if Plt_mode == 1
                 fname = fullfile(SaveDir, [pltname,'_sp.fig']); %_sp means it is a surface plot
                 savefig(fname)
@@ -129,6 +133,10 @@ classdef Plt
             xlabel(xlab,'Interpreter','latex')
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
+            %Flip z if present
+            if strcmp(ylab0,'$z$')
+                set(gca,'YDir','reverse')
+            end
             if Plt_mode == 1
                 fname = fullfile(SaveDir, [pltname,'_cp.fig']); %_cp means it is a contour plot
                 savefig(fname)
@@ -202,6 +210,10 @@ classdef Plt
             xlabel(xlab,'Interpreter','latex')
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
+            %Flip z if present
+            if strcmp(ylab0,'$z$')
+                set(gca,'YDir','reverse')
+            end
             if Plt_mode == 1
                 fname = fullfile(SaveDir, [pltname,'_ip.fig']); %_ip means it is an image plot
                 savefig(fname)
@@ -279,6 +291,10 @@ classdef Plt
             xlabel(xlab,'Interpreter','latex')
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
+            %Flip z if present
+            if strcmp(ylab0,'$z$')
+                set(gca,'YDir','reverse')
+            end
             if Plt_mode == 1
                 fname = fullfile(SaveDir, [pltname,'_scp.fig']); %_scp means it is a scatter plot
                 savefig(fname)
@@ -330,6 +346,10 @@ classdef Plt
                 end
                 xlabel(xlab,'Interpreter','latex')
                 ylabel(ylab,'Interpreter','latex')
+                %Flip z if present
+                if strcmp(ylab0,'$z$')
+                    set(gca,'YDir','reverse')
+                end
                 fname = fullfile(SaveDir,[name,'.fig']);
                 savefig(fname)
                 if PNG_flag == 1
