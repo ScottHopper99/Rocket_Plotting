@@ -340,6 +340,7 @@ classdef Plt
                 ISP = isosurface(y,x,z,f, cv(i));
                 hold on;
             end
+            hold off;
             colorbar
             clim(CLims)
             view(View_index);
