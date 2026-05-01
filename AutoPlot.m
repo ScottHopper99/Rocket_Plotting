@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 01/05/2026 16:55
+%Last Updated: 01/05/2026 17:03
 
 
 %SETUP---------------------------------------------------------------------
@@ -854,7 +854,7 @@ if Plt_mode > 0
             disp('Composing snapshot movie')
             i = Min_snapno; %Assuming we start at first snapshot.
             pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
-            if pdat.PSFlag == 1 || ISFlag == 1
+            if pdat.PSFlag == 1
                 Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
                 Plot_Type = Config.PSPlot_Type;
             end
@@ -1031,7 +1031,7 @@ if Plt_mode > 0
                 close(v)
             end
         
-            if Plot_Type == 4 || Plot_Type == 5
+            if Plot_Type == 4
                 Plot_Type = Plot_TypeBackup; %Revert
             end
         
