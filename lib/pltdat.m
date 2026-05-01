@@ -1,5 +1,5 @@
 %% Plotting Data Handling
-function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFlag,x,y,z)
+function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFlag,x,y,z,ISFlag)
     
     import Calc.*
 
@@ -55,6 +55,10 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     
     PSFlag = 0; %Power spectrum flag (used to distinguish if power spectrum is being used as it is a special case in this code).
 
+    if ISFlag == 1
+        %Cannot use coordinate averaging for isosurface plots.
+        AvFlag = 0;
+    end
     switch Plt_quantity
         case 'u'
             func = ux;
@@ -111,7 +115,10 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
             pltname0 = 'TPert';
         case 'ps'
             PSFlag = 1;
-
+            if ISFlag == 1
+                %Cannot use ISFlag = 1 when using ps
+                ISFlag = 0;
+            end
             PS = zeros(length(x),length(y),length(z));
             if AvFlag == 1 %Averaging for power spectrum is actually carried out here (unlike everything else)
                 f_xy = zeros(nx,ny);
@@ -401,6 +408,20 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         ylab = sprintf('$ %s $',V_coor);
     end
 
+    if ISFlag == 1
+        f = func;
+        Hdat = x;
+        Vdat = y;
+        zdat = z;
+        xlab = sprintf('$ %s $','x');
+        ylab = sprintf('$ %s $','y');
+        zlab = sprintf('$ %s $','z');
+        pltname = char(pltname0 + "_xyz");
+        ttle = sprintf('$%s(%s,%s,%s)$ at $t = %.3f$',funcname, 'x', 'y', 'z', ncread(Dat,'time'));
+    else
+        zdat = 0; %Not relevant
+        zlab = sprintf('$ %s $',''); %Not relevant
+    end
     
     pdat.f = f;
     pdat.Hdat = Hdat;
@@ -411,5 +432,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     pdat.pltname = pltname;
     pdat.AbFlag = AbFlag;
     pdat.PSFlag = PSFlag;
+    pdat.zdat = zdat;
+    pdat.zlab = zlab;
     
 end

@@ -325,6 +325,56 @@ classdef Plt
             end
         end
 
+
+        %% Isosurface Plotting Function
+        function ISP = ISPPlot(CM,f,x,y,z,xlab,ylab,zlab,ttle,pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,CLims)
+            %No data scale or axis limits allowed for isosurface plots
+            lb = min(CLims(:));
+            ub = max(CLims(:));
+
+            cutoff = 0; %Threshold on magnitude. Below this value, contours of either sign are ignored. Change manually for now. 0 by default.
+            cv = linspace(lb,ub,Cont_No);
+            cv(abs(cv)<cutoff) = [];
+            
+            for i = 1:length(cv)
+                ISP = isosurface(y,x,z,f, cv(i));
+                hold on;
+            end
+            colorbar
+            clim(CLims)
+
+            xlabel(ylab,'Interpreter','latex')
+            ylabel(xlab,'Interpreter','latex')
+            zlabel(zlab,'Interpreter','latex')
+            set(gca,'ZDir','reverse')
+            title(ttle,'Interpreter','latex')
+
+            colormap(CM)
+            if Plt_mode == 1
+                fname = fullfile(SaveDir, [pltname,'_isp.fig']); %_cp means it is a contour plot
+                savefig(fname)
+                if PNG_flag == 1
+	                exportgraphics(gcf, fullfile(SaveDir, [pltname,'_isp.png']), 'Resolution', 300);  % High-quality PNG
+                elseif PNG_flag == 2
+                    PD.x = x;
+                    PD.y = y;
+                    PD.z = z;
+                    PD.f = f;
+                    PD.xlab = xlab;
+                    PD.ylab = ylab;
+                    PD.zlab = zlab;
+                    PD.CLims = CLims;
+                    PD.ttle = ttle;
+                    PD.CM = CM;
+                    PD.cutoff = cutoff;
+                    PD.Cont_No = Cont_No;
+                    PD.pltname = pltname;
+                    PD.Plt_mode = Plt_mode;
+                    PD.ReplotFunc = 'ISPPlot';
+                    save(fullfile(SaveDir, [pltname,'_isp.mat']), '-struct', 'PD', '-v7.3');
+                end
+            end
+        end
         %% Time Series Plotting Function
         function TS = TSPlot(flag,name0,xlab0,ylab0,xdat,ydat,SaveDir,PNG_flag,DS)
             if flag == 1

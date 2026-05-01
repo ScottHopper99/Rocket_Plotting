@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 01/05/2026 11:57
+%Last Updated: 01/05/2026 16:31
 
 
 %SETUP---------------------------------------------------------------------
@@ -313,6 +313,7 @@ end
 
 
 Plot_Type = Config.Plot_Type; %Type of plot [surface (1), contour (2), image (3), scatter (4)]
+ISFlag = Config.ISFlag;
 
 
 Cont_No = Config.ContNo; %Number of contours for when Plot_Type = 2 (contour plots). Size of markers for when Plot_Type = 4 (scatter plots).
@@ -758,6 +759,9 @@ end
 
 %% Snapshot Plotting:
 Limit_Tol = Config.Limit_Tol;   %Extra tolerance on zlim bounds to add a little more space around boundaries. 
+if ISFlag == 1
+    Plot_Type = 5;
+end
 if Plt_mode > 0
     %Snapshot plotting is turned on in some form.
     disp('Beginning snapshot plotting.')
@@ -768,11 +772,16 @@ if Plt_mode > 0
     end
     for ip = 1:size(Pq,2)
         Plt_quantity = Pq{ip};
+        if strcmp(Plt_quantity,'ps') && ISFlag == 1
+            disp('Cannot use isosurfaces for power spectrum. Aborting.')
+            quitprotocol()
+            break;
+        end
         if Plt_mode == 1 || Plt_mode == 3
             %Single snapshot mode
                 disp('Plotting single snapshot')
                 i = Mode1_snapno;
-                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
                 if pdat.AbFlag == 1
                     quitprotocol()
                     break;
@@ -824,6 +833,10 @@ if Plt_mode > 0
                     figure
                     h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
                     Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
+                elseif Plot_Type == 5
+                    %Isosurface plot
+                    figure
+                    h = ISPPlot(CM,pdat.f,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
                 end
         
             
@@ -840,8 +853,8 @@ if Plt_mode > 0
         if Plt_mode == 2 || Plt_mode == 3
             disp('Composing snapshot movie')
             i = Min_snapno; %Assuming we start at first snapshot.
-            pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
-            if pdat.PSFlag == 1
+            pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
+            if pdat.PSFlag == 1 || ISFlag == 1
                 Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
                 Plot_Type = Config.PSPlot_Type;
             end
@@ -916,6 +929,10 @@ if Plt_mode > 0
                 %Scatter plot (power spectrum only)
                 figure
                 h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
+            elseif Plot_Type == 5
+                %Isosurface plot
+                figure
+                h = ISPPlot(CM,pdat.f,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
             end
         
             drawnow                 % Update plot
@@ -925,7 +942,7 @@ if Plt_mode > 0
             end
         
             for i = SnapsVec(2:end)
-                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z);
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
                 if pdat.AbFlag == 1
                     quitprotocol()
                     break;
@@ -968,6 +985,12 @@ if Plt_mode > 0
                         zlim_min = min(D(:));
                     end
                     h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);          
+                elseif Plot_Type == 5
+                    if Lim_Adaptive == true
+                        zlim_max = max(D(:));
+                        zlim_min = min(D(:));
+                    end
+                    h = ISPPlot(CM,pdat.f,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
                 end
             
                 drawnow                 % Update plot
@@ -1008,7 +1031,7 @@ if Plt_mode > 0
                 close(v)
             end
         
-            if Plot_Type == 4
+            if Plot_Type == 4 || Plot_Type == 5
                 Plot_Type = Plot_TypeBackup; %Revert
             end
         
