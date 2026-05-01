@@ -836,7 +836,7 @@ if Plt_mode > 0
                 elseif Plot_Type == 5
                     %Isosurface plot
                     figure
-                    h = ISPPlot(CM,pdat.f,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
+                    h = ISPPlot(CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
                 end
         
             
@@ -932,7 +932,7 @@ if Plt_mode > 0
             elseif Plot_Type == 5
                 %Isosurface plot
                 figure
-                h = ISPPlot(CM,pdat.f,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
+                h = ISPPlot(CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
             end
         
             drawnow                 % Update plot
