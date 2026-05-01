@@ -31,6 +31,7 @@ classdef Plt
                 case 'log'
                     set(gca,'ZScale','log','ColorScale','log')
                     ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
                     %Default so do nothing new     
@@ -115,6 +116,7 @@ classdef Plt
                 case 'log'
                     set(gca,'ColorScale','log')
                     ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
                     %Default so do nothing new      
@@ -192,6 +194,7 @@ classdef Plt
                 case 'log'
                     set(gca,'ColorScale','log')
                     ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
                     %Default so do nothing new  
@@ -273,6 +276,7 @@ classdef Plt
                 case 'log'
                     set(gca,'ColorScale','log')
                     ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
                     %Default so do nothing new   
@@ -335,6 +339,7 @@ classdef Plt
                     
                     case 'log'
                         set(gca,'YScale','log')
+                        xlab = xlab0;
                         ylab = ['$\log_{10}$ ',ylab0];
                         name = [name0,'_logplt'];
                     
