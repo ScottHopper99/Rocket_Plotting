@@ -56,7 +56,7 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             %Flip z if present
-            if strcmp(ylab0,'$z$')
+            if strcmp(ylab0,'$ z $')
                 set(gca,'YDir','reverse')
             end
             if Plt_mode == 1
@@ -134,7 +134,7 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             %Flip z if present
-            if strcmp(ylab0,'$z$')
+            if strcmp(ylab0,'$ z $')
                 set(gca,'YDir','reverse')
             end
             if Plt_mode == 1
@@ -211,7 +211,7 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             %Flip z if present
-            if strcmp(ylab0,'$z$')
+            if strcmp(ylab0,'$ z $')
                 set(gca,'YDir','reverse')
             end
             if Plt_mode == 1
@@ -292,7 +292,7 @@ classdef Plt
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
             %Flip z if present
-            if strcmp(ylab0,'$z$')
+            if strcmp(ylab0,'$ z $')
                 set(gca,'YDir','reverse')
             end
             if Plt_mode == 1
@@ -347,7 +347,7 @@ classdef Plt
                 xlabel(xlab,'Interpreter','latex')
                 ylabel(ylab,'Interpreter','latex')
                 %Flip z if present
-                if strcmp(ylab0,'$z$')
+                if strcmp(ylab0,'$ z $')
                     set(gca,'YDir','reverse')
                 end
                 fname = fullfile(SaveDir,[name,'.fig']);
