@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 01/05/2026 17:18
+%Last Updated: 01/05/2026 17:22
 
 
 %SETUP---------------------------------------------------------------------
@@ -789,6 +789,9 @@ if Plt_mode > 0
                 if Cust_Lim == true
                     zlim_max = Upper_Lim;
                     zlim_min = Lower_Lim;
+                elseif ISFlag == 1
+                    zlim_max = max(pdat.func(:));
+                    zlim_min = min(pdat.func(:));
                 else
                     zlim_max = max(pdat.f(:));
                     zlim_min = min(pdat.f(:));
@@ -866,6 +869,9 @@ if Plt_mode > 0
             if Cust_Lim == true
                 zlim_max = Upper_Lim;
                 zlim_min = Lower_Lim;
+            elseif ISFlag == 1
+                zlim_max = max(pdat.func(:));
+                zlim_min = min(pdat.func(:));
             else
                 zlim_max = max(pdat.f(:));
                 zlim_min = min(pdat.f(:));
