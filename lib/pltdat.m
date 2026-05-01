@@ -409,7 +409,6 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     end
 
     if ISFlag == 1
-        f = func;
         Hdat = x;
         Vdat = y;
         zdat = z;
@@ -424,6 +423,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     end
     
     pdat.f = f;
+    pdat.func = func;
     pdat.Hdat = Hdat;
     pdat.Vdat = Vdat;
     pdat.xlab = xlab;

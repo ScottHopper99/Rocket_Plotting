@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 01/05/2026 16:31
+%Last Updated: 01/05/2026 16:55
 
 
 %SETUP---------------------------------------------------------------------
@@ -987,10 +987,10 @@ if Plt_mode > 0
                     h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);          
                 elseif Plot_Type == 5
                     if Lim_Adaptive == true
-                        zlim_max = max(D(:));
-                        zlim_min = min(D(:));
+                        zlim_max = max(pdat.func(:));
+                        zlim_min = min(pdat.func(:));
                     end
-                    h = ISPPlot(CM,pdat.f,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
+                    h = ISPPlot(CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max]);
                 end
             
                 drawnow                 % Update plot
