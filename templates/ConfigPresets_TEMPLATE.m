@@ -101,6 +101,15 @@ classdef ConfigPresets
             StreamDims = [1,1,1]; %Flags for turning on (1)/ off (0) individual dimensions of the flow/ field in the plot. Takes the form [xFlag,yFlag,zFlag]. If xFlag = 0.5, then only the perturbation to ux/ Bx is plotted (i.e. background flow is removed). If StreamFlag is 2 (i.e. using field) then same applies to z component as we can have a background Bz in some simulations.
             %If Custom_HVLims used above, then they will also be applied here too.
             %They must therefore be for x and y only if they are being used.
+
+
+            %Isosurface Plotting Configuration:
+            ISFlag = 0; %Flag for turning isosurface plotting on (1)/ off (0)
+            %-- Isosurface plotting uses the quantity defined for Quant, but plots isosurfaces for all 3 spatial dimensions. 
+            %-- It also makes use of Cont_No to define the number of isosurfaces
+            %-- Uses the same snapshots provided for the SnapsVec (i.e. Snap_Array above)
+            %-- Will do a single plot or a movie depending on the settings chosen in Plot_Mode
+            %-- Replaces whatever snapshot plotting was being carried out already
          
             
         %% Data Directories
@@ -123,6 +132,8 @@ classdef ConfigPresets
         %% Collating all quantities here for parsing into main plotting code:
         %(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
         
+        Config.ISFlag = ISFlag;
+
         Config.DataDirectory = Data_Directory;
         Config.SaveDirectory = Save_Directory;
         Config.EK_flag = EK;
@@ -322,6 +333,15 @@ classdef ConfigPresets
             StreamDims = [1,1,1]; %Flags for turning on (1)/ off (0) individual dimensions of the flow/ field in the plot. Takes the form [xFlag,yFlag,zFlag]. If xFlag = 0.5, then only the perturbation to ux/ Bx is plotted (i.e. background flow is removed). If StreamFlag is 2 (i.e. using field) then same applies to z component as we can have a background Bz in some simulations.
             %If Custom_HVLims used above, then they will also be applied here too.
             %They must therefore be for x and y only if they are being used.
+
+
+            %Isosurface Plotting Configuration:
+            ISFlag = 0; %Flag for turning isosurface plotting on (1)/ off (0)
+            %-- Isosurface plotting uses the quantity defined for Quant, but plots isosurfaces for all 3 spatial dimensions. 
+            %-- It also makes use of Cont_No to define the number of isosurfaces
+            %-- Uses the same snapshots provided for the SnapsVec (i.e. Snap_Array above)
+            %-- Will do a single plot or a movie depending on the settings chosen in Plot_Mode
+            %-- Replaces whatever snapshot plotting was being carried out already
          
             
         %% Data Directories
@@ -343,6 +363,8 @@ classdef ConfigPresets
                            %Note that this doesn't work for the snap array when AllSnaps = true or when SnapTimes = 0.
         %% Collating all quantities here for parsing into main plotting code:
         %(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
+        
+        Config.ISFlag = ISFlag;
         
         Config.DataDirectory = Data_Directory;
         Config.SaveDirectory = Save_Directory;
@@ -543,6 +565,15 @@ classdef ConfigPresets
             StreamDims = [1,1,1]; %Flags for turning on (1)/ off (0) individual dimensions of the flow/ field in the plot. Takes the form [xFlag,yFlag,zFlag]. If xFlag = 0.5, then only the perturbation to ux/ Bx is plotted (i.e. background flow is removed). If StreamFlag is 2 (i.e. using field) then same applies to z component as we can have a background Bz in some simulations.
             %If Custom_HVLims used above, then they will also be applied here too.
             %They must therefore be for x and y only if they are being used.
+
+
+            %Isosurface Plotting Configuration:
+            ISFlag = 0; %Flag for turning isosurface plotting on (1)/ off (0)
+            %-- Isosurface plotting uses the quantity defined for Quant, but plots isosurfaces for all 3 spatial dimensions. 
+            %-- It also makes use of Cont_No to define the number of isosurfaces
+            %-- Uses the same snapshots provided for the SnapsVec (i.e. Snap_Array above)
+            %-- Will do a single plot or a movie depending on the settings chosen in Plot_Mode
+            %-- Replaces whatever snapshot plotting was being carried out already
          
             
         %% Data Directories
@@ -564,6 +595,8 @@ classdef ConfigPresets
                            %Note that this doesn't work for the snap array when AllSnaps = true or when SnapTimes = 0.
         %% Collating all quantities here for parsing into main plotting code:
         %(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
+        
+        Config.ISFlag = ISFlag;
         
         Config.DataDirectory = Data_Directory;
         Config.SaveDirectory = Save_Directory;

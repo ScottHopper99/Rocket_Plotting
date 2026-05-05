@@ -354,7 +354,6 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                     plt_name1 = 'EMFz';
                     plt_label1 = '$\varepsilon_{z}$';
                 end
-                g = sqrt(F).*g;
                 Intx = 1;
                 Inty = 1;
                 Intz = 0;
