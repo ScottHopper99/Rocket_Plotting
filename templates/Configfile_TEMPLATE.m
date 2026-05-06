@@ -104,8 +104,9 @@ function Config = Configfile()
 
     %Isosurface Plotting Configuration:
     ISFlag = 0; %Flag for turning isosurface plotting on (1)/ off (0)
+    ISCutoff = 0;%Threshold on magnitude of isosurface plot data shown. Below this value, isosurfaces of either sign are ignored. 0 by default.
     %-- Isosurface plotting uses the quantity defined for Quant, but plots isosurfaces for all 3 spatial dimensions. 
-    %-- It also makes use of Cont_No to define the number of isosurfaces
+    %-- It also makes use of Cont_No to define the number of isosurfaces. Limits defined by the same system as clims and zlims, with magnitude cutoff defined by ISCutoff.
     %-- Uses the same snapshots provided for the SnapsVec (i.e. Snap_Array above)
     %-- Will do a single plot or a movie depending on the settings chosen in Plot_Mode
     %-- Replaces whatever snapshot plotting was being carried out already
@@ -134,7 +135,7 @@ ReadTimes = false; %If true, then all snapshots are read as time values instead 
 Config.Preset = ConfigfilePreset; 
 
 
-Config.ISFlag = ISFlag;
+Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff;
 
 Config.DataDirectory = Data_Directory;
 Config.SaveDirectory = Save_Directory;

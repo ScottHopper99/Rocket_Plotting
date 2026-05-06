@@ -105,8 +105,8 @@ function [U0,A0,C0,rho0,T0] = BG(P,BGFT,x,y,z,t,V)
         end
         
         %Background Density:
-        rho0 = (1 + theta*Z).^m;
+        rho0 = (1 + theta.*Z).^m;
         
         %Background Temperature:
-        T0 = 1 + theta*Z;
+        T0 = 1 + theta.*Z;
 end

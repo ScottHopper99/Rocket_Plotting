@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 05/05/2026 15:47
+%Last Updated: 06/05/2026 14:38
 
 
 %SETUP---------------------------------------------------------------------
@@ -839,7 +839,7 @@ if Plt_mode > 0
                 elseif Plot_Type == 5
                     %Isosurface plot
                     figure
-                    h = ISPPlot(CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                    h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
                 end
         
             
@@ -938,7 +938,7 @@ if Plt_mode > 0
             elseif Plot_Type == 5
                 %Isosurface plot
                 figure
-                h = ISPPlot(CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
             end
         
             drawnow                 % Update plot
@@ -996,7 +996,7 @@ if Plt_mode > 0
                         zlim_max = max(pdat.func(:));
                         zlim_min = min(pdat.func(:));
                     end
-                    h = ISPPlot(CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                    h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
                 end
             
                 drawnow                 % Update plot

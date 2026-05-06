@@ -324,12 +324,17 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 plt_label = '$F\langle \left[B_{x} - \langle B_{x} \rangle_{xy}\right]^{2} \rangle_{xy} (z,t)$';
             case 9
                 %Amplified Fx (time)
-                g = (max(F.*Bx(:).^2).*ones(size(Bx)));
+                g = F.*(max(A0(:).^2).*ones(size(A0))); %New
+                %g = (max(F.*Bx(:).^2).*ones(size(Bx))); %Old
                 Intx = 1;
                 Inty = 1;
                 Intz = 1;
-                plt_name = 'Amplified_Fx';
-                plt_label = '$F_{x} = \max(F B^{2}_{x}) (t)$';
+                %New:
+                plt_name = 'Amplified_Fx_V2';
+                plt_label = '$F_{x} = F \max(\langle B_{x} \rangle_{xy}^2) (t)$';
+                %Old:
+                %plt_name = 'Amplified_Fx';
+                %plt_label = '$F_{x} = \max(F B^{2}_{x}) (t)$';
             case 10
                 %Horizontally-averaged EMF
                 [Ex,Ey,Ez] = Calc.crss(ux-U0,uy,uz,Bx-A0,By,Bz-C0);

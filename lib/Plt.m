@@ -327,17 +327,16 @@ classdef Plt
 
 
         %% Isosurface Plotting Function
-        function ISP = ISPPlot(CM,f,x,y,z,xlab,ylab,zlab,ttle,pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,CLims,View_index)
+        function ISP = ISPPlot(cutoff,CM,f,x,y,z,xlab,ylab,zlab,ttle,pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,CLims,View_index)
             %No data scale or axis limits allowed for isosurface plots
             lb = min(CLims(:));
             ub = max(CLims(:));
 
-            cutoff = 0; %Threshold on magnitude. Below this value, contours of either sign are ignored. Change manually for now. 0 by default.
             cv = linspace(lb,ub,Cont_No);
             cv(abs(cv)<cutoff) = [];
             
             for i = 1:length(cv)
-                ISP = isosurface(y,x,z,f, cv(i));
+                isosurface(y,x,z,f, cv(i));
                 hold on;
             end
             hold off;
