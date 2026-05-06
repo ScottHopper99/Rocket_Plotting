@@ -335,19 +335,19 @@ classdef Plt
             cv = linspace(lb,ub,Cont_No);
             cv(abs(cv)<cutoff) = [];
            
-            hold on;
-            for i = 1:length(cv)
-                [faces, verts] = isosurface(y,x,z,f, cv(i));
-                patch('Faces', faces, 'Vertices', verts, ...
-                      'FaceColor', 'flat', ...
-                      'FaceVertexCData', cv(i), ... % Color by value
-                      'EdgeColor', 'none');
-            end
+            % hold on;
             % for i = 1:length(cv)
-            %     isosurface(y,x,z,f, cv(i));
-            %     hold on;
+            %     [faces, verts] = isosurface(y,x,z,f, cv(i));
+            %     patch('Faces', faces, 'Vertices', verts, ...
+            %           'FaceColor', 'flat', ...
+            %           'FaceVertexCData', cv(i), ... % Color by value
+            %           'EdgeColor', 'none');
             % end
-            % hold off;
+            for i = 1:length(cv)
+                isosurface(y,x,z,f, cv(i));
+                hold on;
+            end
+            hold off;
             colorbar
             clim(CLims)
             view(View_index);
