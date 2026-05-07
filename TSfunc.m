@@ -330,7 +330,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Inty = 1;
                 Intz = 1;
                 %New:
-                plt_name = 'Amplified_Fx_V2';
+                plt_name = 'Amplified_Fx';
                 plt_label = '$F_{x} = F \max(\langle B_{x} \rangle_{xy}^2) (t)$';
                 %Old:
                 %plt_name = 'Amplified_Fx';
