@@ -343,19 +343,31 @@ classdef Plt
             
             colorbar
             clim(CLims)
+
             view(View_index);
             xlim([min(y(:)),max(y(:))]); ylim([min(x(:)),max(x(:))]); zlim([min(z(:)),max(z(:))]); 
             
             camlight;
             lighting gouraud;
             
+            cmap = CM;
+            nColors = size(cmap, 1);
+            if lb < 0
+                idx_min = round(interp1([lb, ub], [1, nColors], -cutoff));
+            else
+                idx_min = round(interp1([lb, ub], [1, nColors], lb));
+            end
+            idx_max = round(interp1([lb, ub], [1, nColors], cutoff));
+            idx_min = max(1, min(nColors, idx_min));
+            idx_max = max(1, min(nColors, idx_max));
+            cmap(idx_min:idx_max, :) = 1;
+            colormap(cmap);
             xlabel(ylab,'Interpreter','latex')
             ylabel(xlab,'Interpreter','latex')
             zlabel(zlab,'Interpreter','latex')
             set(gca,'ZDir','reverse')
             title(ttle,'Interpreter','latex')
             
-            colormap(CM)
             hold off;
             ISP = gca;
             if Plt_mode == 1
