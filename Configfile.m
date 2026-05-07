@@ -1,6 +1,6 @@
 function Config = Configfile()
 %% Plotting Routine Configuration Settings
-    ConfigfilePreset = 'Auto'; %Determines whether to use a preset Configfile or continue to use the settings of this one. [Options: 0 -- Use this file (i.e. no preset), 1 -- Preset 1 (typically setup for MRI), 2 -- Preset 2 (typically set up for MBI), 3 -- Preset 3 (typically set up for HD) {More numbers may be added with time, and these presets may change. They may also be changed manually by the user.}, 'Auto' -- Checks path of code and determines type of simulation based on file name (risky and not generalised)]
+    ConfigfilePreset = 0; %Determines whether to use a preset Configfile or continue to use the settings of this one. [Options: 0 -- Use this file (i.e. no preset), 1 -- Preset 1 (typically setup for MRI), 2 -- Preset 2 (typically set up for MBI), 3 -- Preset 3 (typically set up for HD) {More numbers may be added with time, and these presets may change. They may also be changed manually by the user.}, 'Auto' -- Checks path of code and determines type of simulation based on file name (risky and not generalised)]
     %Time Series Plot Flags [Options: 0 = Off, 1 = On]:
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
@@ -15,7 +15,7 @@ function Config = Configfile()
         bymax = 1; bymin = 1; %Max(B_y), Min(B_y)
         bzmax = 1; bzmin = 1; %Max(B_z), Min(B_z)
 
-        AllOff = false; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
+        AllOff = true; %If true, then all time series plots are turned off by default. Otherwise, they are individually controlled by the flags above.  
         
         CustTS = 0; %Custom time series (defined in TSfunc.m). Note that this is unaffected by AllOff. [Options: 0 -- Off, 1 -- On, 2 -- On with time derivative (only applies when TS is a function of t only), 3 -- 1D plots at various snapshots with legend (used when averaging is over only 2 spatial coordinates and there are various data points in time).]
             PresetFlag = 0; %Preset flag for CustTS. Choose from the options listed in UsefulNotes.txt (or see comment in TSfunc.m).
@@ -29,7 +29,7 @@ function Config = Configfile()
                                 %9 -- Amplified Fx as a function of t (assumes a horizontal field is being wound up from a vertical field)
 
     %Snapshot Plotting Configuration:
-        Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
+        Plot_Mode = 1;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
         Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
         PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
         
@@ -103,8 +103,8 @@ function Config = Configfile()
 
 
     %Isosurface Plotting Configuration:
-    ISFlag = 0; %Flag for turning isosurface plotting on (1)/ off (0)
-    ISCutoff = 0;%Threshold on magnitude of isosurface plot data shown. Below this value, isosurfaces of either sign are ignored. 0 by default.
+    ISFlag = 1; %Flag for turning isosurface plotting on (1)/ off (0)
+    ISCutoff = 0.001;%Threshold on magnitude of isosurface plot data shown. Below this value, isosurfaces of either sign are ignored. 0 by default.
     %-- Isosurface plotting uses the quantity defined for Quant, but plots isosurfaces for all 3 spatial dimensions. 
     %-- It also makes use of Cont_No to define the number of isosurfaces. Limits defined by the same system as clims and zlims, with magnitude cutoff defined by ISCutoff.
     %-- Uses the same snapshots provided for the SnapsVec (i.e. Snap_Array above)
