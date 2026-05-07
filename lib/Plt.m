@@ -350,7 +350,7 @@ classdef Plt
             camlight;
             lighting gouraud;
             
-            cmap = CM;
+            cmap = colormap(CM);
             nColors = size(cmap, 1);
             if lb < 0
                 idx_min = round(interp1([lb, ub], [1, nColors], -cutoff));
