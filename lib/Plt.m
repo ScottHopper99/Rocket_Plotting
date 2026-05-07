@@ -357,7 +357,10 @@ classdef Plt
             zlabel(zlab,'Interpreter','latex')
             set(gca,'ZDir','reverse')
             title(ttle,'Interpreter','latex')
-            subtitle(['\textit{(Magnitudes  < ',num2str(cutoff),' omitted)}'],'Interpreter','latex')
+            if cutoff ~= 0
+                subtitle(['\textit{(Magnitudes  < ',num2str(cutoff),' omitted)}'],'Interpreter','latex')
+                %Doesn't mention omitting anything if cutoff is 0
+            end
             hold off;
             ISP = gca;
             if Plt_mode == 1
