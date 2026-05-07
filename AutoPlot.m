@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 06/05/2026 15:17
+%Last Updated: 07/05/2026 15:51
 
 
 %SETUP---------------------------------------------------------------------
@@ -838,7 +838,6 @@ if Plt_mode > 0
                     Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
                 elseif Plot_Type == 5
                     %Isosurface plot
-                    figure
                     h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
                 end
         
@@ -937,7 +936,6 @@ if Plt_mode > 0
                 h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
             elseif Plot_Type == 5
                 %Isosurface plot
-                figure
                 h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
             end
         
@@ -996,7 +994,11 @@ if Plt_mode > 0
                         zlim_max = max(pdat.func(:));
                         zlim_min = min(pdat.func(:));
                     end
-                    h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                    j = find(SnapsVec == i); %Make it so that it only updates the figures that it plans to save as a means of increasing efficiency for these movies
+                    if mod(j,FPS) == 0
+                        close(gcf)
+                        h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                    end
                 end
             
                 drawnow                 % Update plot

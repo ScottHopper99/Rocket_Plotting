@@ -343,14 +343,16 @@ classdef Plt
             %           'FaceVertexCData', cv(i), ... % Color by value
             %           'EdgeColor', 'none');
             % end
+            figure
+            hold on;
             for i = 1:length(cv)
                 isosurface(y,x,z,f, cv(i));
-                hold on;
             end
             hold off;
             colorbar
             clim(CLims)
             view(View_index);
+            xlim([min(y(:)),max(y(:))]); ylim([min(x(:)),max(x(:))]); zlim([min(z(:)),max(z(:))]); 
 
             xlabel(ylab,'Interpreter','latex')
             ylabel(xlab,'Interpreter','latex')
