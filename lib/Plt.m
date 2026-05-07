@@ -335,32 +335,28 @@ classdef Plt
             cv = linspace(lb,ub,Cont_No);
             cv(abs(cv)<cutoff) = [];
            
-            % hold on;
-            % for i = 1:length(cv)
-            %     [faces, verts] = isosurface(y,x,z,f, cv(i));
-            %     patch('Faces', faces, 'Vertices', verts, ...
-            %           'FaceColor', 'flat', ...
-            %           'FaceVertexCData', cv(i), ... % Color by value
-            %           'EdgeColor', 'none');
-            % end
             figure
             hold on;
             for i = 1:length(cv)
                 isosurface(y,x,z,f, cv(i));
             end
-            hold off;
+            
             colorbar
             clim(CLims)
             view(View_index);
             xlim([min(y(:)),max(y(:))]); ylim([min(x(:)),max(x(:))]); zlim([min(z(:)),max(z(:))]); 
-
+            
+            camlight;
+            lighting gouraud;
+            
             xlabel(ylab,'Interpreter','latex')
             ylabel(xlab,'Interpreter','latex')
             zlabel(zlab,'Interpreter','latex')
             set(gca,'ZDir','reverse')
             title(ttle,'Interpreter','latex')
-
+            
             colormap(CM)
+            hold off;
             ISP = gca;
             if Plt_mode == 1
                 fname = fullfile(SaveDir, [pltname,'_isp.fig']); %_cp means it is a contour plot
