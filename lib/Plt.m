@@ -350,24 +350,14 @@ classdef Plt
             camlight;
             lighting gouraud;
             
-            cmap = colormap(CM);
-            nColors = size(cmap, 1);
-            if lb < 0
-                idx_min = round(interp1([lb, ub], [1, nColors], -cutoff));
-            else
-                idx_min = round(interp1([lb, ub], [1, nColors], lb));
-            end
-            idx_max = round(interp1([lb, ub], [1, nColors], cutoff));
-            idx_min = max(1, min(nColors, idx_min));
-            idx_max = max(1, min(nColors, idx_max));
-            cmap(idx_min:idx_max, :) = 1;
-            colormap(cmap);
+
+            colormap(CM);
             xlabel(ylab,'Interpreter','latex')
             ylabel(xlab,'Interpreter','latex')
             zlabel(zlab,'Interpreter','latex')
             set(gca,'ZDir','reverse')
             title(ttle,'Interpreter','latex')
-            
+            subtitle(['For $|',ttle0,'| < $ ',num2str(cutoff)],'Interpreter','latex')
             hold off;
             ISP = gca;
             if Plt_mode == 1
