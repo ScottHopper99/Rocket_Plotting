@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 07/05/2026 21:00
+%Last Updated: 11/05/2026 14:49
 
 
 %SETUP---------------------------------------------------------------------
@@ -1233,7 +1233,7 @@ if StreamFlag == 1 || StreamFlag == 2
         else
             j = find(SnapsVec == i);
             if mod(j,FPS) == 0
-                fname = fullfile(SnapFigDir,[fn0,Tag,'_Fr',num2str(Frm),'_Snap',num2str(i).fig']);
+                fname = fullfile(SnapFigDir,[fn0,Tag,'_Fr',num2str(Frm),'_Snap',num2str(i),'.fig']);
                 savefig(fname) %Save as .fig file
                 if PNG_flag == 1
                     %Save as .png file too
