@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 11/05/2026 14:49
+%Last Updated: 11/05/2026 15:27
 
 
 %SETUP---------------------------------------------------------------------
@@ -1152,6 +1152,7 @@ if StreamFlag == 1 || StreamFlag == 2
     else
         axis([0 xmax 0 ymax 0 zmax]);
     end
+    set(gca,'ZDir','reverse')
 
     xlabel('$x$', 'Interpreter', 'latex');
     ylabel('$y$', 'Interpreter', 'latex');
