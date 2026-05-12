@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 12/05/2026 16:03
+%Last Updated: 12/05/2026 16:35
 
 
 %SETUP---------------------------------------------------------------------
@@ -682,15 +682,26 @@ if Cust_TS_Flag > 0
         
                     %Function of one spatial coordinate and time
                     %Snapshot plotting type applies here too.
+
+                    %Determine data limits (same settings as those that apply
+                    %to snapshot plotting zlimits)
+                    if Cust_Lim == true
+                        dlim_max = Upper_Lim;
+                        dlim_min = Lower_Lim;
+                    else
+                        dlim_max = max(CustTS(:));
+                        dlim_min = min(CustTS(:));
+                    end
+         
                     if Plot_Type == 1
                         %Surface plot
-                        ctsplt = SPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
+                        ctsplt = SPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[dlim_min,dlim_max],[dlim_min,dlim_max],CTSDatScale);
                     elseif Plot_Type == 2
                         %Contour plot
-                        ctsplt = CPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
+                        ctsplt = CPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[dlim_min,dlim_max],CTSDatScale);
                     elseif Plot_Type == 3
                         %Image plot
-                        ctsplt = IPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
+                        ctsplt = IPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[dlim_min,dlim_max],CTSDatScale);
                     end
                 end
             end

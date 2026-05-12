@@ -92,13 +92,24 @@ classdef Plt
         function CP = CPPlot(CM,f,Hdat,Vdat,xlab0,ylab0,ttle0,pltname0,SaveDir,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
             isLog = contains(DS, 'log');
             if isLog
-            % Ensure limits are positive
-            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
-            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
-            CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
-            if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
+                % Ensure limits are positive
+                HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+                VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+                CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
+                if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
+                
+                % Generate logarithmically spaced contour levels instead of an integer
+                % Handles cases where CLims is predefined, otherwise falls back to data min/max
+                if abs(CLims(end) - CLims(1)) > 0
+                    levels = logspace(log10(CLims(1)), log10(CLims(end)), Cont_No);
+                else
+                    levels = logspace(log10(min(f(:))), log10(max(f(:))), Cont_No);
+                end
+                CP = contourf(Hdat, Vdat, f, levels);
+            else
+                % Default linear contour spacing
+                CP = contourf(Hdat,Vdat,f,Cont_No);
             end
-            CP = contourf(Hdat,Vdat,f,Cont_No);
             
             colormap(CM)
             switch DS
