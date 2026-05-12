@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 12/05/2026 16:35
+%Last Updated: 12/05/2026 17:04
 
 
 %SETUP---------------------------------------------------------------------
@@ -736,14 +736,14 @@ if Cust_TS_Flag > 0
                 switch CTSDatScale
                     case 'log-log'
                         set(gca,'YScale','log','XScale','log')
-        		        xlabel(['$\log$ ',vlab],"Interpreter","latex")
-            	        ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
+        		        xlabel(['$\log_{10}$ ',vlab],"Interpreter","latex")
+            	        ylabel(['$\log_{10}$ ',cust_plt_title],"Interpreter","latex")
 		                legend('Interpreter','latex')
 		                fname = [cust_plt_name,'_loglogplt'];
                     case 'log'
                         set(gca,'YScale','log')
         		        xlabel(vlab,"Interpreter","latex")
-            	        ylabel(['$\log$ ',cust_plt_title],"Interpreter","latex")
+            	        ylabel(['$\log_{10}$ ',cust_plt_title],"Interpreter","latex")
 		                legend('Interpreter','latex')
 		                fname = [cust_plt_name,'_logplt'];            
                     case 'linear'
