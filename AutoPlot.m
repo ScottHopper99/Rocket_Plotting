@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 11/05/2026 15:27
+%Last Updated: 12/05/2026 16:03
 
 
 %SETUP---------------------------------------------------------------------
@@ -684,7 +684,7 @@ if Cust_TS_Flag > 0
                     %Snapshot plotting type applies here too.
                     if Plot_Type == 1
                         %Surface plot
-                        ctsplt = SPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:)),CTSDatScale]);
+                        ctsplt = SPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,View_index,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
                     elseif Plot_Type == 2
                         %Contour plot
                         ctsplt = CPPlot(CM,CustTS,tvec,VD,'$t$',vlab,cust_plt_title,cust_plt_name,SaveDirectory,1,Cont_No,PNG_flag,[tvec(1),tvec(end)],[VD(1),VD(end)],[min(CustTS(:)),max(CustTS(:))],CTSDatScale);
