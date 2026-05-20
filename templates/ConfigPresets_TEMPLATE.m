@@ -810,7 +810,7 @@ classdef ConfigPresets
 
 
 			%Isosurface Plotting Configuration:
-			ISFlag = 3; %Flag for controlling isosurface plotting. [Options: 0 -- Off, 1 -- Layered isosurface plotting on, 2 -- Capped isosurface (i.e. isovolume) plotting on, 3 -- Full volume plotting]
+			ISFlag = 0; %Flag for controlling isosurface plotting. [Options: 0 -- Off, 1 -- Layered isosurface plotting on, 2 -- Capped isosurface (i.e. isovolume) plotting on, 3 -- Full volume plotting]
 			ISCutoff = 0;%Threshold on magnitude of isosurface plot data shown. Below this value, isosurfaces of either sign are ignored. 0 by default.
 				Cutoff_PC = false; %If true, then ISCutoff's value becomes a percentage (written as a percentage, not a decimal) of the maximum of the absolute value at any given time (as opposed to being an actual value for the cutoff). False by default.
 			%-- Isosurface plotting uses the quantity defined for Quant, but plots isosurfaces for all 3 spatial dimensions. 

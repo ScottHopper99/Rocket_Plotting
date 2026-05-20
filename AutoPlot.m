@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 20/05/2026 18:02
+%Last Updated: 20/05/2026 18:35
 
 
 %SETUP---------------------------------------------------------------------
@@ -467,7 +467,18 @@ EM = ncread(Summ,'menergy'); %Magnetic energy
 EM_Renorm = 2.*EM./(F*xmax*ymax*zmax); %Renormalised magnetic energy
 Nuss = ncread(Summ,'nusselt'); %Nusselt number
 
-
+umax = ncread(Summ,'umax'); %umax
+umin = ncread(Summ,'umin'); %umin
+vmax = ncread(Summ,'vmax'); %vmax
+vmin = ncread(Summ,'vmin'); %vmin
+wmax = ncread(Summ,'wmax'); %wmax
+wmin = ncread(Summ,'wmin'); %wmin
+bxmax = ncread(Summ,'bxmax'); %bxmax
+bxmin = ncread(Summ,'bxmin'); %bxmin
+bymax = ncread(Summ,'bymax'); %bymax
+bymin = ncread(Summ,'bymin'); %bymin
+bzmax = ncread(Summ,'bzmax'); %bzmax
+bzmin = ncread(Summ,'bzmin'); %bzmin
 %END OF SETUP, START OF MAIN CODE------------------------------------------
 
 
@@ -577,33 +588,27 @@ else
     TSPlot(Nuss_flag,'Nu','$t$','$Nu$',t,Nuss,SaveDirectory,PNG_flag,TSDatScale);
     
     
-    umax = ncread(Summ,'umax'); %umax
-    umin = ncread(Summ,'umin'); %umin
+
+
     TSPlot(umax_flag,'umax','$t$','$max(u_x)$',t,umax,SaveDirectory,PNG_flag,TSDatScale);
     TSPlot(umin_flag,'umin','$t$','$min(u_x)$',t,umin,SaveDirectory,PNG_flag,TSDatScale);
     
-    vmax = ncread(Summ,'vmax'); %vmax
-    vmin = ncread(Summ,'vmin'); %vmin
+
     TSPlot(vmax_flag,'vmax','$t$','$max(u_y)$',t,vmax,SaveDirectory,PNG_flag,TSDatScale);
     TSPlot(vmin_flag,'vmin','$t$','$min(u_y)$',t,vmin,SaveDirectory,PNG_flag,TSDatScale);
     
-    wmax = ncread(Summ,'wmax'); %wmax
-    wmin = ncread(Summ,'wmin'); %wmin
     TSPlot(wmax_flag,'wmax','$t$','$max(u_z)$',t,wmax,SaveDirectory,PNG_flag,TSDatScale);
     TSPlot(wmin_flag,'wmin','$t$','$min(u_z)$',t,wmin,SaveDirectory,PNG_flag,TSDatScale);
     
-    bxmax = ncread(Summ,'bxmax'); %bxmax
-    bxmin = ncread(Summ,'bxmin'); %bxmin
+
     TSPlot(bxmax_flag,'bxmax','$t$','$max(B_x)$',t,bxmax,SaveDirectory,PNG_flag,TSDatScale);
     TSPlot(bxmin_flag,'bxmin','$t$','$min(B_x)$',t,bxmin,SaveDirectory,PNG_flag,TSDatScale);
     
-    bymax = ncread(Summ,'bymax'); %bymax
-    bymin = ncread(Summ,'bymin'); %bymin
+
     TSPlot(bymax_flag,'bymax','$t$','$max(B_y)$',t,bymax,SaveDirectory,PNG_flag,TSDatScale);
     TSPlot(bymin_flag,'bymin','$t$','$min(B_y)$',t,bymin,SaveDirectory,PNG_flag,TSDatScale);
     
-    bzmax = ncread(Summ,'bzmax'); %bzmax
-    bzmin = ncread(Summ,'bzmin'); %bzmin
+
     TSPlot(bzmax_flag,'bzmax','$t$','$max(B_z)$',t,bzmax,SaveDirectory,PNG_flag,TSDatScale);
     TSPlot(bzmin_flag,'bzmin','$t$','$min(B_z)$',t,bzmin,SaveDirectory,PNG_flag,TSDatScale);
 end    
@@ -1012,16 +1017,12 @@ if Plt_mode > 0
                         zlim_max = max(pdat.func(:));
                         zlim_min = min(pdat.func(:));
                     end
-                    if ISFlag == 1 || ISFlag == 2
-                        %We need to increase efficiency for these modes as
-                        %they are quite taxing
-                        j = find(SnapsVec == i); %Make it so that it only updates the figures that it plans to save as a means of increasing efficiency for these movies
-                        if mod(j,FPS) == 0 
-                            close(gcf)
-                            figure
-                            h = ISPPlot(ISCutoff,ISCutoffPC,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index,ISFlag);
-                        end
-                    else
+                    %We need to increase efficiency for these modes as
+                    %they are quite taxing
+                    j = find(SnapsVec == i); %Make it so that it only updates the figures that it plans to save as a means of increasing efficiency for these movies
+                    if mod(j,FPS) == 0 
+                        close(gcf)
+                        figure
                         h = ISPPlot(ISCutoff,ISCutoffPC,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index,ISFlag);
                     end
 
