@@ -55,7 +55,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     
     PSFlag = 0; %Power spectrum flag (used to distinguish if power spectrum is being used as it is a special case in this code).
 
-    if ISFlag == 1
+    if ISFlag > 0
         %Cannot use coordinate averaging for isosurface plots.
         AvFlag = 0;
     end
@@ -115,8 +115,8 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
             pltname0 = 'TPert';
         case 'ps'
             PSFlag = 1;
-            if ISFlag == 1
-                %Cannot use ISFlag = 1 when using ps
+            if ISFlag > 0
+                %Cannot use ISFlag > 0 when using ps
                 ISFlag = 0;
             end
             PS = zeros(length(x),length(y),length(z));
@@ -408,7 +408,7 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         ylab = sprintf('$ %s $',V_coor);
     end
 
-    if ISFlag == 1
+    if ISFlag > 0
         Hdat = x;
         Vdat = y;
         zdat = z;

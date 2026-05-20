@@ -338,47 +338,159 @@ classdef Plt
 
 
         %% Isosurface Plotting Function
-        function ISP = ISPPlot(cutoff,CM,f,x,y,z,xlab,ylab,zlab,ttle,pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,CLims,View_index)
-            %No data scale or axis limits allowed for isosurface plots
-            lb = min(CLims(:));
-            ub = max(CLims(:));
-
-            cv = linspace(lb,ub,Cont_No);
-            cv(abs(cv)<cutoff) = [];
-           
-            figure
-            hold on;
-            for i = 1:length(cv)
-                isosurface(y,x,z,f, cv(i));
+        function ISP = ISPPlot(cutoff,CutoffPC,CM,f,x,y,z,xlab,ylab,zlab,ttle,pltname,SaveDir,Plt_mode,Cont_No,PNG_flag,CLims,View_index,ISFlag)
+            if CutoffPC == true
+                cutoff = (cutoff/100)*max(abs(f(:)));
             end
-            
-            colorbar
-            clim(CLims)
-
-            view(View_index);
-            xlim([min(y(:)),max(y(:))]); ylim([min(x(:)),max(x(:))]); zlim([min(z(:)),max(z(:))]); 
-            
-            camlight;
-            lighting gouraud;
-            
-
-            colormap(CM);
-            xlabel(ylab,'Interpreter','latex')
-            ylabel(xlab,'Interpreter','latex')
-            zlabel(zlab,'Interpreter','latex')
-            set(gca,'ZDir','reverse')
-            title(ttle,'Interpreter','latex')
-            if cutoff ~= 0
-                subtitle(['\textit{(Magnitudes  < ',num2str(cutoff),' omitted)}'],'Interpreter','latex')
-                %Doesn't mention omitting anything if cutoff is 0
+            if cutoff > max(abs(f(:))) && ISFlag ~= 3
+                disp('Cutoff value bigger than data magnitude msaximum.')
+                disp(['Max(|f|) = ',num2str(max(abs(f(:))))])
+                disp(['Cutoff = ',num2str(cutoff)])
+                disp('Setting cutoff to zero.')
+                cutoff = 0;
             end
-            hold off;
+            if ISFlag == 1
+                %Layered isosurface plotting
+
+                %No data scale or axis limits allowed for isosurface plots
+                lb = min(CLims(:));
+                ub = max(CLims(:));
+    
+                cv = linspace(lb,ub,Cont_No);
+                cv(abs(cv)<cutoff) = [];
+               
+                hold on;
+                for i = 1:length(cv)
+                    isosurface(y,x,z,f, cv(i));
+                end
+                
+                colorbar
+                clim(CLims)
+    
+                view(View_index);
+                xlim([min(y(:)),max(y(:))]); ylim([min(x(:)),max(x(:))]); zlim([min(z(:)),max(z(:))]); 
+                
+                camlight;
+                lighting gouraud;
+                
+    
+                colormap(CM);
+                xlabel(ylab,'Interpreter','latex')
+                ylabel(xlab,'Interpreter','latex')
+                zlabel(zlab,'Interpreter','latex')
+                set(gca,'ZDir','reverse')
+                title(ttle,'Interpreter','latex')
+                if cutoff ~= 0
+                    subtitle(['\textit{(Magnitudes  < ',num2str(cutoff),' omitted)}'],'Interpreter','latex')
+                    %Doesn't mention omitting anything if cutoff is 0
+                end
+                hold off;
+                
+            
+            elseif ISFlag == 2 || ISFlag == 3
+                %Capped isosurface/ volume rendering plotting
+        
+                [X,Y,Z] = meshgrid(y,x,z);
+
+                ISP = gca;
+                hold(ISP, 'on')
+                colormap(ISP, CM);
+                
+                
+                if ISFlag == 2
+                    V = f;
+                    V(abs(V)<cutoff) = NaN;
+                    %Sides:
+                    s = slice(ISP, X, Y, Z, V, y(1), x(1), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    s = slice(ISP, X, Y, Z, V, y(end), x(1), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    s = slice(ISP, X, Y, Z, V, y(end), x(end), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    s = slice(ISP, X, Y, Z, V, y(1), x(end), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+
+                    
+                    %Inside:
+                    clim_ISP = ISP.CLim;
+                    cmp = feval(CM, 256);
+                    idx_pos = round(1 + 255 * (cutoff - clim_ISP(1)) / (clim_ISP(2) - clim_ISP(1)));
+                    idx_pos = max(1, min(256, idx_pos)); 
+                    idx_neg = round(1 + 255 * (-cutoff - clim_ISP(1)) / (clim_ISP(2) - clim_ISP(1)));
+                    idx_neg = max(1, min(256, idx_neg));
+                    colour_pos = cmp(idx_pos, :);
+                    colour_neg = cmp(idx_neg, :);
+
+                    iso_pos = isosurface(X, Y, Z, V, cutoff);    
+                    patch(ISP, iso_pos, 'FaceColor', colour_pos, 'EdgeColor', 'none', 'FaceAlpha', 1.0); 
+                    iso_neg = isosurface(X, Y, Z, f, -cutoff);    
+                    patch(ISP, iso_neg, 'FaceColor', colour_neg, 'EdgeColor', 'none', 'FaceAlpha', 1.0); 
+
+                    ISP.CLim = [min(V(:)),max(V(:))];
+                else
+                    %Sides:
+                    s = slice(ISP, X, Y, Z, f, y(1), x(1), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    s = slice(ISP, X, Y, Z, f, y(end), x(1), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    s = slice(ISP, X, Y, Z, f, y(end), x(end), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    s = slice(ISP, X, Y, Z, f, y(1), x(end), [], "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    
+                    %Top/ Bottom:
+                    s = slice(ISP, X, Y, Z, f, [], [], z(end), "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+                    s = slice(ISP, X, Y, Z, f, [], [], z(1), "linear");
+                    set(s, 'FaceColor', 'interp', 'EdgeColor', 'none');
+
+                    ISP.CLim = [min(f(:)),max(f(:))];
+                end
+
+                
+                colorbar(ISP);
+                daspect(ISP, [1 1 1]) 
+                view(ISP, View_index);
+                xlabel(ISP, '$y$', 'Interpreter', 'latex');
+                ylabel(ISP, '$x$', 'Interpreter', 'latex');
+                zlabel(ISP, '$z$', 'Interpreter', 'latex');
+                title(ISP, ttle, 'Interpreter','latex')
+                if ISFlag == 2
+                    subtitle(['\textit{(Magnitudes  < ',num2str(cutoff),' omitted)}'],'Interpreter','latex')
+
+                    %No subtitle needed for ISFlag = 3 as we are not
+                    %cutting anything off.
+                end
+                ISP.XLim = [y(1),y(end) + (y(2)-y(1))]; ISP.YLim = [x(1),x(end) + (x(2)-x(1))]; ISP.ZLim = [z(1),z(end)];
+                set(ISP, 'Color', 'none'); 
+                uistack(ISP, 'top');       
+                lighting(ISP, 'gouraud');    
+                box(ISP, 'on');
+                ISP.BoxStyle = 'full';
+                set(ISP,'ZDir','reverse');
+                hold(ISP, 'off')
+                drawnow;
+
+                        
+            end
             ISP = gca;
+
+
+
+            %Save
+            if ISFlag == 1
+                pn = [pltname,'_isp']; %Isosurface plots
+            elseif ISFlag == 2
+                pn = [pltname,'_ivp']; %Isovolume plots
+            elseif ISFlag == 3
+                pn = [pltname,'_fvp']; %Full volume plots
+            end
+
             if Plt_mode == 1
-                fname = fullfile(SaveDir, [pltname,'_isp.fig']); %_cp means it is a contour plot
+                fname = fullfile(SaveDir, [pn,'.fig']); %_cp means it is a contour plot
                 savefig(fname)
                 if PNG_flag == 1
-	                exportgraphics(gcf, fullfile(SaveDir, [pltname,'_isp.png']), 'Resolution', 300);  % High-quality PNG
+	                exportgraphics(gcf, fullfile(SaveDir, [pn,'.png']), 'Resolution', 300);  % High-quality PNG
                 elseif PNG_flag == 2
                     PD.x = x;
                     PD.y = y;
@@ -392,10 +504,11 @@ classdef Plt
                     PD.CM = CM;
                     PD.cutoff = cutoff;
                     PD.Cont_No = Cont_No;
-                    PD.pltname = pltname;
+                    PD.pltname = pltname; PD.pn = pn;
                     PD.Plt_mode = Plt_mode;
+                    PD.ISFlag = ISFlag;
                     PD.ReplotFunc = 'ISPPlot';
-                    save(fullfile(SaveDir, [pltname,'_isp.mat']), '-struct', 'PD', '-v7.3');
+                    save(fullfile(SaveDir, [pn,'.mat']), '-struct', 'PD', '-v7.3');
                 end
             end
         end

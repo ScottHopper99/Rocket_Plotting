@@ -54,7 +54,7 @@ function Config = Configfile()
         Snap_Array = 1:1:2;   %Array of snapshots used. %If ReadTimes = true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]. Else, use the form Initial snapshot number:step interval:final snapshot number or [N1, N2, ... NN]. (If start and end are the same, then Plot_Mode = 1 is assumed instead of 2, and CustTS will produce a single 1D plot in the case where 1 spatial coordinate is not averaged over. If all 3 coordinates are averaged over, it will do nothing)
         AllSnaps = true; SnapSpacing = 1; %AllSnaps = true means the code searches for all .nc files and works out its own array, spacing the numbers with SnapSpacing. (Ignores the above if it is on).
         FPS = 10;   %Frames per second (FPS) of animation (default value is 30)
-        CM = 'turbo'; %Colourmap [Options: 'jet', 'parula', 'turbo', etc (there are others too, so see the options MATLAB offers)]
+        CM = 'jet'; %Colourmap [Options: 'jet', 'parula', 'turbo', etc (there are others too, so see the options MATLAB offers)]
 
 
         %Plotted Quantity:
@@ -103,8 +103,9 @@ function Config = Configfile()
 
 
     %Isosurface Plotting Configuration:
-    ISFlag = 0; %Flag for turning isosurface plotting on (1)/ off (0)
+    ISFlag = 0; %Flag for controlling isosurface plotting. [Options: 0 -- Off, 1 -- Layered isosurface plotting on, 2 -- Capped isosurface (i.e. isovolume) plotting on, 3 -- Full volume plotting]
     ISCutoff = 0;%Threshold on magnitude of isosurface plot data shown. Below this value, isosurfaces of either sign are ignored. 0 by default.
+        Cutoff_PC = false; %If true, then ISCutoff's value becomes a percentage (written as a percentage, not a decimal) of the maximum of the absolute value at any given time (as opposed to being an actual value for the cutoff). False by default.
     %-- Isosurface plotting uses the quantity defined for Quant, but plots isosurfaces for all 3 spatial dimensions. 
     %-- It also makes use of Cont_No to define the number of isosurfaces. Limits defined by the same system as clims and zlims, with magnitude cutoff defined by ISCutoff.
     %-- Uses the same snapshots provided for the SnapsVec (i.e. Snap_Array above)
@@ -135,7 +136,7 @@ ReadTimes = false; %If true, then all snapshots are read as time values instead 
 Config.Preset = ConfigfilePreset; 
 
 
-Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff;
+Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff; Config.ISCutoffPC = Cutoff_PC;
 
 Config.DataDirectory = Data_Directory;
 Config.SaveDirectory = Save_Directory;

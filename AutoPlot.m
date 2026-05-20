@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 12/05/2026 17:04
+%Last Updated: 20/05/2026 18:02
 
 
 %SETUP---------------------------------------------------------------------
@@ -54,6 +54,10 @@ case 3
     %Use Preset 3
     disp('Using Configfile Preset 3')
     Config = ConfigPresets.ConfigPreset3();
+case 4
+    %Use Preset 4
+    disp('Using Configfile Preset 4')
+    Config = ConfigPresets.ConfigPreset4();
 otherwise
     %Use default Configfile (typically denoted by case 0, but will
     %apply to any other erroneously entered number)
@@ -314,7 +318,8 @@ end
 
 Plot_Type = Config.Plot_Type; %Type of plot [surface (1), contour (2), image (3), scatter (4)]
 ISFlag = Config.ISFlag;
-
+ISCutoff = Config.ISCutoff;
+ISCutoffPC = Config.ISCutoffPC;
 
 Cont_No = Config.ContNo; %Number of contours for when Plot_Type = 2 (contour plots). Size of markers for when Plot_Type = 4 (scatter plots).
 
@@ -770,7 +775,7 @@ end
 
 %% Snapshot Plotting:
 Limit_Tol = Config.Limit_Tol;   %Extra tolerance on zlim bounds to add a little more space around boundaries. 
-if ISFlag == 1
+if ISFlag > 0
     Plot_Type = 5;
 end
 if Plt_mode > 0
@@ -783,7 +788,7 @@ if Plt_mode > 0
     end
     for ip = 1:size(Pq,2)
         Plt_quantity = Pq{ip};
-        if strcmp(Plt_quantity,'ps') && ISFlag == 1
+        if strcmp(Plt_quantity,'ps') && ISFlag > 0
             disp('Cannot use isosurfaces for power spectrum. Aborting.')
             quitprotocol()
             break;
@@ -800,7 +805,7 @@ if Plt_mode > 0
                 if Cust_Lim == true
                     zlim_max = Upper_Lim;
                     zlim_min = Lower_Lim;
-                elseif ISFlag == 1
+                elseif ISFlag > 0
                     zlim_max = max(pdat.func(:));
                     zlim_min = min(pdat.func(:));
                 else
@@ -849,7 +854,8 @@ if Plt_mode > 0
                     Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
                 elseif Plot_Type == 5
                     %Isosurface plot
-                    h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                    figure
+                    h = ISPPlot(ISCutoff,ISCutoffPC,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index,ISFlag);
                 end
         
             
@@ -879,7 +885,7 @@ if Plt_mode > 0
             if Cust_Lim == true
                 zlim_max = Upper_Lim;
                 zlim_min = Lower_Lim;
-            elseif ISFlag == 1
+            elseif ISFlag > 0
                 zlim_max = max(pdat.func(:));
                 zlim_min = min(pdat.func(:));
             else
@@ -947,7 +953,8 @@ if Plt_mode > 0
                 h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
             elseif Plot_Type == 5
                 %Isosurface plot
-                h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                figure
+                h = ISPPlot(ISCutoff,ISCutoffPC,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index,ISFlag);
             end
         
             drawnow                 % Update plot
@@ -1005,11 +1012,19 @@ if Plt_mode > 0
                         zlim_max = max(pdat.func(:));
                         zlim_min = min(pdat.func(:));
                     end
-                    j = find(SnapsVec == i); %Make it so that it only updates the figures that it plans to save as a means of increasing efficiency for these movies
-                    if mod(j,FPS) == 0
-                        close(gcf)
-                        h = ISPPlot(Config.ISCutoff,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index);
+                    if ISFlag == 1 || ISFlag == 2
+                        %We need to increase efficiency for these modes as
+                        %they are quite taxing
+                        j = find(SnapsVec == i); %Make it so that it only updates the figures that it plans to save as a means of increasing efficiency for these movies
+                        if mod(j,FPS) == 0 
+                            close(gcf)
+                            figure
+                            h = ISPPlot(ISCutoff,ISCutoffPC,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index,ISFlag);
+                        end
+                    else
+                        h = ISPPlot(ISCutoff,ISCutoffPC,CM,pdat.func,x,y,z,pdat.xlab,pdat.ylab,pdat.zlab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,[zlim_min,zlim_max],View_index,ISFlag);
                     end
+
                 end
             
                 drawnow                 % Update plot
