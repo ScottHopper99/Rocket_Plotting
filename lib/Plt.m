@@ -256,6 +256,10 @@ classdef Plt
 
         %% Scatter Plotting Function
         function ScP = ScPPlot(CM,f,Hdat,Vdat,xlab0,ylab0,ttle0,pltname0,SaveDir,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
+            %Still need to work out why this can give different information
+            %to an image plot (i.e. coordinates seem to be misaligned). It
+            %is therefore still in experimental phase (at least as far as
+            %power spectra are concerned anyway).
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive

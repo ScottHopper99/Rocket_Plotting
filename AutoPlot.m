@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 20/05/2026 18:35
+%Last Updated: 20/05/2026 20:15
 
 
 %SETUP---------------------------------------------------------------------
@@ -103,7 +103,7 @@ bzmin_flag = Config.bzmin_flag;
 
 AllTSOff = Config.AllTSOff;
 
-RTFlag = Config.ReadTimes;
+RTFlag = Config.ReadTimes; TLF = Config.TLF;
 SnapTime_Flag = Config.SnapTime_Flag; %Flag for turning snapshot--time converter on (1) or off (0)
 if RTFlag == true
     SnapTime_Flag = 1; %This must be on in order for RTFlag to be true.
@@ -209,25 +209,69 @@ else
         if RTFlag == false
             SnapsVec = Config.SnapsArray;
         else
-            if length(Config.SnapsArray) ~= 3
+            if TLF ~= 1 || TLF ~= 2
+                disp('Incorrect value for TimeListFormat. Setting it to 1 by default.')
+                TLF = 1;
+            end
+            if length(Config.SnapsArray) ~= 3 && TLF == 1
+                disp('Too many times for TimeListFormat = 1. Defaulting to TimeListFormat = 2.')
+                TLF = 2;
+            end
+            if length(Config.SnapsArray) == 3 && TLF == 2
+                disp('Warning: TimeListFormat = 2 but only 3 entries have been given in Snap_Array. Make sure that you did not intend to enter the 3 values required for TimeListFormat = 1!')
+            end
+            if length(Config.SnapsArray) < 3
                 disp('Incorrect format for ReadTimes = true. Defaulting to false.')
                 RTFlag = false;
                 SnapsVec = Config.SnapsArray;
             else
-                SnapsVecTimes = Config.SnapsArray; %Reads in a lower and upper time and the spacing between snapshots
-                T_lower = SnapsVecTimes(1); T_upper = SnapsVecTimes(2); dN = int16(SnapsVecTimes(3));
-                [T_lower_actual, T_lower_i] = min(abs(ones(size(SnapNumbers)).*T_lower - STArray(2,:)));
-                [T_upper_actual, T_upper_i] = min(abs(ones(size(SnapNumbers)).*T_upper - STArray(2,:)));
-                S_lower = STArray(1,T_lower_i); S_upper = STArray(1,T_upper_i);
-                if 1 + dN > length(SnapNumbers)
-                    disp('Not enough snapshots for the assigned snap spacing.')
-                    disp('Defaulting to a snap spacing of 1')
-                    dN = 1;            
+                if TLF == 1
+                    SnapsVecTimes = Config.SnapsArray; %Reads in a lower and upper time and the spacing between snapshots
+                    T_lower = SnapsVecTimes(1); T_upper = SnapsVecTimes(2); dN = int16(SnapsVecTimes(3));
+                    [T_lower_actual, T_lower_i] = min(abs(ones(size(SnapNumbers)).*T_lower - STArray(2,:)));
+                    [T_upper_actual, T_upper_i] = min(abs(ones(size(SnapNumbers)).*T_upper - STArray(2,:)));
+                    S_lower = STArray(1,T_lower_i); S_upper = STArray(1,T_upper_i);
+                    if 1 + dN > length(SnapNumbers)
+                        disp('Not enough snapshots for the assigned snap spacing.')
+                        disp('Defaulting to a snap spacing of 1')
+                        dN = 1;            
+                    end
+                    SnapsVec = SnapNumbers(T_lower_i:dN:T_upper_i);
+                else
+                    %TLF = 2
+                    SnapsVecTimes = Config.SnapsArray;
+                    SnapsVec = zeros(1,length(SnapsVecTimes));
+                    for i = 1:length(SnapsVecTimes)
+                        [T_actual, T_i] = min(abs(ones(size(SnapNumbers)).*SnapsVecTimes(i) - STArray(2,:)));
+                        SnapsVec(1,i) = T_i;
+                        if i > 1
+                            if any(SnapsVecTimes(i) < SnapsVecTimes(1:i-1))
+                                error('SnapsVecTimes must be non-decreasing. Encountered a time smaller than a previous entry at index %d.', i)
+                            end
+                            if any(SnapsVecTimes(i) == SnapsVecTimes(1:i-1))
+                                error('No two values in the array can be the same. Encountered a duplucate of an earlier time at index %d.', i')
+                            end
+                        end
+                    end
+
                 end
-                SnapsVec = SnapNumbers(T_lower_i:dN:T_upper_i);
+                
             end
         end
     end
+
+    SnapsVecCheckFlag = true; %On by default. CHANGE MANUALLY! Checks that that snapshot vector produced is in ascending order with no duplicates.
+
+    if SnapsVecCheckFlag == true
+        %Ensure that SnapsVec has no duplicates and is in ascending order
+        disp('Removing any duplicates and ensuring ascending order in SnapsVec.')
+        SnapsVec = unique(SnapsVec,"sorted");
+        SnapsVec = sort(SnapsVec,2,"ascend");
+    end
+
+    
+
+
 
     if RTFlag == false
         Mode1_snapno = Config.Mode1_snapno; %Snapshot number to plot if Plt_mode = 1
@@ -301,7 +345,13 @@ if strcmp(V_coor,'x')
 end
 
 
-VM = Config.VM; %Video mode (1 -- MP4, 2 -- AVI)
+VM = Config.VM; %Video mode (1 -- MP4, 2 -- AVI, 3 -- Save data files)
+if isunix && VM == 1
+    %Cannot use MP4
+    disp('Cannot use MP4s with Unix. Defaulting to AVI.')
+    VM = 2;
+end
+    
 PNG_flag = Config.PNG_flag; %Turn PNG saving on/ off
 if VM ~= 1 && VM ~= 2 && VM ~= 3
     disp('Invalid video mode option. Aborting.')

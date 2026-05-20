@@ -4,7 +4,7 @@ physical outputs from the simulation, allowing for in-depth analysis of results.
 
 To use it, simply place the Rocket_Plotting directory within the directory of the data containing 
 the simulation results one wishes to plot. The code is primarily configured within Configfile.m, 
-though custom time series plotting and miscellaneous function plotting can be controlled from 
+though custom time series plotting (though presets are defined in ConfigPresets.m) and miscellaneous function plotting can be controlled from 
 TSfunc.m and g_def.m, respectively. A few other parameters are also controllable from within 
 Autoplot.m itself (the main control script), though these are unlikely to require regular changing.
 Scripts that are unlikely to ever need changed between individual instances of the code (i.e. between 
@@ -15,7 +15,7 @@ reset via GitHub after a full update.
 In order to update the main code, run bash RPUpdate.sh. This will update everything but the three files that 
 will be regularly changed and are likely to be required to be the same in a given simulation instance after an update.
 
-bash RPFullUpdate.sh updates everything, including those three files that RPUpdate.sh does not. 
+bash RPFullUpdate.sh updates everything, including those files that RPUpdate.sh does not. 
 
 To remove unwanted slurm output files, run bash Clearout.sh.
 
@@ -30,12 +30,12 @@ Primary Capabilities:
 1. Plot time series data (and custom time series data).
 2. Plot data from snapshots (either as a single shot or as a movie).
     Allows for a comprehensive number of different variables to be plotted, including custom varibales. This is also the case for the custom time series plotting.
+	Also allows for the plotting of volumes and isovolumes as of 20th May 2026.
 3. Extract eigenvalue and eigenfunction of data (either for the most dominant Fourier mode at a given time, or for all Fourier modes in the box).
     Also allows for comparison of eigenfunctions with any expected results from NRK. (Requires alteration of NRK data by the user as it is defaulted to the data from some MRI simulations [as of 9th March 2026 anyway]).
-4. Plot EMF components as a time series.
 (See comments in files for further guidance on code's capabilities and how to use it).
 
 
-[README LAST EDITED: 112:45, 14TH APRIL 2026]
+[README LAST EDITED: 20:18, 20TH APRIL 2026]
 ---------
 Rocket_Plotting was written by Scott J. Hopper for use with the P3D simulation code.

@@ -32,7 +32,7 @@ classdef ConfigPresets
             %Snapshot Plotting Configuration:
                 Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
                 Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
-                PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
+                PSPlot_Type = 3; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot (default), 4 = scatter plot (experimental)]
                 
                 Limit_Adaptation = true;   %Set whether vertical and colourbar limits adapt with time or not.
                 Custom_Limits = false;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
@@ -131,6 +131,7 @@ classdef ConfigPresets
 		ReadTimes = false; %If true, then all snapshots are read as time values instead of snapshot numbers, and the snapshot number nearest to the time will be found.
 						   %If true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]
 						   %Note that this doesn't work for the snap array when AllSnaps = true or when SnapTimes = 0.
+            TimeListFormat = 1; %Defines the format in which time lists are provided into Snap_Array when ReadTimes = true. [Options 1 -- [Start Time, End Time, Snapshot spacing] (default), 2 -- [Time 1, Time 2, Time 3, ...]]
 		%% Collating all quantities here for parsing into main plotting code:
 		%(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
 
@@ -229,7 +230,7 @@ classdef ConfigPresets
         Config.StreamView = StreamView;
         Config.StreamDims = StreamDims;
         
-        Config.ReadTimes = ReadTimes;
+        Config.ReadTimes = ReadTimes; Config.TLF = TimeListFormat;
         
         Config.EFGen = EFGen;
         Config.PSAmp = PSAmp;
@@ -268,7 +269,7 @@ classdef ConfigPresets
             %Snapshot Plotting Configuration:
                 Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
                 Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
-                PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
+                PSPlot_Type = 3; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot (default), 4 = scatter plot (experimental)]
                 
                 Limit_Adaptation = true;   %Set whether vertical and colourbar limits adapt with time or not.
                 Custom_Limits = false;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
@@ -367,6 +368,7 @@ classdef ConfigPresets
 		ReadTimes = false; %If true, then all snapshots are read as time values instead of snapshot numbers, and the snapshot number nearest to the time will be found.
 						   %If true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]
 						   %Note that this doesn't work for the snap array when AllSnaps = true or when SnapTimes = 0.
+            TimeListFormat = 1; %Defines the format in which time lists are provided into Snap_Array when ReadTimes = true. [Options 1 -- [Start Time, End Time, Snapshot spacing] (default), 2 -- [Time 1, Time 2, Time 3, ...]]
 		%% Collating all quantities here for parsing into main plotting code:
 		%(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
 
@@ -464,7 +466,7 @@ classdef ConfigPresets
         Config.StreamView = StreamView;
         Config.StreamDims = StreamDims;
         
-        Config.ReadTimes = ReadTimes;
+        Config.ReadTimes = ReadTimes; Config.TLF = TimeListFormat;
         
         Config.EFGen = EFGen;
         Config.PSAmp = PSAmp;
@@ -503,7 +505,7 @@ classdef ConfigPresets
             %Snapshot Plotting Configuration:
                 Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
                 Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
-                PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
+                PSPlot_Type = 3; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot (default), 4 = scatter plot (experimental)]
                 
                 Limit_Adaptation = true;   %Set whether vertical and colourbar limits adapt with time or not.
                 Custom_Limits = false;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
@@ -602,6 +604,7 @@ classdef ConfigPresets
 		ReadTimes = false; %If true, then all snapshots are read as time values instead of snapshot numbers, and the snapshot number nearest to the time will be found.
 						   %If true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]
 						   %Note that this doesn't work for the snap array when AllSnaps = true or when SnapTimes = 0.
+            TimeListFormat = 1; %Defines the format in which time lists are provided into Snap_Array when ReadTimes = true. [Options 1 -- [Start Time, End Time, Snapshot spacing] (default), 2 -- [Time 1, Time 2, Time 3, ...]]
 		%% Collating all quantities here for parsing into main plotting code:
 		%(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
 
@@ -699,7 +702,7 @@ classdef ConfigPresets
         Config.StreamView = StreamView;
         Config.StreamDims = StreamDims;
         
-        Config.ReadTimes = ReadTimes;
+        Config.ReadTimes = ReadTimes; Config.TLF = TimeListFormat;
         
         Config.EFGen = EFGen;
         Config.PSAmp = PSAmp;
@@ -738,7 +741,7 @@ classdef ConfigPresets
             %Snapshot Plotting Configuration:
                 Plot_Mode = 2;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
                 Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
-                PSPlot_Type = 4; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot, 4 = scatter plot (recommended)]
+                PSPlot_Type = 3; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot (default), 4 = scatter plot (experimental)]
                 
                 Limit_Adaptation = true;   %Set whether vertical and colourbar limits adapt with time or not.
                 Custom_Limits = false;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).
@@ -837,6 +840,7 @@ classdef ConfigPresets
 		ReadTimes = false; %If true, then all snapshots are read as time values instead of snapshot numbers, and the snapshot number nearest to the time will be found.
 						   %If true, then enter Snap_Array in the form [Start Time, End Time, Snapshot spacing]
 						   %Note that this doesn't work for the snap array when AllSnaps = true or when SnapTimes = 0.
+            TimeListFormat = 1; %Defines the format in which time lists are provided into Snap_Array when ReadTimes = true. [Options 1 -- [Start Time, End Time, Snapshot spacing] (default), 2 -- [Time 1, Time 2, Time 3, ...]]
 		%% Collating all quantities here for parsing into main plotting code:
 		%(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
 
@@ -934,7 +938,7 @@ classdef ConfigPresets
         Config.StreamView = StreamView;
         Config.StreamDims = StreamDims;
         
-        Config.ReadTimes = ReadTimes;
+        Config.ReadTimes = ReadTimes; Config.TLF = TimeListFormat;
         
         Config.EFGen = EFGen;
         Config.PSAmp = PSAmp;
