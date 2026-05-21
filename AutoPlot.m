@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 20/05/2026 20:15
+%Last Updated: 21/05/2026 17:00
 
 
 %SETUP---------------------------------------------------------------------
@@ -209,7 +209,7 @@ else
         if RTFlag == false
             SnapsVec = Config.SnapsArray;
         else
-            if TLF ~= 1 || TLF ~= 2
+            if TLF ~= 1 && TLF ~= 2
                 disp('Incorrect value for TimeListFormat. Setting it to 1 by default.')
                 TLF = 1;
             end
