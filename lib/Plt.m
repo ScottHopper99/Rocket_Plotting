@@ -60,7 +60,7 @@ classdef Plt
             if strcmp(ylab0,'$ z $') || strcmp(ylab0,'$z$')
                 set(gca,'YDir','reverse')
             end
-            if Plt_mode == 1
+            if Plt_mode == 1 || Plt_mode == 3
                 fname = fullfile(SaveDir, [pltname,'_sp.fig']); %_sp means it is a surface plot
                 savefig(fname)
                 if PNG_flag == 1
@@ -150,7 +150,7 @@ classdef Plt
             if strcmp(ylab0,'$ z $') || strcmp(ylab0,'$z$')
                 set(gca,'YDir','reverse')
             end
-            if Plt_mode == 1
+            if Plt_mode == 1 || Plt_mode == 3
                 fname = fullfile(SaveDir, [pltname,'_cp.fig']); %_cp means it is a contour plot
                 savefig(fname)
                 if PNG_flag == 1
@@ -228,7 +228,7 @@ classdef Plt
             if strcmp(ylab0,'$ z $') || strcmp(ylab0,'$z$')
                 set(gca,'YDir','reverse')
             end
-            if Plt_mode == 1
+            if Plt_mode == 1 || Plt_mode == 3
                 fname = fullfile(SaveDir, [pltname,'_ip.fig']); %_ip means it is an image plot
                 savefig(fname)
                 if PNG_flag == 1
@@ -314,7 +314,7 @@ classdef Plt
             if strcmp(ylab0,'$ z $') || strcmp(ylab0,'$z$')
                 set(gca,'YDir','reverse')
             end
-            if Plt_mode == 1
+            if Plt_mode == 1 || Plt_mode == 3
                 fname = fullfile(SaveDir, [pltname,'_scp.fig']); %_scp means it is a scatter plot
                 savefig(fname)
                 if PNG_flag == 1
@@ -490,8 +490,8 @@ classdef Plt
                 pn = [pltname,'_fvp']; %Full volume plots
             end
 
-            if Plt_mode == 1
-                fname = fullfile(SaveDir, [pn,'.fig']); %_cp means it is a contour plot
+            if Plt_mode == 1 || Plt_mode == 3
+                fname = fullfile(SaveDir, [pn,'.fig']); 
                 savefig(fname)
                 if PNG_flag == 1
 	                exportgraphics(gcf, fullfile(SaveDir, [pn,'.png']), 'Resolution', 300);  % High-quality PNG
