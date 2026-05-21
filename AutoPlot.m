@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 21/05/2026 17:00
+%Last Updated: 21/05/2026 17:25
 
 
 %SETUP---------------------------------------------------------------------
@@ -926,6 +926,12 @@ if Plt_mode > 0
 
         if Plt_mode == 2 || Plt_mode == 3
             disp('Composing snapshot movie')
+			pmbk = Plt_mode;
+			if Plt_mode == 3
+				%All single figure plotting is done (for this quantity at least), so we switch to Plt_mode = 2 for now and then revert back via pmbk once the run is complete for this quantity
+				Plt_mode = 2;
+			end
+				
             i = Min_snapno; %Assuming we start at first snapshot.
             pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
             if pdat.PSFlag == 1
@@ -1134,6 +1140,10 @@ if Plt_mode > 0
             disp('Incorrect input for plot mode. Aborting.')
             quitprotocol()
         end
+		if pmbk == 3
+			%Revert Plot_mode back to 3 having completed the movie run for this quantity
+			Plot_mode = 3;
+		end
     end
 end
 
