@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 21/05/2026 17:25
+%Last Updated: 22/05/2026 14:05
 
 
 %SETUP---------------------------------------------------------------------
@@ -243,7 +243,7 @@ else
                     SnapsVec = zeros(1,length(SnapsVecTimes));
                     for i = 1:length(SnapsVecTimes)
                         [T_actual, T_i] = min(abs(ones(size(SnapNumbers)).*SnapsVecTimes(i) - STArray(2,:)));
-                        SnapsVec(1,i) = T_i;
+                        SnapsVec(1,i) = STArray(1,T_i);
                         if i > 1
                             if any(SnapsVecTimes(i) < SnapsVecTimes(1:i-1))
                                 error('SnapsVecTimes must be non-decreasing. Encountered a time smaller than a previous entry at index %d.', i)
