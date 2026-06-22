@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 22/05/2026 14:05
+%Last Updated: 22/06/2026 14:34
 
 
 %SETUP---------------------------------------------------------------------
@@ -1135,15 +1135,15 @@ if Plt_mode > 0
             fprintf(fid, 'Plots created with data up to t = %.3f at %s\n', t_max, char(timestamp));
             fclose(fid);
             
+			if pmbk == 3
+				%Revert Plot_mode back to 3 having completed the movie run for this quantity
+				Plot_mode = 3;
+			end
         end
         if ismember(Plt_mode,[0,1,2,3]) == false
             disp('Incorrect input for plot mode. Aborting.')
             quitprotocol()
         end
-		if pmbk == 3
-			%Revert Plot_mode back to 3 having completed the movie run for this quantity
-			Plot_mode = 3;
-		end
     end
 end
 
