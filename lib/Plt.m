@@ -256,10 +256,6 @@ classdef Plt
 
         %% Scatter Plotting Function
         function ScP = ScPPlot(CM,f,Hdat,Vdat,xlab0,ylab0,ttle0,pltname0,SaveDir,Plt_mode,Cont_No,PNG_flag,HLims,VLims,CLims,DS)
-            %Still need to work out why this can give different information
-            %to an image plot (i.e. coordinates seem to be misaligned). It
-            %is therefore still in experimental phase (at least as far as
-            %power spectra are concerned anyway).
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
@@ -268,7 +264,7 @@ classdef Plt
             CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
-            [H,V] = ndgrid(Hdat,Vdat);
+            [H,V] = meshgrid(Hdat,Vdat);
             %Assume 1e-10 to be lower bound value below which we
             %will mask out data points.
             idx = abs(f(:))>min(CLims);
