@@ -31,7 +31,7 @@ function Config = Configfile()
     %Snapshot Plotting Configuration:
         Plot_Mode = 0;  %Plotting mode. [Options: 0 = Off, 1 = Plot individual snapshot, 2 = Animate a series of plots, 3 = Both 1 and 2]
         Plot_Type = 2;  %Type of plot to make. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot]
-        PSPlot_Type = 3; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot (default), 4 = scatter plot (experimental)]
+        PSPlot_Type = 3; %Type of plot to make if producing a power spectrum. [Options: 1 = Surface plot, 2 = contour plot, 3 = image plot (default), 4 = scatter plot]
         
         Limit_Adaptation = true;   %Set whether vertical and colourbar limits adapt with time or not.
         Custom_Limits = false;   %Set whether custom z limits are used or whether they are set to be the max and min of the function. (Only applies when Limit_Adaptation = false).

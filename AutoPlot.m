@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 22/06/2026 15:18
+%Last Updated: 23/06/2026 15:30
 
 
 %SETUP---------------------------------------------------------------------
@@ -297,22 +297,116 @@ else
     end
 end
 
-Plt_quantity = Config.Plt_quantity;    % Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T]
-
-
-H_coor = Config.H_coor;         % Horizontal Coordinate [x or y]
-V_coor = Config.V_coor;          % Vertical Coordinate [y or z]
-F_coor_Ind = Config.F_coor_Ind; %Index at which third coordinate is fixed
-if Config.IFlag == 1 && ischar(F_coor_Ind) == false
-    %Ensure the value is an integer if it is a number and we want to read
-    %in an integer.
-    F_coor_Ind = int16(F_coor_Ind);
-    if F_coor_Ind == 0 %Tends to happen if IFlag was mistakenly on with a decimal less than 1, but instead of assuming this is the case, we continue to work with integers, but we set the value to be 1.
-        disp('Fixed coordinate index cannot be 0. Setting it to 1.')
-        disp('Be sure to check that you did not intend to use a decimal less than 1. If this is so, then cancel the calculation, set IntFlag to 0 in Configfile.m, and restart the calculation.')
-        F_coor_Ind = 1;
+% Quantity [u -- ux, v -- uy, w -- uz, a -- Bx, b -- By, c -- Bz, r -- rho, t -- T]
+if iscell(Config.Plt_quantity)
+    Pq = Config.Plt_quantity;
+else
+    Pq = {Config.Plt_quantity};
+end
+if iscell(Config.H_coor)
+    H_coorArr = Config.H_coor;
+else
+    H_coorArr = {Config.H_coor};
+end
+if iscell(Config.V_coor)
+    V_coorArr = Config.V_coor;
+else
+    V_coorArr = {Config.V_coor};
+end
+if isnumeric(Config.F_coor_Ind)
+    F_coor_IndArr = Config.F_coor_Ind;
+    if Config.ISFlag == true
+        %Ensure the value is an integer if it is a number and we want to read
+        %in an integer.
+        F_coor_IndArr = int16(F_coor_IndArr);
+        if all(F_coor_IndArr > 0) == false %Tends to happen if IFlag was mistakenly on with a decimal less than 1, but instead of assuming this is the case, we continue to work with integers, but we set the value to be 1.
+            disp('Fixed coordinate index cannot be < 1. Setting it to 1.')
+            disp('Be sure to check that you did not intend to use a decimal less than 1. If this is so, then cancel the calculation, set IntFlag to 0 in Configfile.m, and restart the calculation.')
+            F_coor_IndArr(F_coor_IndArr < 1) = 1;
+        end
+    end
+else
+    if iscell(Config.F_coor_Ind)
+        F_coor_IndArr = Config.F_coor_Ind;
+    else
+        F_coor_IndArr = {Config.F_coor_Ind};
+    end
+    if (all(contains(F_coor_IndArr,'mp') == false)) || (all(contains(F_coor_IndArr,'end') == false))
+        disp('Cannot use strings other than mp or end in fixed coordinate array.')
     end
 end
+
+% Ensure H_coorArr, V_coorArr, and F_coor_IndArr match the number of plot quantities Pq.
+NoQuants = numel(Pq);
+
+
+if numel(H_coorArr) ~= NoQuants
+    HH = H_coorArr;
+    if numel(HH) > NoQuants
+        HH = HH{1:NoQuants};
+    else
+        hh = cell(1,NoQuants);
+        for i = 1:numel(HH)
+            hh{i} = HH{i};
+        end
+        hh{(numel(HH)+1):NoQuants} = HH{1};
+    end
+    H_coorArr = hh;
+end
+
+if numel(V_coorArr) ~= NoQuants
+    HH = V_coorArr;
+    if numel(HH) > NoQuants
+        HH = HH{1:NoQuants};
+    else
+        hh = cell(1,NoQuants);
+        for i = 1:numel(HH)
+            hh{i} = HH{i};
+        end
+        hh{(numel(HH)+1):NoQuants} = HH{1};
+    end
+    V_coorArr = hh;
+end
+
+if isnumeric(F_coor_IndArr)
+    if length(F_coor_IndArr) ~= NoQuants
+        HH = F_coor_IndArr;
+        if numel(HH) > NoQuants
+            HH = HH(1:NoQuants);
+        else
+            hh = zeros(1,NoQuants);
+            for i = 1:numel(HH)
+                hh(i) = HH(i);
+            end
+            hh((numel(HH)+1):NoQuants) = HH(1);
+        end
+        F_coor_IndArr = hh;
+    end        
+else
+    if numel(F_coor_IndArr) ~= NoQuants
+        HH = F_coor_IndArr;
+        if numel(HH) > NoQuants
+            HH = HH{1:NoQuants};
+        else
+            hh = cell(1,NoQuants);
+            for i = 1:numel(HH)
+                hh{i} = HH{i};
+            end
+            hh{(numel(HH)+1):NoQuants} = HH{1};
+        end
+        F_coor_IndArr = hh;
+    end
+end
+
+
+
+% H_coorArr = Config.H_coor;         % Horizontal Coordinate [x or y]
+% V_coorArr = Config.V_coor;          % Vertical Coordinate [y or z]
+% F_coor_IndArr = Config.F_coor_Ind; %Index at which third coordinate is fixed
+
+
+    
+
 View_index = Config.View_index; %Either 2 (2d view) or 3 (3d view)
 AvFixedCoord = Config.AvFixedCoord; %Flag for whether to average over fixed coordinate
 
@@ -327,21 +421,18 @@ end
 Custom_HVLimits = Config.Custom_HVLimits;
 CustomHLims = Config.HLims;
 CustomVLims = Config.VLims;
-
-if strcmp(H_coor,V_coor)
-    disp('Horizontal and vertical coordinates cannot be the same. Aborting.')
-    quitprotocol()
-    return;
+isHAllSame = all(strcmp(H_coorArr, H_coorArr{1}));
+isVAllSame = all(strcmp(V_coorArr, V_coorArr{1}));
+if (isHAllSame == false) || (isVAllSame == false)
+    disp('Cannot use custom horizontal limits when coordinates vary between plots.')
+    disp('Turning off.')
+    Custom_HVLimits = false;
 end
-if strcmp(H_coor,'z')
-    disp('z cannot be a horizontal coordinate. Aborting.')
-    quitprotocol()
-    return;
-end
-if strcmp(V_coor,'x')
-    disp('x cannot be a vertical coordinate. Aborting.')
-    quitprotocol()
-    return;
+isPqAllSame = all(strcmp(Pq, Pq{1}));
+if isnumeric(F_coor_IndArr)
+    isFCAllSame = all(F_coor_IndArr == F_coor_IndArr(1));
+else
+    isFCAllSame = all(strcmp(F_coor_IndArr, F_coor_IndArr{1}));
 end
 
 
@@ -391,6 +482,15 @@ end
 
 Upper_Lim = Config.UpperLim;
 Lower_Lim = Config.LowerLim;
+
+if isHAllSame == true && isVAllSame == true && isPqAllSame == true && isFCAllSame == true 
+    disp('All snapshot plots are identical. Just plotting one.')
+    NoQuants = 1;
+else
+    if Cust_Lim == true
+        disp('Warning: Custom limits will be applied to all quantities being plotted. Recommend using adaptive limits instead.')
+    end
+end
 
 CM = Config.CM; %Colourmap
 
@@ -836,13 +936,18 @@ end
 if Plt_mode > 0
     %Snapshot plotting is turned on in some form.
     disp('Beginning snapshot plotting.')
-    if iscell(Config.Plt_quantity)
-        Pq = Config.Plt_quantity;
-    else
-        Pq = {Config.Plt_quantity};
-    end
-    for ip = 1:size(Pq,2)
-        Plt_quantity = Pq{ip};
+    for ip = 1:NoQuants
+        Plt_quantity = Pq{ip}; H_coor = H_coorArr{ip}; V_coor = V_coorArr{ip}; 
+        if CoorCheck(H_coor,V_coor) == 1
+            quitprotocol();
+            return;
+        end
+        
+        if isnumeric(F_coor_IndArr)
+            F_coor_Ind = F_coor_IndArr(ip);
+        else
+            F_coor_Ind = F_coor_IndArr{ip};
+        end
         if strcmp(Plt_quantity,'ps') && ISFlag > 0
             disp('Cannot use isosurfaces for power spectrum. Aborting.')
             quitprotocol()
@@ -1011,7 +1116,7 @@ if Plt_mode > 0
             elseif Plot_Type == 4
                 %Scatter plot (power spectrum only)
                 figure
-                h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);
+                h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
             elseif Plot_Type == 5
                 %Isosurface plot
                 figure
@@ -1067,7 +1172,7 @@ if Plt_mode > 0
                         zlim_max = max(D(:));
                         zlim_min = min(D(:));
                     end
-                    h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[0,zlim_max],SSDatScale);          
+                    h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);          
                 elseif Plot_Type == 5
                     if Lim_Adaptive == true
                         zlim_max = max(pdat.func(:));
@@ -1338,7 +1443,7 @@ if StreamFlag == 1 || StreamFlag == 2
 end
 
 
-
+%%
 %--------------------------------------------------------------------------
 %End of code
 disp('Plotting routine complete.') 
@@ -1346,7 +1451,41 @@ disp(datetime) %States date and time at which the algorithm ends.
 
 quitprotocol() %Determines whether to quit MATLAB depending on the OS.
 %--------------------------------------------------------------------------
+%%
 
+
+function [rf] = CoorCheck(H_coor,V_coor)
+    %Function for checking coordinates are setup correctly
+    rf = 0;
+    if strcmp(H_coor,V_coor)
+        disp('Horizontal and vertical coordinates cannot be the same. Aborting.')
+        rf = 1;
+    end
+    if strcmp(H_coor,'z')
+        disp('z cannot be a horizontal coordinate. Aborting.')
+        rf = 1;
+    end
+    if strcmp(V_coor,'x')
+        disp('x cannot be a vertical coordinate. Aborting.')
+        rf = 1;
+    end
+    if strcmp(H_coor,'K') == true && strcmp(V_coor,'L') == false
+        disp('Cannot use any other vertical coordinate besides L when using K for horizontal coordinate. Aborting.')
+        rf = 1;
+    end
+    if strcmp(H_coor,'K') == true && strcmp(V_coor,'L') == false
+        disp('Cannot use any other horizontal coordinate besides K when using L for vertical coordinate. Aborting.')
+        rf = 1;
+    end
+    if strcmp(H_coor,'L') == true 
+        disp('Cannot use L for horizontal coordinate. Aborting.')
+        rf = 1;
+    end
+    if strcmp(V_coor,'K') == true 
+        disp('Cannot use K for vertical coordinate. Aborting.')
+        rf = 1;
+    end
+end
 
 function quitprotocol()
     %Protocol for whether to quit depending on the operating system being

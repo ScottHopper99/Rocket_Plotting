@@ -72,6 +72,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     %10.1 -- xy average of EMF_x over time
     %10.2 -- xy average of EMF_y over time
     %10.3 -- xy average of EMF_x over time
+    %11.0 to 11.3 -- Time series of power at various kx, ky and z
 
 
     PF = floor(PresetFlag); PFVar = int16((PresetFlag - PF)*10);
@@ -92,12 +93,12 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
         %these flags must be on (1)]
         Intx = 1; %Average over x (0/1)
         Inty = 1; %Average over y (0/1)
-        Intz = 0; %Average over z (0/1)
+        Intz = 1; %Average over z (0/1)
     
     
         %Define name and title of plot:
-        plt_name = 'HAv_BxPertsqrd_zt'; %Used for naming figure file
-        plt_label = '$\langle \delta B_{x}^{2} \rangle_{xy} (z,t)$';   %Used for labelling/ titling plot
+        plt_name = 'Av_BxPertsqrd_zt'; %Used for naming figure file
+        plt_label = '$\langle \delta B_{x}^{2} \rangle (t)$';   %Used for labelling/ titling plot
 
 
 
@@ -364,8 +365,45 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 Intz = 0;
                 plt_name = ['HAv_',plt_name1,'_zt'];
                 plt_label = ['$\langle$ ',plt_label1,' $\rangle_{xy} (z,t)$'];
+            case 11
+                %Power Time Series
+
+                %Change kx, ky and zVal manually. Also change whether we
+                %integrate over z instead.
+                AvOverz = false; %If true, then it averages over z. Otherwise, it sets z to be the value defined by zVal.
+                zVal = 0.5;
+                if PFVar == 0
+	                kx = pi; ky = 12*pi; 
+                elseif PFVar == 1
+	                kx = pi; ky = 16*pi;
+                elseif PFVar == 2
+	                kx = pi; ky = 20*pi;
+                elseif PFVar == 3
+                    kx = 0; ky = 12*pi;
+                end
+                [X,Y] = ndgrid(x,y);
+                diff = abs(zVal - z); %Find differences between the desired value and each value in the array
+                [~,zidx] = min(diff);
+
+                ft = uz.*exp(-1i.*(kx.*X + ky.*Y));
+                
+                if AvOverz == true            
+                    g = (abs(squeeze(sum(sum(mean(ft,1),2),3))).^2).*ones(nx,ny,nz);
+                    plt_name = ['Avz_Power_t_',num2str(PFVar)]; 
+                    plt_label = ['$|\mathcal{F}\left[\langle u_{z} \rangle_{z}\right]|^{2}$ at $k_{x} = ',num2str(kx/pi),'\pi$, $k_{y} = ',num2str(ky/pi),'\pi$'];
+                else
+                    g = (abs(squeeze(sum(sum(ft(:,:,zidx),1),2))).^2).*ones(nx,ny,nz);
+                    plt_name = ['Fixedz_Power_t_',num2str(PFVar)]; 
+                    plt_label = ['$|\mathcal{F}\left[ u_{z} \right]|^{2}$ at $z = ',num2str(z(zidx)),'$, $k_{x} = ',num2str(kx/pi),'\pi$, $k_{y} = ',num2str(ky/pi),'\pi$'];
+
+                end
+            
+                Intx = 1;
+                Inty = 1;
+                Intz = 1;
+            
+
         end
     end
-
            
 end

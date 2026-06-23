@@ -265,9 +265,7 @@ classdef Plt
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
             [H,V] = meshgrid(Hdat,Vdat);
-            %Assume 1e-10 to be lower bound value below which we
-            %will mask out data points.
-            idx = abs(f(:))>min(CLims);
+            idx = (f(:) >= CLims(1)) & (f(:) <= CLims(2));
             sz = Cont_No; %Use the value assigned in Cont_No as the size of the points rather than the number of contours here
             ScP = scatter(H(idx),V(idx),sz,f(idx),'filled');
 

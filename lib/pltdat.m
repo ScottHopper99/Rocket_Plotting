@@ -145,10 +145,10 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
             
 
             if AvFlag == 1
-                funcname = '|\bar{\langle u_{z} \rangle_{z}}|^{2}';
+                funcname = '|\mathcal{F}\left[\langle u_{z} \rangle_{z}\right]|^{2}';
                 pltname0 = 'Avz_PowerSpec';
             else
-                funcname = '|\bar{u_{z}}|^{2}';
+                funcname = '|\mathcal{F}\left[u_{z}\right]|^{2}';
                 pltname0 = 'PowerSpec';
             end
 
@@ -406,6 +406,15 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
         end
         xlab = sprintf('$ %s $',H_coor);
         ylab = sprintf('$ %s $',V_coor);
+    end
+
+    if PSFlag == 1 && AvFlag == 0
+        if round(Fixed_coor_val,2) < 1
+            dectags = num2str(100*round(Fixed_coor_val,2));
+            pltname0 = [pltname0,'_z0_',dectags];
+        else
+            pltname0 = [pltname0,'_z1_0'];
+        end
     end
 
     if ISFlag > 0

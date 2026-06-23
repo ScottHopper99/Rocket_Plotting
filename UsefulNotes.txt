@@ -1,4 +1,4 @@
-Updated TSFunc Presets (As of 16/04/2026):
+Updated TSFunc Presets (As of 23/06/2026):
     %Preset List:
     %0 -- Custom (typical choice)
     %1.0 -- xy average of |u| over time
@@ -26,6 +26,7 @@ Updated TSFunc Presets (As of 16/04/2026):
     %10.1 -- xy average of EMF_x over time
     %10.2 -- xy average of EMF_y over time
     %10.3 -- xy average of EMF_x over time
+    %11.0 to 11.3 -- Time series of power at various kx, ky and z
 
 
 
