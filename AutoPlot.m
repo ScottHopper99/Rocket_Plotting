@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 23/06/2026 16:00
+%Last Updated: 23/06/2026 16:10
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -409,10 +409,11 @@ end
 View_index = Config.View_index; %Either 2 (2d view) or 3 (3d view)
 AvFixedCoord = Config.AvFixedCoord; %Flag for whether to average over fixed coordinate
 
-if AvFixedCoord == 0 || 1
+if (AvFixedCoord == 0) || (AvFixedCoord == 1)
     %Off/ on. Fine.
     if AvFixedCoord == 1
         disp('Note: Averaging over fixed coordinate not recommended for x or y, and not recommended for z with power spectra.')
+    end
 else
     disp('Incorrect value for AvFixedCoord entered in Configfile.')
     disp('Defaulting to averaging off.')
