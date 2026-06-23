@@ -1,7 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 23/06/2026 15:30
-
+%Last Updated: 23/06/2026 16:00
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -343,13 +342,13 @@ NoQuants = numel(Pq);
 if numel(H_coorArr) ~= NoQuants
     HH = H_coorArr;
     if numel(HH) > NoQuants
-        HH = HH{1:NoQuants};
+        HH = HH(1:NoQuants);
     else
         hh = cell(1,NoQuants);
         for i = 1:numel(HH)
-            hh{i} = HH{i};
+            hh(i) = HH(i);
         end
-        hh{(numel(HH)+1):NoQuants} = HH{1};
+        hh((numel(HH)+1):NoQuants) = HH(1);
     end
     H_coorArr = hh;
 end
@@ -357,13 +356,13 @@ end
 if numel(V_coorArr) ~= NoQuants
     HH = V_coorArr;
     if numel(HH) > NoQuants
-        HH = HH{1:NoQuants};
+        HH = HH(1:NoQuants);
     else
         hh = cell(1,NoQuants);
         for i = 1:numel(HH)
-            hh{i} = HH{i};
+            hh(i) = HH(i);
         end
-        hh{(numel(HH)+1):NoQuants} = HH{1};
+        hh((numel(HH)+1):NoQuants) = HH(1);
     end
     V_coorArr = hh;
 end
@@ -386,13 +385,13 @@ else
     if numel(F_coor_IndArr) ~= NoQuants
         HH = F_coor_IndArr;
         if numel(HH) > NoQuants
-            HH = HH{1:NoQuants};
+            HH = HH(1:NoQuants);
         else
             hh = cell(1,NoQuants);
             for i = 1:numel(HH)
-                hh{i} = HH{i};
+                hh(i) = HH(i);
             end
-            hh{(numel(HH)+1):NoQuants} = HH{1};
+            hh((numel(HH)+1):NoQuants) = HH(1);
         end
         F_coor_IndArr = hh;
     end
@@ -412,6 +411,8 @@ AvFixedCoord = Config.AvFixedCoord; %Flag for whether to average over fixed coor
 
 if AvFixedCoord == 0 || 1
     %Off/ on. Fine.
+    if AvFixedCoord == 1
+        disp('Note: Averaging over fixed coordinate not recommended for x or y, and not recommended for z with power spectra.')
 else
     disp('Incorrect value for AvFixedCoord entered in Configfile.')
     disp('Defaulting to averaging off.')

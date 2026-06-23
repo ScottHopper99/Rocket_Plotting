@@ -29,13 +29,14 @@ each instance of the code.
 Primary Capabilities:
 1. Plot time series data (and custom time series data).
 2. Plot data from snapshots (either as a single shot or as a movie).
-    Allows for a comprehensive number of different variables to be plotted, including custom varibales. This is also the case for the custom time series plotting.
-	Also allows for the plotting of volumes and isovolumes as of 20th May 2026.
+    Allows for a comprehensive number of different variables to be plotted, including custom variables. This is also the case for the custom time series plotting.
+	-- Also allows for the plotting of volumes and isovolumes as of 20th May 2026.
+	-- From 23rd June 2026, multiple different quantities with varying coordinate systems can be plotted too.
 3. Extract eigenvalue and eigenfunction of data (either for the most dominant Fourier mode at a given time, or for all Fourier modes in the box).
     Also allows for comparison of eigenfunctions with any expected results from NRK. (Requires alteration of NRK data by the user as it is defaulted to the data from some MRI simulations [as of 9th March 2026 anyway]).
 (See comments in files for further guidance on code's capabilities and how to use it).
 
 
-[README LAST EDITED: 20:18, 20TH APRIL 2026]
+[README LAST EDITED: 15:58, 23RD JUNE 2026]
 ---------
 Rocket_Plotting was written by Scott J. Hopper for use with the P3D simulation code.

@@ -58,7 +58,7 @@ function Config = Configfile()
 
 
         %Plotted Quantity:
-        Quant = 'w';    %Quantity to plot. [Options: (Can provide as vector in the form {'Q1', 'Q2', ...}, or just use single quantities. Names defined as: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]. Note that if a vector is supplied, then all other settings pertaining to snapshot plotting will be the same for all plots.
+        Quant = 'w';    %Quantity to plot. [Options: (Can provide as vector in the form {'Q1', 'Q2', ...}, or just use single quantities. Names defined as: 'u' (u_x),'v' (u_y), 'w' (u_z), 'a' (b_x), 'b' (b_y), 'c' (b_z), 'r' (rho), 't' (T), 'du' (u_x pert.), 'da' (b_x pert.), 'dc' (b_z pert.), 'dr' (rho pert.), 'dt' (T pert.), 'ps' (power spectrum {of u_z}), 'g' (Custom function -- see g_def.m)]. Note that if a vector is supplied, then all other settings pertaining to snapshot plotting will be the same for all plots except for the coordinates settings, which can be setup to cover various different quantities.
         HC = 'x';   %Horizontal coordinate. [Options: 'x', 'y', 'K' (must set VC to 'L')] 
         VC = 'y';   %Vertical coordinate. [Options: 'y', 'z', 'L' (must set HC to 'K')]
         Fixed_Coord_Index = 'mp'; %Index of fixed coordinate array (e.g. for x and y above, setting this to a given value i plots the function defined in Quant as a function of x and y at z = z_i. If 'mp' is used, then it automatically selects the mid-plane of that axis. If 'end' is used, then it automatically selects the end of the array.)
