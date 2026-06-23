@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 23/06/2026 16:30
+%Last Updated: 23/06/2026 17:00
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -63,7 +63,6 @@ otherwise
     Config = Configmain;
 end
 
-        
 
      
 %Directories:
@@ -1244,7 +1243,7 @@ if Plt_mode > 0
             
 			if pmbk == 3
 				%Revert Plot_mode back to 3 having completed the movie run for this quantity
-				Plot_mode = 3;
+				Plt_mode = 3;
 			end
         end
         if ismember(Plt_mode,[0,1,2,3]) == false
