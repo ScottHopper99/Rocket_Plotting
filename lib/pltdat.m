@@ -411,9 +411,9 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     if PSFlag == 1 && AvFlag == 0
         if round(Fixed_coor_val,2) < 1
             dectags = num2str(100*round(Fixed_coor_val,2));
-            pltname0 = [pltname0,'_z0_',dectags];
+            pltname = [pltname0,'_z0_',dectags,'_k_xk_y'];
         else
-            pltname0 = [pltname0,'_z1_0'];
+            pltname = [pltname0,'_z1_0_k_xk_y'];
         end
     end
 
