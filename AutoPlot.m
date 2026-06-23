@@ -1455,7 +1455,7 @@ quitprotocol() %Determines whether to quit MATLAB depending on the OS.
 %%
 
 
-function [rf] = CoorCheck(H_coor,V_coor)
+function rf = CoorCheck(H_coor,V_coor)
     %Function for checking coordinates are setup correctly
     rf = 0;
     if strcmp(H_coor,V_coor)
