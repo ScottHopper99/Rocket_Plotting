@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/06/2026 18:25
+%Last Updated: 24/06/2026 18:30
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
