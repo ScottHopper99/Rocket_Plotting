@@ -67,7 +67,7 @@ function Config = Configfile()
         Custom_HVLimits = false; %Set whether custom horizontal (x) and vertical (y) limits are used or whether they are set to be the max and min of the function. If turned off, then limits will default to min and max of the space vectors
         CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
         CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
-        WNUnitMode = 0; %Mode for wavenumber units when plotting power spectra. [Options: 0 -- Default mode (i.e. just normal numbers), 1 -- Multiples of pi (i.e. kx and ky axes become multiples of pi)]
+        WNUnitMode = 0; %Mode for wavenumber units when plotting power spectra. [Options: 0 -- Default mode (i.e. just normal numbers), 1 -- Multiples of pi (i.e. kx and ky axes become multiples of pi), 2 -- kx and ky axes become wavelengths instead (i.e. 2pi/kx and 2pi/ky)]
     
 
     %Data Scales [Options: 'linear' (Default) -- Plots data normally, 'log' -- Plots data logarithmically, 'log-log' -- Produces a log-log plot]:
