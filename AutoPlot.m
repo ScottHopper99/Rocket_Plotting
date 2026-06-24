@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/06/2026 18:47
+%Last Updated: 24/06/2026 19:25
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -984,9 +984,6 @@ if Plt_mode > 0
 						else
 							HLims = CustomHLims; VLims = CustomVLims;
 						end
-						disp('Custom horizontal limits:')
-						HLims
-						VLims
 						
 					end
                 end
@@ -1089,9 +1086,6 @@ if Plt_mode > 0
 					else
 						HLims = CustomHLims; VLims = CustomVLims;
 					end
-					disp('Custom horizontal limits:')
-					HLims
-					VLims
 					
 				end
 			end
