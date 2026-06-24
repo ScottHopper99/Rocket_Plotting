@@ -1064,13 +1064,37 @@ if Plt_mode > 0
                 zlim_min = min(pdat.f(:));
             end
             
-            if Custom_HVLimits == true
-                HLims = CustomHLims;
-                VLims = CustomVLims;
-            else
-                HLims = [pdat.Hdat(1),pdat.Hdat(end)];
-                VLims = [pdat.Vdat(1),pdat.Vdat(end)];
-            end
+			if Custom_HVLimits == true
+				HLims = CustomHLims;
+				VLims = CustomVLims;
+			else
+				HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+				VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+			end
+	
+			if pdat.PSFlag == 1
+				Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
+				Plot_Type = Config.PSPlot_Type;
+				if Custom_HVLimits == true
+					if Config.WNUnitMode == 1
+						HLims = CustomHLims./pi; VLims = CustomVLims./pi;
+					elseif Config.WNUnitMode == 2
+						HLims_safe = CustomHLims; HLims_safe(HLims_safe == 0) = eps;
+						VLims_safe = CustomVLims; VLims_safe(VLims_safe == 0) = eps;
+						H_mapped = 2 * pi ./ HLims_safe;
+						V_mapped = 2 * pi ./ VLims_safe;
+						
+						HLims = [min(H_mapped), max(H_mapped)];
+						VLims = [min(V_mapped), max(V_mapped)];
+					else
+						HLims = CustomHLims; VLims = CustomVLims;
+					end
+					disp('Custom horizontal limits:')
+					HLims
+					VLims
+					
+				end
+			end
         
             %Multi-snapshot animation mode
             if VM == 3
