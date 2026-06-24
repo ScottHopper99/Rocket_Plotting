@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/06/2026 18:30
+%Last Updated: 24/06/2026 18:45
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -970,6 +970,18 @@ if Plt_mode > 0
                 if pdat.PSFlag == 1
                     Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
                     Plot_Type = Config.PSPlot_Type;
+					if Custom_HLims == true
+						if Config.WNUnitMode == 1
+							HLims = HLims./pi; VLims = VLims./pi;
+						elseif Config.WNUnitMode == 2
+							HLims0 = min([2*pi/HLims(1),2*pi/HLims(end)]);
+							HLims1 = max([2*pi/HLims(1),2*pi/HLims(end)]);
+							HLims = [HLims0,HLims1];
+							VLims0 = min([2*pi/VLims(1),2*pi/VLims(end)]);
+							VLims1 = max([2*pi/VLims(1),2*pi/VLims(end)]);
+							VLims = [VLims0,VLims1];
+						end
+					end
                 end
         
                 if Plot_Type == 1
