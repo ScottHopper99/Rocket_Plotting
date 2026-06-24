@@ -1,5 +1,5 @@
 %% Plotting Data Handling
-function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFlag,x,y,z,ISFlag)
+function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFlag,x,y,z,ISFlag,WNUnitMode)
     
     import Calc.*
 
@@ -230,8 +230,18 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
             ttle = sprintf('$\\langle %s(%s,%s) \\rangle_{z}$ at $t = %.3f$', ...
             funcname, 'k_x', 'k_y', ncread(Dat,'time'));
         end
-        xlab = '$k_x$';
-        ylab = '$k_y$';  
+        if WNUnitMode == 1
+            xlab = '$k_x/\pi$';
+            ylab = '$k_y/\pi$';          
+            Hdat = Hdat./pi; Vdat = Vdat./pi;
+        elseif WNUnitMode == 2
+            xlab = '$\lambda_{x} = 2\pi/k_{x}$';
+            ylab = '$\lambda_{y} = 2\pi/k_{y}$';          
+            Hdat = (2*pi)./Hdat; Vdat = (2*pi)./Vdat;
+        else
+            xlab = '$k_x$';
+            ylab = '$k_y$';  
+        end
 
     
     elseif strcmp(H_coor,'x') && strcmp(V_coor,'y')
