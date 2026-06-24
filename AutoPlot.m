@@ -344,12 +344,11 @@ if numel(H_coorArr) ~= NoQuants
         HH = HH(1:NoQuants);
     else
         hh = cell(1,NoQuants);
-        for i = 1:numel(HH)
-            hh(i) = HH(i);
-        end
+		hh(1:numel(HH)) = HH(1:numel(HH));
         hh((numel(HH)+1):NoQuants) = HH(1);
+		HH = hh;
     end
-    H_coorArr = hh;
+    H_coorArr = HH;
 end
 
 if numel(V_coorArr) ~= NoQuants
@@ -358,42 +357,28 @@ if numel(V_coorArr) ~= NoQuants
         HH = HH(1:NoQuants);
     else
         hh = cell(1,NoQuants);
-        for i = 1:numel(HH)
-            hh(i) = HH(i);
-        end
+		hh(1:numel(HH)) = HH(1:numel(HH));
         hh((numel(HH)+1):NoQuants) = HH(1);
+		HH = hh;
     end
-    V_coorArr = hh;
+    V_coorArr = HH;
 end
 
-if isnumeric(F_coor_IndArr)
-    if length(F_coor_IndArr) ~= NoQuants
-        HH = F_coor_IndArr;
-        if numel(HH) > NoQuants
-            HH = HH(1:NoQuants);
-        else
-            hh = zeros(1,NoQuants);
-            for i = 1:numel(HH)
-                hh(i) = HH(i);
-            end
-            hh((numel(HH)+1):NoQuants) = HH(1);
-        end
-        F_coor_IndArr = hh;
-    end        
-else
-    if numel(F_coor_IndArr) ~= NoQuants
-        HH = F_coor_IndArr;
-        if numel(HH) > NoQuants
-            HH = HH(1:NoQuants);
-        else
-            hh = cell(1,NoQuants);
-            for i = 1:numel(HH)
-                hh(i) = HH(i);
-            end
-            hh((numel(HH)+1):NoQuants) = HH(1);
-        end
-        F_coor_IndArr = hh;
+if numel(F_coor_IndArr) ~= NoQuants
+    HH = F_coor_IndArr;
+    if numel(HH) > NoQuants
+        HH = HH(1:NoQuants);
+    else
+		if isnumeric(F_coor_IndArr)
+			hh = zeros(1,NoQuants);
+		else
+	        hh = cell(1,NoQuants);
+		end
+		hh(1:numel(HH)) = HH(1:numel(HH));
+        hh((numel(HH)+1):NoQuants) = HH(1);
+		HH = hh;
     end
+    F_coor_IndArr = HH;
 end
 
 
