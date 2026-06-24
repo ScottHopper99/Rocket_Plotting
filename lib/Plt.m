@@ -7,8 +7,10 @@ classdef Plt
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
-            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
-            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+			if contains(DS,'log-log')
+	            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+    	        VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+			end
             CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
@@ -93,8 +95,10 @@ classdef Plt
             isLog = contains(DS, 'log');
             if isLog
                 % Ensure limits are positive
-                HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
-                VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+				if contains(DS,'log-log')
+		            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+	    	        VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+				end
                 CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
                 if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
                 
@@ -182,8 +186,10 @@ classdef Plt
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
-            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
-            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+			if contains(DS,'log-log')
+	            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+    	        VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+			end
             CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
@@ -259,8 +265,10 @@ classdef Plt
             isLog = contains(DS, 'log');
             if isLog
             % Ensure limits are positive
-            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
-            VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+			if contains(DS,'log-log')
+	            HLims(HLims <= 0) = (1e-8)*min(abs(HLims)>0); 
+    	        VLims(VLims <= 0) = (1e-8)*min(abs(VLims)>0);
+			end
             CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
@@ -301,8 +309,6 @@ classdef Plt
             end
             xlim(HLims)
             ylim(VLims)
-			disp(HLims)
-			disp(VLims)
             xlabel(xlab,'Interpreter','latex')
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
