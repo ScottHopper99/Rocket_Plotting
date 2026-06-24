@@ -966,7 +966,7 @@ if Plt_mode > 0
                     HLims = [pdat.Hdat(1),pdat.Hdat(end)];
                     VLims = [pdat.Vdat(1),pdat.Vdat(end)];
                 end
-        
+        		disp(pdat.PSFlag)
                 if pdat.PSFlag == 1
                     Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
                     Plot_Type = Config.PSPlot_Type;
