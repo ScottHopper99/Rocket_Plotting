@@ -972,15 +972,22 @@ if Plt_mode > 0
                     Plot_Type = Config.PSPlot_Type;
 					if Custom_HVLimits == true
 						if Config.WNUnitMode == 1
-							HLims = HLims./pi; VLims = VLims./pi;
+							HLims = CustomHLims./pi; VLims = CustomVLims./pi;
 						elseif Config.WNUnitMode == 2
-							HLims0 = min([2*pi/HLims(1),2*pi/HLims(end)]);
-							HLims1 = max([2*pi/HLims(1),2*pi/HLims(end)]);
-							HLims = [HLims0,HLims1];
-							VLims0 = min([2*pi/VLims(1),2*pi/VLims(end)]);
-							VLims1 = max([2*pi/VLims(1),2*pi/VLims(end)]);
-							VLims = [VLims0,VLims1];
+					        HLims_safe = CustomHLims; HLims_safe(HLims_safe == 0) = eps;
+					        VLims_safe = CustomVLims; VLims_safe(VLims_safe == 0) = eps;
+					        H_mapped = 2 * pi ./ HLims_safe;
+					        V_mapped = 2 * pi ./ VLims_safe;
+					        
+					        HLims = [min(H_mapped), max(H_mapped)];
+					        VLims = [min(V_mapped), max(V_mapped)];
+						else
+							HLims = CustomHLims; VLims = CustomVLims;
 						end
+						disp('Custom horizontal limits:')
+						HLims
+						VLims
+						
 					end
                 end
         
