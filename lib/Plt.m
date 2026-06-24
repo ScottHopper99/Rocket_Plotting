@@ -301,6 +301,8 @@ classdef Plt
             end
             xlim(HLims)
             ylim(VLims)
+			disp(HLims)
+			disp(VLims)
             xlabel(xlab,'Interpreter','latex')
             ylabel(ylab,'Interpreter','latex')
             title(ttle,'Interpreter','latex')
