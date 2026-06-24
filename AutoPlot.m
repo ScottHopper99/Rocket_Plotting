@@ -943,7 +943,7 @@ if Plt_mode > 0
             %Single snapshot mode
                 disp('Plotting single snapshot')
                 i = Mode1_snapno;
-                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode);
                 if pdat.AbFlag == 1
                     quitprotocol()
                     break;
@@ -1024,7 +1024,7 @@ if Plt_mode > 0
 			end
 				
             i = Min_snapno; %Assuming we start at first snapshot.
-            pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
+            pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode);
             if pdat.PSFlag == 1
                 Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
                 Plot_Type = Config.PSPlot_Type;
@@ -1116,7 +1116,7 @@ if Plt_mode > 0
             end
         
             for i = SnapsVec(2:end)
-                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag);
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode);
                 if pdat.AbFlag == 1
                     quitprotocol()
                     break;
