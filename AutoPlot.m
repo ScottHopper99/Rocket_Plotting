@@ -1019,6 +1019,7 @@ if Plt_mode > 0
                 elseif Plot_Type == 4
                     %Scatter plot (power spectrum only)
                     figure
+					disp(HLims); disp(VLims)
                     h = ScPPlot(CM,pdat.f,pdat.Hdat,pdat.Vdat,pdat.xlab,pdat.ylab,pdat.ttle,pdat.pltname,SaveDirectory,Plt_mode,Cont_No,PNG_flag,HLims,VLims,[zlim_min,zlim_max],SSDatScale);
                     Plot_Type = Plot_TypeBackup; %Revert Plot_Type now that power spectrum has been produced
                 elseif Plot_Type == 5
