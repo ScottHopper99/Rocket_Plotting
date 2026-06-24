@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/06/2026 19:25
+%Last Updated: 24/06/2026 19:32
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -974,13 +974,9 @@ if Plt_mode > 0
 						if Config.WNUnitMode == 1
 							HLims = CustomHLims./pi; VLims = CustomVLims./pi;
 						elseif Config.WNUnitMode == 2
-					        HLims_safe = CustomHLims; HLims_safe(HLims_safe == 0) = eps;
-					        VLims_safe = CustomVLims; VLims_safe(VLims_safe == 0) = eps;
-					        H_mapped = 2 * pi ./ HLims_safe;
-					        V_mapped = 2 * pi ./ VLims_safe;
-					        
-					        HLims = [min(H_mapped), max(H_mapped)];
-					        VLims = [min(V_mapped), max(V_mapped)];
+							disp('Cannot use custom horizontal limits with wavelength axes.')
+		                    HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+		                    VLims = [pdat.Vdat(1),pdat.Vdat(end)];
 						else
 							HLims = CustomHLims; VLims = CustomVLims;
 						end
@@ -1076,13 +1072,9 @@ if Plt_mode > 0
 					if Config.WNUnitMode == 1
 						HLims = CustomHLims./pi; VLims = CustomVLims./pi;
 					elseif Config.WNUnitMode == 2
-						HLims_safe = CustomHLims; HLims_safe(HLims_safe == 0) = eps;
-						VLims_safe = CustomVLims; VLims_safe(VLims_safe == 0) = eps;
-						H_mapped = 2 * pi ./ HLims_safe;
-						V_mapped = 2 * pi ./ VLims_safe;
-						
-						HLims = [min(H_mapped), max(H_mapped)];
-						VLims = [min(V_mapped), max(V_mapped)];
+						disp('Cannot use custom horizontal limits with wavelength axes.')
+						HLims = [pdat.Hdat(1),pdat.Hdat(end)];
+						VLims = [pdat.Vdat(1),pdat.Vdat(end)];
 					else
 						HLims = CustomHLims; VLims = CustomVLims;
 					end
