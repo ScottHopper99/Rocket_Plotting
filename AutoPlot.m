@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/06/2026 19:32
+%Last Updated: 24/06/2026 19:35
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -975,8 +975,8 @@ if Plt_mode > 0
 							HLims = CustomHLims./pi; VLims = CustomVLims./pi;
 						elseif Config.WNUnitMode == 2
 							disp('Cannot use custom horizontal limits with wavelength axes.')
-		                    HLims = [pdat.Hdat(1),pdat.Hdat(end)];
-		                    VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+		                    HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
+		                    VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
 						else
 							HLims = CustomHLims; VLims = CustomVLims;
 						end
@@ -1073,8 +1073,8 @@ if Plt_mode > 0
 						HLims = CustomHLims./pi; VLims = CustomVLims./pi;
 					elseif Config.WNUnitMode == 2
 						disp('Cannot use custom horizontal limits with wavelength axes.')
-						HLims = [pdat.Hdat(1),pdat.Hdat(end)];
-						VLims = [pdat.Vdat(1),pdat.Vdat(end)];
+						HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
+						VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
 					else
 						HLims = CustomHLims; VLims = CustomVLims;
 					end
