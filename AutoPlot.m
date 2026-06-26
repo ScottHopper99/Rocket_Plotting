@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 24/06/2026 19:35
+%Last Updated: 26/06/2026 15:40
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -751,6 +751,9 @@ end
 
 %% Custom Time Series:
 if Cust_TS_Flag > 0
+    if Cust_Lim == true && Config.Norm_Flag == true
+        disp('Warning: Custom vertical limits turned on at the same time as normalisation. Recommend using adaptive limits or account for one limit being unity.')
+    end
     for ip = 1:size(Config.CTSPreset,2)
         %Establish data scale
         TSPresetFlag = Config.CTSPreset(1,ip);
@@ -943,7 +946,7 @@ if Plt_mode > 0
             %Single snapshot mode
                 disp('Plotting single snapshot')
                 i = Mode1_snapno;
-                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode);
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode,Config.Norm_Flag);
                 if pdat.AbFlag == 1
                     quitprotocol()
                     break;
@@ -968,20 +971,30 @@ if Plt_mode > 0
                 end
 
                 if pdat.PSFlag == 1
-                    Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
-                    Plot_Type = Config.PSPlot_Type;
 					if Custom_HVLimits == true
 						if Config.WNUnitMode == 1
 							HLims = CustomHLims./pi; VLims = CustomVLims./pi;
 						elseif Config.WNUnitMode == 2
 							disp('Cannot use custom horizontal limits with wavelength axes.')
-		                    HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
-		                    VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
+						    HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
+						    VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
 						else
 							HLims = CustomHLims; VLims = CustomVLims;
 						end
 						
 					end
+                    if Config.WNUnitMode == 2
+						HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
+						VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
+                    end
+                    Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
+                    if Config.WNUnitMode == 2 && Config.PSPlot_Type ~= 4
+                        disp('Cannot use wavelength scaling with any other PS plot type than scatter plots (i.e. PSPlotType = 4). Defaulting to scatter plots.');
+                        PSPlot_Type = 4;
+                    else
+                        PSPlot_Type = Config.PSPlot_Type;
+                    end
+                    Plot_Type = PSPlot_Type;
                 end
         
                 if Plot_Type == 1
@@ -1036,11 +1049,8 @@ if Plt_mode > 0
 			end
 				
             i = Min_snapno; %Assuming we start at first snapshot.
-            pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode);
-            if pdat.PSFlag == 1
-                Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
-                Plot_Type = Config.PSPlot_Type;
-            end
+            pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode,Config.Norm_Flag);
+
             if pdat.AbFlag == 1
                 quitprotocol()
                 %If aborted, then skip over this step.
@@ -1065,22 +1075,32 @@ if Plt_mode > 0
 				VLims = [pdat.Vdat(1),pdat.Vdat(end)];
 			end
 	
-			if pdat.PSFlag == 1
-				Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
-				Plot_Type = Config.PSPlot_Type;
+            if pdat.PSFlag == 1
 				if Custom_HVLimits == true
 					if Config.WNUnitMode == 1
 						HLims = CustomHLims./pi; VLims = CustomVLims./pi;
 					elseif Config.WNUnitMode == 2
 						disp('Cannot use custom horizontal limits with wavelength axes.')
-						HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
-						VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
+					    HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
+					    VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
 					else
 						HLims = CustomHLims; VLims = CustomVLims;
 					end
 					
 				end
-			end
+                if Config.WNUnitMode == 2
+					HLims = [min(pdat.Hdat(:)),max(pdat.Hdat(:))];
+					VLims = [min(pdat.Vdat(:)),max(pdat.Vdat(:))];
+                end
+                Plot_TypeBackup = Plot_Type; %Backup Plot_Type setting to revert it after this step
+                if Config.WNUnitMode == 2 && Config.PSPlot_Type ~= 4
+                    disp('Cannot use wavelength scaling with any other PS plot type than scatter plots (i.e. PSPlotType = 4). Defaulting to scatter plots.');
+                    PSPlot_Type = 4;
+                else
+                    PSPlot_Type = Config.PSPlot_Type;
+                end
+                Plot_Type = PSPlot_Type;
+            end
         
             %Multi-snapshot animation mode
             if VM == 3
@@ -1145,7 +1165,7 @@ if Plt_mode > 0
             end
         
             for i = SnapsVec(2:end)
-                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode);
+                pdat = pltdat(BGFT,i,DataDirectory,Pars,char(Plt_quantity),H_coor,V_coor,F_coor_Ind,AvFixedCoord,x,y,z,ISFlag,Config.WNUnitMode,Config.Norm_Flag);
                 if pdat.AbFlag == 1
                     quitprotocol()
                     break;

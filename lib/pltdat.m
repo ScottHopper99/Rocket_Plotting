@@ -1,5 +1,5 @@
 %% Plotting Data Handling
-function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFlag,x,y,z,ISFlag,WNUnitMode)
+function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_coor_Ind,AvFlag,x,y,z,ISFlag,WNUnitMode,Norm_Flag)
     
     import Calc.*
 
@@ -219,25 +219,47 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
        
         Fixed_coor_val = z(FCInd);
         f = squeeze(func(:,:,FCInd))';
+
+        if WNUnitMode == 0
+            c1 = 'k_x'; c2 = 'k_y';
+            c1ttle = c1; c2ttle = c2;
+        elseif WNUnitMode == 1
+            c1 = 'k_x_pi'; c2 = 'k_y_pi';
+            c1ttle = 'k_x/\pi'; c2ttle = 'k_y/\pi';
+        elseif WNUnitMode == 2
+            c1 = 'l_x'; c2 = 'l_y'; %l represents lambda here (i.e. wavelength)
+            c1ttle = '\lambda_x'; c2ttle = '\lambda_y';
+        else
+            %If WNUnitMode number is wrong then just default to mode 0.
+            c1 = 'k_x'; c2 = 'k_y';
+            c1ttle = c1; c2ttle = c2;
+        end
     
-        pltname = char(pltname0 + "_" + 'k_x' + 'k_y');
+        pltname = char(pltname0 + "_" + c1 + c2);
         if AvFlag == 0
             ttle = sprintf('$%s(%s,%s)$ at $%s = %.3f$, $t = %.3f$', ...
-            funcname, 'k_x', 'k_y', Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
+            funcname, c1ttle, c2ttle, Fixed_coor, Fixed_coor_val, ncread(Dat,'time'));
         else
             %Title will still be different for power spectrum if averaging
             %is turned on
             ttle = sprintf('$\\langle %s(%s,%s) \\rangle_{z}$ at $t = %.3f$', ...
-            funcname, 'k_x', 'k_y', ncread(Dat,'time'));
+            funcname, c1ttle, c2ttle, ncread(Dat,'time'));
         end
         if WNUnitMode == 1
             xlab = '$k_x/\pi$';
             ylab = '$k_y/\pi$';          
             Hdat = Hdat./pi; Vdat = Vdat./pi;
         elseif WNUnitMode == 2
-            xlab = '$\lambda_{x} = 2\pi/k_{x}$';
-            ylab = '$\lambda_{y} = 2\pi/k_{y}$';          
+            xlab = '$\lambda_{x}$';
+            ylab = '$\lambda_{y}$';
+            h0 = (Hdat == 0); v0 = (Vdat == 0);
+            %Remove kx and ky = 0 data so that wavelengths don't blow up
+            Hdat(h0) = NaN; Vdat(v0) = NaN; f(v0,h0) = NaN;
             Hdat = (2*pi)./Hdat; Vdat = (2*pi)./Vdat;
+            Hdat_unsorted = Hdat; Vdat_unsorted = Vdat;
+            [Hdat, sortIdxH] = sort(Hdat_unsorted);
+            [Vdat, sortIdxV] = sort(Vdat_unsorted);
+            f = f(sortIdxV, sortIdxH); 
         else
             xlab = '$k_x$';
             ylab = '$k_y$';  
@@ -421,9 +443,9 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     if PSFlag == 1 && AvFlag == 0
         if round(Fixed_coor_val,2) < 1
             dectags = num2str(100*round(Fixed_coor_val,2));
-            pltname = [pltname0,'_z0_',dectags,'_k_xk_y'];
+            pltname = [pltname0,'_z0_',dectags,'_',c1,c2];
         else
-            pltname = [pltname0,'_z1_0_k_xk_y'];
+            pltname = [pltname0,'_z1_0_',c1,c2];
         end
     end
 
@@ -439,6 +461,21 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
     else
         zdat = 0; %Not relevant
         zlab = sprintf('$ %s $',''); %Not relevant
+    end
+
+    if (Norm_Flag == true) && (ISFlag == 0)
+        %Only applies for 2D data. Does not apply for the 3D isovolume/
+        %isosurface/ volume rendering plots.
+        NormFactor = max(abs(f(:)));
+        if NormFactor ~= 0
+            %Only normalise if it is non-zero, otherwise it just skips the
+            %normalisation.
+            f = f./NormFactor;
+            ttle = ['Normalised ',ttle];
+            pltname = ['Normalised_',pltname];
+        else
+            %disp('Cannot normalise as maximum magnitude is 0.')
+        end
     end
     
     pdat.f = f;

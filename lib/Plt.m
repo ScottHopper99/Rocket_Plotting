@@ -14,6 +14,13 @@ classdef Plt
             CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
+            validH = ~isnan(Hdat);
+            validV = ~isnan(Vdat);
+            
+
+            Hdat = Hdat(validH);
+            Vdat = Vdat(validV);
+            f = f(validV, validH);
             figure;
             SP = surf(Hdat,Vdat,f,'EdgeColor','none');
             view(View_index);
@@ -101,7 +108,13 @@ classdef Plt
 				end
                 CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
                 if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
+                validH = ~isnan(Hdat);
+                validV = ~isnan(Vdat);
                 
+    
+                Hdat = Hdat(validH);
+                Vdat = Vdat(validV);
+                f = f(validV, validH);
                 % Generate logarithmically spaced contour levels instead of an integer
                 % Handles cases where CLims is predefined, otherwise falls back to data min/max
                 if abs(CLims(end) - CLims(1)) > 0
@@ -111,6 +124,13 @@ classdef Plt
                 end
                 CP = contourf(Hdat, Vdat, f, levels);
             else
+                validH = ~isnan(Hdat);
+                validV = ~isnan(Vdat);
+                
+    
+                Hdat = Hdat(validH);
+                Vdat = Vdat(validV);
+                f = f(validV, validH);
                 % Default linear contour spacing
                 CP = contourf(Hdat,Vdat,f,Cont_No);
             end
@@ -193,6 +213,15 @@ classdef Plt
             CLims(CLims <= 0) = (1e-8)*min(abs(CLims)>0);
             if exist('ZLims','var'), ZLims(ZLims <= 0) = (1e-8)*min(abs(ZLims)>0); end
             end
+
+            validH = ~isnan(Hdat);
+            validV = ~isnan(Vdat);
+            
+
+            Hdat = Hdat(validH);
+            Vdat = Vdat(validV);
+            f = f(validV, validH);
+
             IP = imagesc(Hdat,Vdat,f);
 
             colormap(CM)

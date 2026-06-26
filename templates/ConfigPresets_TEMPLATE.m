@@ -69,7 +69,7 @@ classdef ConfigPresets
                 CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
                 CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
 				WNUnitMode = 0; %Mode for wavenumber units when plotting power spectra. [Options: 0 -- Default mode (i.e. just normal numbers), 1 -- Multiples of pi (i.e. kx and ky axes become multiples of pi), 2 -- kx and ky axes become wavelengths instead (i.e. 2pi/kx and 2pi/ky)]
-
+                Norm_Flag = false; %If true, then all quantities are normalised by the maximum when plotting snapshots. Especially useful for plotting power spectra.
         
             %Data Scales [Options: 'linear' (Default) -- Plots data normally, 'log' -- Plots data logarithmically, 'log-log' -- Produces a log-log plot]:
             % This controls the scales of the data being plotted. (Note that all log scales are base-10).
@@ -139,7 +139,7 @@ classdef ConfigPresets
 
 		Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff; Config.ISCutoffPC = Cutoff_PC;
 
-		Config.WNUnitMode = WNUnitMode;
+		Config.WNUnitMode = WNUnitMode; Config.Norm_Flag = Norm_Flag;
 
 
         Config.DataDirectory = Data_Directory;
@@ -309,7 +309,7 @@ classdef ConfigPresets
                 CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
                 CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
 				WNUnitMode = 0; %Mode for wavenumber units when plotting power spectra. [Options: 0 -- Default mode (i.e. just normal numbers), 1 -- Multiples of pi (i.e. kx and ky axes become multiples of pi), 2 -- kx and ky axes become wavelengths instead (i.e. 2pi/kx and 2pi/ky)]
-    
+                Norm_Flag = false; %If true, then all quantities are normalised by the maximum when plotting snapshots. Especially useful for plotting power spectra.
         
             %Data Scales [Options: 'linear' (Default) -- Plots data normally, 'log' -- Plots data logarithmically, 'log-log' -- Produces a log-log plot]:
             % This controls the scales of the data being plotted. (Note that all log scales are base-10).
@@ -379,7 +379,7 @@ classdef ConfigPresets
 
 		Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff; Config.ISCutoffPC = Cutoff_PC;
 
-		Config.WNUnitMode = WNUnitMode;
+		Config.WNUnitMode = WNUnitMode; Config.Norm_Flag = Norm_Flag;
 		
         Config.DataDirectory = Data_Directory;
         Config.SaveDirectory = Save_Directory;
@@ -548,7 +548,7 @@ classdef ConfigPresets
                 CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
                 CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
 				WNUnitMode = 0; %Mode for wavenumber units when plotting power spectra. [Options: 0 -- Default mode (i.e. just normal numbers), 1 -- Multiples of pi (i.e. kx and ky axes become multiples of pi), 2 -- kx and ky axes become wavelengths instead (i.e. 2pi/kx and 2pi/ky)]
-            
+                Norm_Flag = false; %If true, then all quantities are normalised by the maximum when plotting snapshots. Especially useful for plotting power spectra.
         
             %Data Scales [Options: 'linear' (Default) -- Plots data normally, 'log' -- Plots data logarithmically, 'log-log' -- Produces a log-log plot]:
             % This controls the scales of the data being plotted. (Note that all log scales are base-10).
@@ -618,7 +618,7 @@ classdef ConfigPresets
 
 		Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff; Config.ISCutoffPC = Cutoff_PC;
 
-		Config.WNUnitMode = WNUnitMode;
+		Config.WNUnitMode = WNUnitMode; Config.Norm_Flag = Norm_Flag;
 		
         Config.DataDirectory = Data_Directory;
         Config.SaveDirectory = Save_Directory;
@@ -787,7 +787,7 @@ classdef ConfigPresets
                 CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
                 CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
 				WNUnitMode = 0; %Mode for wavenumber units when plotting power spectra. [Options: 0 -- Default mode (i.e. just normal numbers), 1 -- Multiples of pi (i.e. kx and ky axes become multiples of pi), 2 -- kx and ky axes become wavelengths instead (i.e. 2pi/kx and 2pi/ky)]
-            
+                Norm_Flag = false; %If true, then all quantities are normalised by the maximum when plotting snapshots. Especially useful for plotting power spectra.
         
             %Data Scales [Options: 'linear' (Default) -- Plots data normally, 'log' -- Plots data logarithmically, 'log-log' -- Produces a log-log plot]:
             % This controls the scales of the data being plotted. (Note that all log scales are base-10).
@@ -857,7 +857,7 @@ classdef ConfigPresets
 
 		Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff; Config.ISCutoffPC = Cutoff_PC;
 
-		Config.WNUnitMode = WNUnitMode;
+		Config.WNUnitMode = WNUnitMode; Config.Norm_Flag = Norm_Flag;
 		
         Config.DataDirectory = Data_Directory;
         Config.SaveDirectory = Save_Directory;

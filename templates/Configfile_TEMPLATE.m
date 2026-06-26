@@ -1,6 +1,6 @@
 function Config = Configfile()
 %% Plotting Routine Configuration Settings
-    ConfigfilePreset = 'Auto'; %Determines whether to use a preset Configfile or continue to use the settings of this one. [Options: 0 -- Use this file (i.e. no preset), 1 -- Preset 1 (typically setup for MRI), 2 -- Preset 2 (typically set up for MBI), 3 -- Preset 3 (typically set up for HD) {More numbers may be added with time, and these presets may change. They may also be changed manually by the user.}, 'Auto' -- Checks path of code and determines type of simulation based on file name (risky and not generalised)]
+    ConfigfilePreset = 0; %Determines whether to use a preset Configfile or continue to use the settings of this one. [Options: 0 -- Use this file (i.e. no preset), 1 -- Preset 1 (typically setup for MRI), 2 -- Preset 2 (typically set up for MBI), 3 -- Preset 3 (typically set up for HD) {More numbers may be added with time, and these presets may change. They may also be changed manually by the user.}, 'Auto' -- Checks path of code and determines type of simulation based on file name (risky and not generalised)]
     %Time Series Plot Flags [Options: 0 = Off, 1 = On]:
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
@@ -68,6 +68,7 @@ function Config = Configfile()
         CustomHLims = [-50,50]; %Custom horizontal limits vector. Only apply when Custom_HVLimits is true.
         CustomVLims = [-150.0,150.0]; %Custom vertical limits vector. Only apply when Custom_HVLimits is true.
         WNUnitMode = 0; %Mode for wavenumber units when plotting power spectra. [Options: 0 -- Default mode (i.e. just normal numbers), 1 -- Multiples of pi (i.e. kx and ky axes become multiples of pi), 2 -- kx and ky axes become wavelengths instead (i.e. 2pi/kx and 2pi/ky)]
+        Norm_Flag = false; %If true, then all quantities are normalised by the maximum when plotting snapshots. Especially useful for plotting power spectra.
     
 
     %Data Scales [Options: 'linear' (Default) -- Plots data normally, 'log' -- Plots data logarithmically, 'log-log' -- Produces a log-log plot]:
@@ -140,7 +141,7 @@ Config.Preset = ConfigfilePreset;
 
 Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff; Config.ISCutoffPC = Cutoff_PC;
 
-Config.WNUnitMode = WNUnitMode;
+Config.WNUnitMode = WNUnitMode; Config.Norm_Flag = Norm_Flag;
 
 Config.DataDirectory = Data_Directory;
 Config.SaveDirectory = Save_Directory;
