@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 29/06/2026 15:20
+%Last Updated: 29/06/2026 15:35
 
 
 %SETUP---------------------------------------------------------------------
@@ -379,8 +379,11 @@ if numel(F_coor_IndArr) ~= NoQuants
 		HH = hh;
     end
     F_coor_IndArr = HH;
+	if (Config.IFlag == 1) && (isnumeric(F_coor_IndArr) == true)
+		%Ensure once again that F_coor_IndArr is integer if Config.IFlag = 1.
+		F_coor_IndArr = int16(F_coor_IndArr);
+	end
 end
-
 
 
 % H_coorArr = Config.H_coor;         % Horizontal Coordinate [x or y]
