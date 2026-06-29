@@ -1,6 +1,7 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 29/06/2026 15:15
+%Last Updated: 29/06/2026 15:20
+
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -408,7 +409,7 @@ CustomHLims = Config.HLims;
 CustomVLims = Config.VLims;
 isHAllSame = all(strcmp(H_coorArr, H_coorArr{1}));
 isVAllSame = all(strcmp(V_coorArr, V_coorArr{1}));
-if (isHAllSame == false) || (isVAllSame == false)
+if ((isHAllSame == false) || (isVAllSame == false)) && (Custom_HVLimits == true)
     disp('Cannot use custom horizontal limits when coordinates vary between plots.')
     disp('Turning off.')
     Custom_HVLimits = false;
