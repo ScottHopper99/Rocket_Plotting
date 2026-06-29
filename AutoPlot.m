@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 26/06/2026 15:40
+%Last Updated: 29/06/2026 15:15
 
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
@@ -62,7 +62,6 @@ otherwise
     %apply to any other erroneously entered number)
     Config = Configmain;
 end
-
 
      
 %Directories:
@@ -313,7 +312,7 @@ else
 end
 if isnumeric(Config.F_coor_Ind)
     F_coor_IndArr = Config.F_coor_Ind;
-    if Config.ISFlag == true
+    if Config.IFlag == 1
         %Ensure the value is an integer if it is a number and we want to read
         %in an integer.
         F_coor_IndArr = int16(F_coor_IndArr);
