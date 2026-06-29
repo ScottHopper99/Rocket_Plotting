@@ -7,6 +7,6 @@
 #SBATCH --cpus-per-task=1        # cpu-cores per task (>1 if multi-threaded tasks)
 #SBATCH --mem-per-cpu=8G         # memory per cpu-core (4G per cpu-core is default)
 #SBATCH --time=00:120:00          # total run time limit (HH:MM:SS)
-module load MATLAB
-#module load MATLAB/2024a
+#module load MATLAB
+module load MATLAB/2024a
 matlab -singleCompThread -nodisplay -nosplash -r AutoPlot
