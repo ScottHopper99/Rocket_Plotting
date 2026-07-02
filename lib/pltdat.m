@@ -95,23 +95,23 @@ function pdat = pltdat(BGFT,i,DataDirectory,Pars,Plt_quantity,H_coor,V_coor,F_co
             pltname0 = 'T';
         case 'du'
             func = ux - U0;
-            funcname = '\delta u_x';
+            funcname = '\delta\!u_x';
             pltname0 = 'uxPert';
         case 'da'
             func = Bx - A0;
-            funcname = '\delta B_x';
+            funcname = '\delta\!B_x';
             pltname0 = 'BxPert';
         case 'dc'
             func = Bz - C0;
-            funcname = '\delta B_z';
+            funcname = '\delta\!B_z';
             pltname0 = 'BzPert';
         case 'dr'
             func = rho - rho0;
-            funcname = '\delta \rho';
+            funcname = '\delta\!\rho';
             pltname0 = 'rhoPert';
         case 'dt'
             func = T - T0;
-            funcname = '\delta T';
+            funcname = '\delta\!T';
             pltname0 = 'TPert';
         case 'ps'
             PSFlag = 1;

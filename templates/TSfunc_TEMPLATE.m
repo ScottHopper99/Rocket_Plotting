@@ -71,7 +71,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     %10.0 -- xy average of |EMF| over time
     %10.1 -- xy average of EMF_x over time
     %10.2 -- xy average of EMF_y over time
-    %10.3 -- xy average of EMF_x over time
+    %10.3 -- xy average of EMF_z over time
     %11.0 to 11.3 -- Time series of power at various kx, ky and z
 
 
@@ -98,7 +98,7 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
     
         %Define name and title of plot:
         plt_name = 'Av_BxPertsqrd_zt'; %Used for naming figure file
-        plt_label = '$\langle \delta B_{x}^{2} \rangle (t)$';   %Used for labelling/ titling plot
+        plt_label = '$\langle \delta\!B_{x}^{2} \rangle (t)$';   %Used for labelling/ titling plot
 
 
 
@@ -343,22 +343,22 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                     %Magnitude of EMF
                     g = sqrt(Ex.^2 + Ey.^2 + Ez.^2);
                     plt_name1 = 'Abs_EMF';
-                    plt_label1 = '$|\mathbf{\varepsilon}|$';                    
+                    plt_label1 = '$|\boldsymbol{\mathcal{E}}|$';                    
                 elseif PFVar == 1
                     %x component
                     g = Ex;
                     plt_name1 = 'EMFx';
-                    plt_label1 = '$\varepsilon_{x}$';
+                    plt_label1 = '$\mathcal{E}_{x}$';
                 elseif PFVar == 2
                     %y component
                     g = Ey;
                     plt_name1 = 'EMFy';
-                    plt_label1 = '$\varepsilon_{y}$';           
+                    plt_label1 = '$\mathcal{E}_{y}$';           
                 elseif PFVar == 3
                     %z component
                     g = Ez;
                     plt_name1 = 'EMFz';
-                    plt_label1 = '$\varepsilon_{z}$';
+                    plt_label1 = '$\mathcal{E}_{z}$';
                 end
                 Intx = 1;
                 Inty = 1;
