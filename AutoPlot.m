@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 07/07/2026 15:50
+%Last Updated: 07/07/2026 16:02
 
 
 %SETUP---------------------------------------------------------------------
@@ -334,9 +334,21 @@ else
     end
 end
 
-% Ensure H_coorArr, V_coorArr, and F_coor_IndArr match the number of plot quantities Pq.
-NoQuants = numel(Pq);
+% Ensure Pq, H_coorArr, V_coorArr, and F_coor_IndArrall have the same number of elements.
+NoQuants = max([numel(Pq),numel(F_coor_IndArr)]); %If we have multiple values of z or multiple quantities, then all other parameters are replicated to meet whichever of the two is largest
 
+if numel(Pq) ~= NoQuants
+    HH = Pq;
+    if numel(HH) > NoQuants
+        HH = HH(1:NoQuants);
+    else
+        hh = cell(1,NoQuants);
+		hh(1:numel(HH)) = HH(1:numel(HH));
+        hh((numel(HH)+1):NoQuants) = HH(1);
+		HH = hh;
+    end
+    Pq = HH;
+end
 
 if numel(H_coorArr) ~= NoQuants
     HH = H_coorArr;
@@ -473,7 +485,9 @@ Upper_Lim = Config.UpperLim;
 Lower_Lim = Config.LowerLim;
 
 if isHAllSame == true && isVAllSame == true && isPqAllSame == true && isFCAllSame == true 
-    disp('All snapshot plots are identical. Just plotting one.')
+    if Plt_mode ~= 0
+        disp('All snapshot plots are identical. Just plotting one.')
+    end
     NoQuants = 1;
 else
     if Cust_Lim == true
