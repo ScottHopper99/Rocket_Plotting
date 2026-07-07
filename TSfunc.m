@@ -393,7 +393,12 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                     plt_label = ['$|\mathcal{F}\left[\langle u_{z} \rangle_{z}\right]|^{2}$ at $k_{x} = ',num2str(kx/pi),'\pi$, $k_{y} = ',num2str(ky/pi),'\pi$'];
                 else
                     g = (abs(squeeze(sum(sum(ft(:,:,zidx),1),2))).^2).*ones(nx,ny,nz);
-                    plt_name = ['Fixedz_Power_t_',num2str(PFVar)]; 
+                    if round(zVal,2) < 1
+                        dectags = ['0_',num2str(100*round(zVal,2))];
+                    else
+                        dectags = '1_00';
+                    end
+                    plt_name = ['Power_t_',num2str(PFVar),'_z',dectags]; 
                     plt_label = ['$|\mathcal{F}\left[ u_{z} \right]|^{2}$ at $z = ',num2str(z(zidx)),'$, $k_{x} = ',num2str(kx/pi),'\pi$, $k_{y} = ',num2str(ky/pi),'\pi$'];
 
                 end
