@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 07/07/2026 16:02
+%Last Updated: 07/07/2026 16:15
 
 
 %SETUP---------------------------------------------------------------------
@@ -10,6 +10,7 @@ import Plt.* %Import plotting package
 
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
+
 
 
 % Import Plotting Instructions
@@ -329,7 +330,7 @@ else
     else
         F_coor_IndArr = {Config.F_coor_Ind};
     end
-    if (all(contains(F_coor_IndArr,'mp') == false)) || (all(contains(F_coor_IndArr,'end') == false))
+    if (all(contains(F_coor_IndArr,'mp') == false)) && (all(contains(F_coor_IndArr,'end') == false))
         disp('Cannot use strings other than mp or end in fixed coordinate array.')
     end
 end

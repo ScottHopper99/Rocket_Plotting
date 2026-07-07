@@ -371,15 +371,18 @@ function [g,t,Intx,Inty,Intz,plt_name,plt_label] = TSfunc(PresetFlag,BGFT,ind,Sn
                 %Change kx, ky and zVal manually. Also change whether we
                 %integrate over z instead.
                 AvOverz = false; %If true, then it averages over z. Otherwise, it sets z to be the value defined by zVal.
-                zVal = 0.5;
                 if PFVar == 0
 	                kx = pi; ky = 12*pi; 
+                    zVal = 0.5; %Applies only when not averaging over z.
                 elseif PFVar == 1
 	                kx = pi; ky = 16*pi;
+                    zVal = 0.5; %Applies only when not averaging over z.
                 elseif PFVar == 2
 	                kx = pi; ky = 20*pi;
+                    zVal = 0.5; %Applies only when not averaging over z.
                 elseif PFVar == 3
                     kx = 0; ky = 12*pi;
+                    zVal = 0.5; %Applies only when not averaging over z.
                 end
                 [X,Y] = ndgrid(x,y);
                 diff = abs(zVal - z); %Find differences between the desired value and each value in the array
