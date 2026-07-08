@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 08/07/2026 19:55
+%Last Updated: 08/07/2026 20:00
 
 
 %SETUP---------------------------------------------------------------------
@@ -286,16 +286,16 @@ else
 				%Mark entry in filtered SnapsVec array for removal by setting value to be NaN.
 				SnapsVecFiltered(j) = NaN;
 			end
-			%Clean up array
-			SnapsVecFiltered(isnan(SnapsVecFiltered)) = [];
+		end
+		%Clean up array
+		SnapsVecFiltered(isnan(SnapsVecFiltered)) = [];
 
-			%Replace SnapsVec with filtered version
-			if length(SnapsVecFiltered) > 1
-				SnapsVec = SnapsVecFiltered;
-			else
-				disp('Not enough snapshots left in SnapsVec array when single precision snapshots are removed. Aborting filter and reverting to original SnapsVec array.')
-				%Do not replace SnapsVec with SnapsVecFiltered
-			end
+		%Replace SnapsVec with filtered version
+		if length(SnapsVecFiltered) > 1
+			SnapsVec = SnapsVecFiltered;
+		else
+			disp('Not enough snapshots left in SnapsVec array when single precision snapshots are removed. Aborting filter and reverting to original SnapsVec array.')
+			%Do not replace SnapsVec with SnapsVecFiltered
 		end
 	end
 
