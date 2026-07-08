@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 08/07/2026 21:15
+%Last Updated: 08/07/2026 21:50
 
 
 %SETUP---------------------------------------------------------------------
@@ -153,20 +153,33 @@ else
     if SnapTime_Flag == 1
         disp('Checking SnapTimesList.txt...')
         if isfile(fullfile(SaveDirectory,'SnapTimesList.txt'))
-            %File exists
-            STAImport = table2array(readtable(fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab','NumHeaderLines',1))';
-            if STAImport(1,end) == SnapNumbers(end)
+			STAImport = table2array(readtable(fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab','NumHeaderLines',1))';
+            SnapListExists = true;
+        else
+            STAImport = zeros(3,1);
+            SnapListExists = false;
+        end
+        if (SnapListExists == true) && size(STAImport,1) == 3
+            %File exists and has the right dimensions
+            if (STAImport(1,end) == SnapNumbers(end))
                 %Do nothing as SnapTimesList.txt is up to date
                 STArray = STAImport;
             else
                 %Update SnapTimesList.txt with the values it is missing
                 disp('SnapTimesList.txt outdated. Updating now...')
-                STArray = zeros(2,length(SnapNumbers)); %Snapshot Times Array
+                STArray = zeros(3,length(SnapNumbers)); %Snapshot Times Array
                 if RTFlag == false
-                    STArray(1,1:length(STAImport)) = STAImport(1,:); STArray(2,1:length(STAImport)) = STAImport(2,:);
+                    STArray(1,1:length(STAImport)) = STAImport(1,:); STArray(2,1:length(STAImport)) = STAImport(2,:); STArray(3,1:length(STAImport)) = STAImport(3,:);
                     for i = SnapNumbers(length(STAImport):end)
                         STArray(1,i) = i; %Snapshot number
                         STArray(2,i) = ncread(fullfile(DataDirectory, sprintf('T16_%03d.nc', i)),'time'); %Time of snapshot
+                        info = ncinfo(fullfile(DataDirectory, sprintf('T16_%03d.nc', i)),'U');
+                        if strcmp(info.Datatype,'single')
+                            prec = 1;
+                        else
+                            prec = 2;
+                        end
+                        STArray(3,i) = prec; %Precision of snapshot data (1 is single precision and 2 is double precision)
                     end
                 else
                     %Needs to be exact so we overwrite the entire thing
@@ -175,23 +188,37 @@ else
                         j = SnapNumbers(i);
                         STArray(1,i) = j; %Snapshot number
                         STArray(2,i) = ncread(fullfile(DataDirectory, sprintf('T16_%03d.nc', j)),'time'); %Time of snapshot
+                        info = ncinfo(fullfile(DataDirectory, sprintf('T16_%03d.nc', j)),'U');
+                        if strcmp(info.Datatype,'single')
+                            prec = 1;
+                        else
+                            prec = 2;
+                        end
+                        STArray(3,i) = prec; %Precision of snapshot data (1 is single precision and 2 is double precision)
                     end
                 end
-                STC = [{'Snap#' 'Time'}; num2cell(STArray')];
+                STC = [{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
                 writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab');
                 disp('Snapshot Times List:')
                 disp(STC)
             end
         else
-            %File doesn't exist. Make it from scratch.
+            %File doesn't exist or is the wrong size. Make it (again) from scratch.
             disp('SnapTimesList.txt does not exist. Creating it...')
-            STArray = zeros(2,length(SnapNumbers)); %Snapshot Times Array
+            STArray = zeros(3,length(SnapNumbers)); %Snapshot Times Array
             for i = 1:length(SnapNumbers)
                 j = SnapNumbers(i);
                 STArray(1,i) = j; %Snapshot number
                 STArray(2,i) = ncread(fullfile(DataDirectory, sprintf('T16_%03d.nc', j)),'time'); %Time of snapshot
+                info = ncinfo(fullfile(DataDirectory, sprintf('T16_%03d.nc', i)),'U');
+                if strcmp(info.Datatype,'single')
+                    prec = 1;
+                else
+                    prec = 2;
+                end
+                STArray(3,i) = prec; %Precision of snapshot data (1 is single precision and 2 is double precision)
             end
-            STC =[{'Snap#' 'Time'}; num2cell(STArray')];
+            STC =[{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
             writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab')
             disp('Snapshot Times List:')
             disp(STC)
@@ -204,27 +231,23 @@ else
 	    if DoublePrecisionFilter == true
 		    %Check the size of single and double precision files
 		    disp('Filtering out single precision data snapshot files.')
-		    STArrayFiltered = STArray;
+            STArrayFiltered = STArray;
 		    SnapNumbersFiltered = SnapNumbers;
 		    for j = 1:length(SnapNumbersFiltered)
-			    i = SnapNumbers(j);
-	            fn = ['T16_', num2str(i, '%03d'), '.nc'];
-	            Dat = fullfile(DataDirectory, fn);
-			    info = ncinfo(Dat, 'U'); %Get precision of data in snapshot. Use ux as the example for the data type.
-			    prec = info.Datatype;
-			    if strcmp(prec,'single') == true
-				    %Mark entries in filtered SnapsNumbers and STArray arrays as NaN so that we can filter them out after
-				    SnapsNumbersFiltered(j) = NaN;
+                prec = STArray(3,j);
+			    if prec == 1
+				    %Mark entries in filtered SnapNumbers and STArray arrays as NaN so that we can filter them out after
+				    SnapNumbersFiltered(j) = NaN;
 				    STArrayFiltered(:,j) = NaN;
 			    end
 		    end
 		    %Clean up filtered arrays
-		    FilterMask = isnan(SnapsNumbersFiltered);
-		    SnapsNumbersFiltered(FilterMask) = [];
+		    FilterMask = isnan(SnapNumbersFiltered);
+		    SnapNumbersFiltered(FilterMask) = [];
 		    STArrayFiltered(:, FilterMask) = []; % Removes the entire column for that snapshot
 		    %Replace arrays with filtered versions
-		    if length(SnapsNumbersFiltered) > 1
-			    SnapsNumbers = SnapsNumbersFiltered;
+		    if length(SnapNumbersFiltered) > 1
+			    SnapNumbers = SnapNumbersFiltered;
 			    STArray = STArrayFiltered;
 		    else
 			    disp('Not enough snapshots left when single precision snapshots are removed. Aborting filter and reverting to original array of snapshots.')
