@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 08/07/2026 19:50
+%Last Updated: 08/07/2026 19:55
 
 
 %SETUP---------------------------------------------------------------------
@@ -287,7 +287,7 @@ else
 				SnapsVecFiltered(j) = NaN;
 			end
 			%Clean up array
-			SnapsVecFiltered(SnapsVecFiltered =isnan(SnapsVecFiltered)) = [];
+			SnapsVecFiltered(isnan(SnapsVecFiltered)) = [];
 
 			%Replace SnapsVec with filtered version
 			if length(SnapsVecFiltered) > 1
