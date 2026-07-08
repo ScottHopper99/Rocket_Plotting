@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 08/07/2026 20:35
+%Last Updated: 08/07/2026 21:10
 
 
 %SETUP---------------------------------------------------------------------
@@ -14,7 +14,7 @@ disp(datetime) %States date and time at which the algorithm begins.
 %-------------------
 % FLAGS TO CHANGE MANUALLY
 SnapsVecCheckFlag = true; %On by default. Checks that that snapshot vector produced is in ascending order with no duplicates.
-DoublePrecisionFilter = false; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting though; only things plotted with an array of snapshots. For single snapshots, it is down to the user to check whether file is double precision before choosing it.
+DoublePrecisionFilter = true; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
 %-------------------
 
 
@@ -198,39 +198,40 @@ else
         end
         disp('SnapTimesList.txt up to date.')
         disp('DO NOT MANUALLY EDIT THIS FILE!')
-    end
+
 	
-	%FILTER DOUBLE PRECISION SNAPSHOTS OUT OF LISTS
-	if DoublePrecisionFilter == true
-		%Check the size of single and double precision files
-		disp('Filtering out single precision data snapshot files.')
-		STArrayFiltered = STArray;
-		SnapNumbersFiltered = SnapNumbers;
-		for j = 1:length(SnapNumbers)
-			i = SnapNumbers(j);
-	        fn = ['T16_', num2str(i, '%03d'), '.nc'];
-	        Dat = fullfile(DataDirectory, fn);
-			info = ncinfo(Dat, 'U'); %Get precision of data in snapshot. Use ux as the example for the data type.
-			prec = info.Datatype;
-			if strcmp(prec,'single') == true
-				%Mark entries in filtered SnapsNumbers and STArray arrays as NaN so that we can filter them out after
-				SnapsNumbersFiltered(j) = NaN;
-				STArrayFiltered(:,j) = NaN;
-			end
-		end
-		%Clean up filtered arrays
-		FilterMask = isnan(SnapsNumbersFiltered);
-		SnapsNumbersFiltered(FilterMask) = [];
-		STArrayFiltered(:, FilterMask) = []; % Removes the entire column for that snapshot
-		%Replace arrays with filtered versions
-		if length(SnapsNumbersFiltered) > 1
-			SnapsNumbers = SnapsNumbersFiltered;
-			STArray = STArrayFiltered;
-		else
-			disp('Not enough snapshots left when single precision snapshots are removed. Aborting filter and reverting to original array of snapshots.')
-			%Do not replace arrays with filtered versions
-		end
-	end
+	    %FILTER DOUBLE PRECISION SNAPSHOTS OUT OF LISTS
+	    if DoublePrecisionFilter == true
+		    %Check the size of single and double precision files
+		    disp('Filtering out single precision data snapshot files.')
+		    STArrayFiltered = STArray;
+		    SnapNumbersFiltered = SnapNumbers;
+		    for j = 1:length(SnapNumbersFiltered)
+			    i = SnapNumbers(j);
+	            fn = ['T16_', num2str(i, '%03d'), '.nc'];
+	            Dat = fullfile(DataDirectory, fn);
+			    info = ncinfo(Dat, 'U'); %Get precision of data in snapshot. Use ux as the example for the data type.
+			    prec = info.Datatype;
+			    if strcmp(prec,'single') == true
+				    %Mark entries in filtered SnapsNumbers and STArray arrays as NaN so that we can filter them out after
+				    SnapsNumbersFiltered(j) = NaN;
+				    STArrayFiltered(:,j) = NaN;
+			    end
+		    end
+		    %Clean up filtered arrays
+		    FilterMask = isnan(SnapsNumbersFiltered);
+		    SnapsNumbersFiltered(FilterMask) = [];
+		    STArrayFiltered(:, FilterMask) = []; % Removes the entire column for that snapshot
+		    %Replace arrays with filtered versions
+		    if length(SnapsNumbersFiltered) > 1
+			    SnapsNumbers = SnapsNumbersFiltered;
+			    STArray = STArrayFiltered;
+		    else
+			    disp('Not enough snapshots left when single precision snapshots are removed. Aborting filter and reverting to original array of snapshots.')
+			    %Do not replace arrays with filtered versions
+		    end
+	    end
+    end
 
     if Config.AllSnaps == true
         dN = Config.SnapSpacing;
@@ -303,32 +304,32 @@ else
         SnapsVec = sort(SnapsVec,2,"ascend");
     end
 
-	%if DoublePrecisionFilter == true
-	%	%Check the size of single and double precision files
-	%	disp('Filtering out single precision data files from SnapsVec.')
-	%	SnapsVecFiltered = SnapsVec;
-	%	for j = 1:length(SnapsVec)
-	%		i = SnapsVec(j);
-	%        filename = ['T16_', num2str(i, '%03d'), '.nc'];
-	%        Dat = fullfile(DataDirectory, filename);
-	%		info = ncinfo(Dat, 'U'); %Get precision of data in snapshot. Use ux as the example for the data type.
-	%		prec = info.Datatype;
-	%		if strcmp(prec,'single') == true
-	%			%Mark entry in filtered SnapsVec array for removal by setting value to be NaN.
-	%			SnapsVecFiltered(j) = NaN;
-	%		end
-	%	end
-	%	%Clean up array
-	%	SnapsVecFiltered(isnan(SnapsVecFiltered)) = [];
+	if (DoublePrecisionFilter == true) && (SnapTime_Flag == 0)
+		%Filter SnapsVec (used for when SnapTime list is not employed).
+		disp('Filtering out single precision data files from SnapsVec.')
+		SnapsVecFiltered = SnapsVec;
+		for j = 1:length(SnapsVec)
+			i = SnapsVec(j);
+	       filename = ['T16_', num2str(i, '%03d'), '.nc'];
+	       Dat = fullfile(DataDirectory, filename);
+			info = ncinfo(Dat, 'U'); %Get precision of data in snapshot. Use ux as the example for the data type.
+			prec = info.Datatype;
+			if strcmp(prec,'single') == true
+				%Mark entry in filtered SnapsVec array for removal by setting value to be NaN.
+				SnapsVecFiltered(j) = NaN;
+			end
+		end
+		%Clean up array
+		SnapsVecFiltered(isnan(SnapsVecFiltered)) = [];
 
-	%	%Replace SnapsVec with filtered version
-	%	if length(SnapsVecFiltered) > 1
-	%		SnapsVec = SnapsVecFiltered;
-	%	else
-	%		disp('Not enough snapshots left in SnapsVec array when single precision snapshots are removed. Aborting filter and reverting to original SnapsVec array.')
-	%		%Do not replace SnapsVec with SnapsVecFiltered
-	%	end
-	%end
+		%Replace SnapsVec with filtered version
+		if length(SnapsVecFiltered) > 1
+			SnapsVec = SnapsVecFiltered;
+		else
+			disp('Not enough snapshots left in SnapsVec array when single precision snapshots are removed. Aborting filter and reverting to original SnapsVec array.')
+			%Do not replace SnapsVec with SnapsVecFiltered
+		end
+	end
 
     
 
