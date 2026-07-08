@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 08/07/2026 19:45
+%Last Updated: 08/07/2026 19:50
 
 
 %SETUP---------------------------------------------------------------------
@@ -13,8 +13,8 @@ disp(datetime) %States date and time at which the algorithm begins.
 
 %-------------------
 % FLAGS TO CHANGE MANUALLY
-SnapsVecCheckFlag = true; %On by default. CHANGE MANUALLY! Checks that that snapshot vector produced is in ascending order with no duplicates.
-DoublePrecisionFilter = false; %Off by default. CHANGE MANUALLY! Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting though; only things plotted with an array of snapshots. For single snapshots, it is down to the user to check whether file is double precision before choosing it.
+SnapsVecCheckFlag = true; %On by default. Checks that that snapshot vector produced is in ascending order with no duplicates.
+DoublePrecisionFilter = false; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting though; only things plotted with an array of snapshots. For single snapshots, it is down to the user to check whether file is double precision before choosing it.
 %-------------------
 
 
@@ -290,7 +290,12 @@ else
 			SnapsVecFiltered(SnapsVecFiltered =isnan(SnapsVecFiltered)) = [];
 
 			%Replace SnapsVec with filtered version
-			SnapsVec = SnapsVecFiltered;
+			if length(SnapsVecFiltered) > 1
+				SnapsVec = SnapsVecFiltered;
+			else
+				disp('Not enough snapshots left in SnapsVec array when single precision snapshots are removed. Aborting filter and reverting to original SnapsVec array.')
+				%Do not replace SnapsVec with SnapsVecFiltered
+			end
 		end
 	end
 
