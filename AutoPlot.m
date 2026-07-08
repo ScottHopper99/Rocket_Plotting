@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 08/07/2026 21:10
+%Last Updated: 08/07/2026 21:15
 
 
 %SETUP---------------------------------------------------------------------
@@ -14,7 +14,7 @@ disp(datetime) %States date and time at which the algorithm begins.
 %-------------------
 % FLAGS TO CHANGE MANUALLY
 SnapsVecCheckFlag = true; %On by default. Checks that that snapshot vector produced is in ascending order with no duplicates.
-DoublePrecisionFilter = true; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
+DoublePrecisionFilter = false; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
 %-------------------
 
 
