@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 07/07/2026 16:15
+%Last Updated: 08/07/2026 19:45
 
 
 %SETUP---------------------------------------------------------------------
@@ -11,6 +11,11 @@ import Plt.* %Import plotting package
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
 
+%-------------------
+% FLAGS TO CHANGE MANUALLY
+SnapsVecCheckFlag = true; %On by default. CHANGE MANUALLY! Checks that that snapshot vector produced is in ascending order with no duplicates.
+DoublePrecisionFilter = false; %Off by default. CHANGE MANUALLY! Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting though; only things plotted with an array of snapshots. For single snapshots, it is down to the user to check whether file is double precision before choosing it.
+%-------------------
 
 
 % Import Plotting Instructions
@@ -259,7 +264,6 @@ else
         end
     end
 
-    SnapsVecCheckFlag = true; %On by default. CHANGE MANUALLY! Checks that that snapshot vector produced is in ascending order with no duplicates.
 
     if SnapsVecCheckFlag == true
         %Ensure that SnapsVec has no duplicates and is in ascending order
@@ -267,6 +271,28 @@ else
         SnapsVec = unique(SnapsVec,"sorted");
         SnapsVec = sort(SnapsVec,2,"ascend");
     end
+
+	if DoublePrecisionFilter == true
+		%Check the size of single and double precision files
+		disp('Filtering out single precision data files from SnapsVec.')
+		SnapsVecFiltered = SnapsVec;
+		for j = 1:length(SnapsVec)
+			i = SnapsVec(j);
+	        filename = ['T16_', num2str(i, '%03d'), '.nc'];
+	        Dat = fullfile(DataDirectory, filename);
+			info = ncinfo(Dat, 'U'); %Get precision of data in snapshot. Use ux as the example for the data type.
+			prec = info.Datatype;
+			if strcmp(prec,'single') == true
+				%Mark entry in filtered SnapsVec array for removal by setting value to be NaN.
+				SnapsVecFiltered(j) = NaN;
+			end
+			%Clean up array
+			SnapsVecFiltered(SnapsVecFiltered =isnan(SnapsVecFiltered)) = [];
+
+			%Replace SnapsVec with filtered version
+			SnapsVec = SnapsVecFiltered;
+		end
+	end
 
     
 
