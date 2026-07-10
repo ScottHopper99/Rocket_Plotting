@@ -1,7 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 19:12
-
+%Last Updated: 10/07/2026 19:15
 
 
 %SETUP---------------------------------------------------------------------
@@ -214,10 +213,10 @@ else
         else
             %File doesn't exist or is the wrong size. Make it (again) from scratch.
 			if size(STAImport,1) ~= 3
-    			disp('SnapTimesList.txt does not exist in the correct format.)
+    			disp('SnapTimesList.txt does not exist in the correct format.')
 			end
 			if SnapListExists == false
-				disp('SnapTimesList.txt does not exist.)
+				disp('SnapTimesList.txt does not exist.')
 			end
 			disp('Creating new SnapTimesList.txt file...')
             STArray = zeros(3,length(SnapNumbers)); %Snapshot Times Array
