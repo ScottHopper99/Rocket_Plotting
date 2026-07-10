@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 19:15
+%Last Updated: 10/07/2026 19:45
 
 
 %SETUP---------------------------------------------------------------------
@@ -153,7 +153,7 @@ else
     if SnapTime_Flag == 1
         disp('Checking SnapTimesList.txt...')
         if isfile(fullfile(SaveDirectory,'SnapTimesList.txt'))
-			STAImport = readmatrix(fullfile(SaveDirectory,'SnapTimesList.txt'), 'FileType', 'text', 'Delimiter', 'tab', 'NumHeaderLines', 1)';
+			STAImport = readmatrix(fullfile(SaveDirectory, 'SnapTimesList.txt'), 'NumHeaderLines', 1, 'Delimiter', 'multiple'); STAImport = STAImport';
             SnapListExists = true;
         else
             STAImport = zeros(3,1);
@@ -199,14 +199,8 @@ else
                 end
                 STC = [{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
 				%Write to file
-				fileID = fopen(fullfile(SaveDirectory, 'SnapTimesList.txt'), 'w');
-				fprintf(fileID, '%-8s\t%-20s\t%-6s\n', 'Snap#', 'Time', 'Prec');
-				for col = 1:size(STArray, 2)
-				    fprintf(fileID, '%-8d\t%-20.6f\t%-6d\n', ...
-				        STArray(1, col), STArray(2, col), STArray(3, col));
-				end
-				fclose(fileID);
-				
+				writematrix(["Snap#", "Time", "Prec"], fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'overwrite');
+				writematrix(STArray', fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'append');
                 disp('Snapshot Times List:')
                 disp(STC)
             end
@@ -234,14 +228,8 @@ else
             end
             STC =[{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
 			%Write to file
-			fileID = fopen(fullfile(SaveDirectory, 'SnapTimesList.txt'), 'w');
-			fprintf(fileID, '%-8s\t%-20s\t%-6s\n', 'Snap#', 'Time', 'Prec');
-			for col = 1:size(STArray, 2)
-				fprintf(fileID, '%-8d\t%-20.6f\t%-6d\n', ...
-					STArray(1, col), STArray(2, col), STArray(3, col));
-			end
-			fclose(fileID);
-			
+			writematrix(["Snap#", "Time", "Prec"], fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'overwrite');
+			writematrix(STArray', fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'append');
             disp('Snapshot Times List:')
             disp(STC)
         end
@@ -1050,8 +1038,22 @@ if ISFlag > 0
 end
 if Plt_mode > 0
     %Snapshot plotting is turned on in some form.
-    disp('Beginning snapshot plotting.')
+	disp('Total of ',num2str(NoQuants),' Quantities Being Plotted:')
+	disp('Beginning Snapshot Plotting')
     for ip = 1:NoQuants
+		disp('Plotting Quantity: ',num2str(ip),': ',Pq{ip})
+		disp(['Function of: ', H_coorArr{ip},' and ', V_coorArr{ip}])
+		if isnumeric(F_coor_IndArr(ip))
+			if Config.IFlag == 1
+				disp(['Other coordinate fixed to index ',num2str(int16(F_coor_IndArr(ip)))]	
+			else
+				disp(['Other coordinate fixed to value ',num2str((F_coor_IndArr(ip)))]
+			end
+		else
+			disp(['Other coordinate fixed to ',F_coor_IndArr{ip},' of array.']	
+		end
+		disp('---------')
+		
         Plt_quantity = Pq{ip}; H_coor = H_coorArr{ip}; V_coor = V_coorArr{ip}; 
         if CoorCheck(H_coor,V_coor) == 1
             quitprotocol();
