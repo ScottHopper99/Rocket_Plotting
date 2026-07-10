@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 20:15
+%Last Updated: 10/07/2026 20:35
 
 
 %SETUP---------------------------------------------------------------------
@@ -11,15 +11,11 @@ import Plt.* %Import plotting package
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
 
-%-------------------
-% FLAGS TO CHANGE MANUALLY
-SnapsVecCheckFlag = true; %On by default. Checks that that snapshot vector produced is in ascending order with no duplicates.
-DoublePrecisionFilter = false; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
-%-------------------
-
 
 % Import Plotting Instructions
-Configmain = Configfile();
+Configmain = Configfile(); %Main configuration file (the settings below can only be controlled from here and not by any preset files)
+SnapsVecCheckFlag = Configmain.SnapsVecCheckFlag; 
+DoublePrecisionFilter = Configmain.DoublePrecisionFilter;
 if ischar(Configmain.Preset)
     if strcmp(Configmain.Preset,'Auto')
         %Automatically determine which preset to use (risky and unreliable)
