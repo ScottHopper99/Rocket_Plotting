@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 19:45
+%Last Updated: 10/07/2026 20:05
 
 
 %SETUP---------------------------------------------------------------------
@@ -1041,16 +1041,28 @@ if Plt_mode > 0
 	disp('Total of ',num2str(NoQuants),' Quantities Being Plotted:')
 	disp('Beginning Snapshot Plotting')
     for ip = 1:NoQuants
-		disp('Plotting Quantity: ',num2str(ip),': ',Pq{ip})
+		disp(['Plotting Quantity: ',num2str(ip),': ',Pq{ip}])
 		disp(['Function of: ', H_coorArr{ip},' and ', V_coorArr{ip}])
-		if isnumeric(F_coor_IndArr(ip))
-			if Config.IFlag == 1
-				disp(['Other coordinate fixed to index ',num2str(int16(F_coor_IndArr(ip)))]	
-			else
-				disp(['Other coordinate fixed to value ',num2str((F_coor_IndArr(ip)))]
-			end
+		CoordsList = {'x', 'y', 'z'};
+		if ismember({H_coorArr{ip}, V_coorArr{ip}},CoordsList) == true
+			OtherCoord = coords{~ismember(CoordsList, {H_coorArr{ip}, V_coorArr{ip}})};
 		else
-			disp(['Other coordinate fixed to ',F_coor_IndArr{ip},' of array.']	
+			%Probably using coordinates besides x and y (i.e. wavenumbers)
+			%Assume other coordinate is z
+			OtherCoord = CoordsList{3}; %z
+		end
+		if AvFixedCoord == 1
+			disp(['Averaging over ',OtherCoord])
+		else
+			if isnumeric(F_coor_IndArr(ip))
+				if Config.IFlag == 1
+					disp([OtherCoord,' fixed to value at array index ',num2str(int16(F_coor_IndArr(ip)))])
+				else
+					disp([OtherCoord,' fixed to value ',num2str((F_coor_IndArr(ip)))])
+				end
+			else
+				disp([OtherCoord,' fixed to ',F_coor_IndArr{ip},' of array'])
+			end
 		end
 		disp('---------')
 		
