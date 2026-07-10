@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 19:00
+%Last Updated: 10/07/2026 19:12
 
 
 
@@ -154,7 +154,7 @@ else
     if SnapTime_Flag == 1
         disp('Checking SnapTimesList.txt...')
         if isfile(fullfile(SaveDirectory,'SnapTimesList.txt'))
-			STAImport = table2array(readtable(fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab','NumHeaderLines',1))';
+			STAImport = readmatrix(fullfile(SaveDirectory,'SnapTimesList.txt'), 'FileType', 'text', 'Delimiter', 'tab', 'NumHeaderLines', 1)';
             SnapListExists = true;
         else
             STAImport = zeros(3,1);
@@ -199,7 +199,15 @@ else
                     end
                 end
                 STC = [{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
-                writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab');
+				%Write to file
+				fileID = fopen(fullfile(SaveDirectory, 'SnapTimesList.txt'), 'w');
+				fprintf(fileID, '%-8s\t%-20s\t%-6s\n', 'Snap#', 'Time', 'Prec');
+				for col = 1:size(STArray, 2)
+				    fprintf(fileID, '%-8d\t%-20.6f\t%-6d\n', ...
+				        STArray(1, col), STArray(2, col), STArray(3, col));
+				end
+				fclose(fileID);
+				
                 disp('Snapshot Times List:')
                 disp(STC)
             end
@@ -226,7 +234,15 @@ else
                 STArray(3,i) = prec; %Precision of snapshot data (1 is single precision and 2 is double precision)
             end
             STC =[{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
-            writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab')
+			%Write to file
+			fileID = fopen(fullfile(SaveDirectory, 'SnapTimesList.txt'), 'w');
+			fprintf(fileID, '%-8s\t%-20s\t%-6s\n', 'Snap#', 'Time', 'Prec');
+			for col = 1:size(STArray, 2)
+				fprintf(fileID, '%-8d\t%-20.6f\t%-6d\n', ...
+					STArray(1, col), STArray(2, col), STArray(3, col));
+			end
+			fclose(fileID);
+			
             disp('Snapshot Times List:')
             disp(STC)
         end
