@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 20:35
+%Last Updated: 10/07/2026 20:40
 
 
 %SETUP---------------------------------------------------------------------
@@ -1039,7 +1039,7 @@ if Plt_mode > 0
 		disp(['Function of: ', H_coorArr{ip},' and ', V_coorArr{ip}])
 		CoordsList = {'x', 'y', 'z'};
 		if ismember({H_coorArr{ip}, V_coorArr{ip}},CoordsList) == true
-			OtherCoord = coords{~ismember(CoordsList, {H_coorArr{ip}, V_coorArr{ip}})};
+			OtherCoord = CoordsList{~ismember(CoordsList, {H_coorArr{ip}, V_coorArr{ip}})};
 		else
 			%Probably using coordinates besides x and y (i.e. wavenumbers)
 			%Assume other coordinate is z
