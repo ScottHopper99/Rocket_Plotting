@@ -1,6 +1,10 @@
 function Config = Configfile()
 %% Plotting Routine Configuration Settings
+    %General Code Settings: [Note that these are controlled only here in the main configuration file, not in any of the config presets]
     ConfigfilePreset = 0; %Determines whether to use a preset Configfile or continue to use the settings of this one. [Options: 0 -- Use this file (i.e. no preset), 1 -- Preset 1 (typically setup for MRI), 2 -- Preset 2 (typically set up for MBI), 3 -- Preset 3 (typically set up for HD) {More numbers may be added with time, and these presets may change. They may also be changed manually by the user.}, 'Auto' -- Checks path of code and determines type of simulation based on file name (risky and not generalised)]
+    SnapsVecCheckFlag = true; %On (true) by default. Checks that that snapshot vector produced is in ascending order with no duplicates.
+    DoublePrecisionFilter = false; %Off (false) by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
+    
     %Time Series Plot Flags [Options: 0 = Off, 1 = On]:
         EK = 1; %Kinetic energy
         EM = 1; EM_Renormalised = 1;    %Magnetic energy, Renormalised magnetic energy
@@ -136,8 +140,9 @@ ReadTimes = false; %If true, then all snapshots are read as time values instead 
 %% Collating all quantities here for parsing into main plotting code:
 %(DO NOT EDIT UNLESS A NEW PARAMETER HAS BEEN ADDED)
 
-Config.Preset = ConfigfilePreset; 
-
+%Configfile.m Exclusives:
+Config.Preset = ConfigfilePreset; Config.SnapsVecCheckFlag = SnapsVecCheckFlag; Config.DoublePrecisionFilter = DoublePrecisionFilter; 
+%---------
 
 Config.ISFlag = ISFlag; Config.ISCutoff = ISCutoff; Config.ISCutoffPC = Cutoff_PC;
 
