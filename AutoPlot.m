@@ -14,7 +14,7 @@ disp(datetime) %States date and time at which the algorithm begins.
 %-------------------
 % FLAGS TO CHANGE MANUALLY
 SnapsVecCheckFlag = true; %On by default. Checks that that snapshot vector produced is in ascending order with no duplicates.
-DoublePrecisionFilter = true; %On by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
+DoublePrecisionFilter = false; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
 %-------------------
 
 
@@ -1036,7 +1036,7 @@ if ISFlag > 0
 end
 if Plt_mode > 0
     %Snapshot plotting is turned on in some form.
-	disp('Total of ',num2str(NoQuants),' Quantities Being Plotted:')
+	disp(['Total of ',num2str(NoQuants),' Quantities Being Plotted:'])
 	disp('Beginning Snapshot Plotting')
     for ip = 1:NoQuants
 		disp(['Plotting Quantity: ',num2str(ip),': ',Pq{ip}])
