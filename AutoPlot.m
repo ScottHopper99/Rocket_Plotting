@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 20:40
+%Last Updated: 10/07/2026 21:00
 
 
 %SETUP---------------------------------------------------------------------
@@ -331,7 +331,7 @@ else
         SnapsVec = sort(SnapsVec,2,"ascend");
     end
 
-	if (DoublePrecisionFilter == true) && (SnapTime_Flag == 0)
+	if (DoublePrecisionFilter == true) && (RTFlag == false) && (Config.AllSnaps == false)
 		%Filter SnapsVec (used for when SnapTime list is not employed).
 		disp('Filtering out single precision data files from SnapsVec.')
 		SnapsVecFiltered = SnapsVec;
