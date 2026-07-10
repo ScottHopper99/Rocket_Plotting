@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 20:05
+%Last Updated: 10/07/2026 20:15
 
 
 %SETUP---------------------------------------------------------------------
@@ -14,7 +14,7 @@ disp(datetime) %States date and time at which the algorithm begins.
 %-------------------
 % FLAGS TO CHANGE MANUALLY
 SnapsVecCheckFlag = true; %On by default. Checks that that snapshot vector produced is in ascending order with no duplicates.
-DoublePrecisionFilter = false; %Off by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
+DoublePrecisionFilter = true; %On by default. Removes all single precision data files fron SnapsVec. Does not affect single snapshot plotting.
 %-------------------
 
 
@@ -153,7 +153,7 @@ else
     if SnapTime_Flag == 1
         disp('Checking SnapTimesList.txt...')
         if isfile(fullfile(SaveDirectory,'SnapTimesList.txt'))
-			STAImport = readmatrix(fullfile(SaveDirectory, 'SnapTimesList.txt'), 'NumHeaderLines', 1, 'Delimiter', 'multiple'); STAImport = STAImport';
+			STAImport = table2array(readtable(fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab','NumHeaderLines',1))';
             SnapListExists = true;
         else
             STAImport = zeros(3,1);
@@ -199,8 +199,7 @@ else
                 end
                 STC = [{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
 				%Write to file
-				writematrix(["Snap#", "Time", "Prec"], fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'overwrite');
-				writematrix(STArray', fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'append');
+				writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab')
                 disp('Snapshot Times List:')
                 disp(STC)
             end
@@ -228,8 +227,7 @@ else
             end
             STC =[{'Snap#' 'Time' 'Prec'}; num2cell(STArray')];
 			%Write to file
-			writematrix(["Snap#", "Time", "Prec"], fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'overwrite');
-			writematrix(STArray', fullfile(SaveDirectory, 'SnapTimesList.txt'), 'WriteMode', 'append');
+			writecell(STC,fullfile(SaveDirectory,'SnapTimesList.txt'),"Delimiter",'tab')
             disp('Snapshot Times List:')
             disp(STC)
         end
