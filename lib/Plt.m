@@ -28,18 +28,18 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ZScale','log','YScale','log','XScale','log','ColorScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
                     pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ZScale','log','ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
@@ -139,18 +139,18 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ColorScale','log','YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
                     pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
@@ -228,18 +228,18 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ColorScale','log','YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
                     pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
@@ -310,18 +310,18 @@ classdef Plt
             switch DS
                 case 'log3'
                     set(gca,'ColorScale','log','YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     pltname = [pltname0,'_log3plt'];
                 case 'log-log'
                     set(gca,'YScale','log','XScale','log')
-                    xlab = ['$\log_{10}$ ',xlab0];
-                    ylab = ['$\log_{10}$ ',ylab0];
+                    xlab = ['($\log_{10}$ Scale) ',xlab0];
+                    ylab = ['($\log_{10}$ Scale) ',ylab0];
                     pltname = [pltname0,'_loglogplt'];
                 case 'log'
                     set(gca,'ColorScale','log')
-                    ttle = ['$\log_{10}$ ',ttle0];
+                    ttle = ['($\log_{10}$ Scale) ',ttle0];
                     xlab = xlab0; ylab = ylab0;
                     pltname = [pltname0,'_logplt'];
                 case 'linear'
@@ -555,14 +555,14 @@ classdef Plt
                 switch DS
                     case 'log-log'
                         set(gca,'YScale','log','XScale','log')
-                        xlab = ['$\log_{10}$ ',xlab0];
-                        ylab = ['$\log_{10}$ ',ylab0];
+                        xlab = ['($\log_{10}$ Scale) ',xlab0];
+                        ylab = ['($\log_{10}$ Scale) ',ylab0];
                         name = [name0,'_loglogplt'];
                     
                     case 'log'
                         set(gca,'YScale','log')
                         xlab = xlab0;
-                        ylab = ['$\log_{10}$ ',ylab0];
+                        ylab = ['($\log_{10}$ Scale) ',ylab0];
                         name = [name0,'_logplt'];
                     
                     case 'linear'
