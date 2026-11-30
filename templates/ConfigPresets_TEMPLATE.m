@@ -123,7 +123,7 @@ classdef ConfigPresets
 		%% Other Physical Parameters:
 		%Some parameters are not produced by P3D (as of version 10 and before).
 		%They must therefore be stipulated here.
-		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below).
+		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below and data is from P3D code older than Version 11).
 		BackgroundFieldType = 'Av'; %Type of background state/ field. [Options: 'Av' -- xy average of everything. Other options only affect how background field is defined, with everything defined analytically. These options are: 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
 							  
 
@@ -363,7 +363,7 @@ classdef ConfigPresets
 		%% Other Physical Parameters:
 		%Some parameters are not produced by P3D (as of version 10 and before).
 		%They must therefore be stipulated here.
-		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below).
+		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below and data is from P3D code older than Version 11).
 		BackgroundFieldType = 'Av'; %Type of background state/ field. [Options: 'Av' -- xy average of everything. Other options only affect how background field is defined, with everything defined analytically. These options are: 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
 							  
 
@@ -602,7 +602,7 @@ classdef ConfigPresets
 		%% Other Physical Parameters:
 		%Some parameters are not produced by P3D (as of version 10 and before).
 		%They must therefore be stipulated here.
-		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below).
+		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below and data is from P3D code older than Version 11).
 		BackgroundFieldType = 'Av'; %Type of background state/ field. [Options: 'Av' -- xy average of everything. Other options only affect how background field is defined, with everything defined analytically. These options are: 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
 							  
 
@@ -841,7 +841,7 @@ classdef ConfigPresets
 		%% Other Physical Parameters:
 		%Some parameters are not produced by P3D (as of version 10 and before).
 		%They must therefore be stipulated here.
-		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below).
+		Shear_b = 10.0; %The b scaling for the shear (typically 5 or 10). (Only needed if not using 'Av' below and data is from P3D code older than Version 11).
 		BackgroundFieldType = 'Av'; %Type of background state/ field. [Options: 'Av' -- xy average of everything. Other options only affect how background field is defined, with everything defined analytically. These options are: 'U' -- Uniform horizontal field, 'S' -- Sech^2 horizontal field, 'St' -- Sech^2 horizontal and evolving in time, 'C' -- Custom (to be defined in BG.m file)] (All except 'Av' require manual definition of vertical field component) 
 							  
 
