@@ -26,6 +26,8 @@ Note that as of 14th April 2026, config file presets can be established within C
 set up for the 60Deg MRI, MBI and HD simulations I was running at that time. More presets may be added with time, and they may be changed at will in 
 each instance of the code.
 
+As of 30th November 2026, the code now reads shear scale b from summary file for data produced by version 11 of P3D.
+
 Primary Capabilities:
 1. Plot time series data (and custom time series data).
 2. Plot data from snapshots (either as a single shot or as a movie).
@@ -37,6 +39,6 @@ Primary Capabilities:
 (See comments in files for further guidance on code's capabilities and how to use it).
 
 
-[README LAST EDITED: 15:58, 23RD JUNE 2026]
+[README LAST EDITED: 19:07, 30TH NOVEMBER 2026]
 ---------
 Rocket_Plotting was written by Scott J. Hopper for use with the P3D simulation code.
