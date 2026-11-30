@@ -6,7 +6,7 @@
 %SETUP---------------------------------------------------------------------
 addpath(fullfile(pwd, 'lib')); % Add lib subdirectory to path
 import Calc.* %Import calculus package
-import Plt.* %Import plotting package
+import Plt.* %Import plotting package 
 
 disp('Starting plotting routine.') 
 disp(datetime) %States date and time at which the algorithm begins.
