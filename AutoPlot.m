@@ -1,6 +1,6 @@
 % Automatic Plotting Routine
 %Written by Scott J. Hopper.
-%Last Updated: 10/07/2026 21:00
+%Last Updated: 30/11/2026 19:05
 
 
 %SETUP---------------------------------------------------------------------
@@ -636,10 +636,14 @@ Q = F/(zeta*Pr*kappa*kappa); %Calculating Chandrasekhar number from F
 Ta0 = Ta/(1 + theta/2)^(2*m); %Taylor number (at top)
 
 %Other physical parameters defined in Confgifile.m
-b = Config.Shear_b;
+if ncreadatt(Summ,'/','version') >= 11
+	b = ncreadatt(Summ,'/','b');
+else
+	b = Config.Shear_b;
+end
 BGFT = Config.BGFT;
 disp(['Type of Background Used: ',BGFT])
-if strcmp(BGFT,'Av') == false %Irrewlevant if using 'Av'
+if strcmp(BGFT,'Av') == false %Irrelevant if using 'Av'
     disp(['For b = ',num2str(b)])
 end
 
